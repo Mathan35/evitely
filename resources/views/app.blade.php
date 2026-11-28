@@ -1,5 +1,13 @@
 @php
     $isAdminPage = str_starts_with((string) ($page['component'] ?? ''), 'admin/');
+    $requestHost = strtolower((string) request()->getHost());
+    $isLocalAnalyticsHost =
+        in_array($requestHost, ['localhost', '127.0.0.1', '::1'], true)
+        || str_ends_with($requestHost, '.test')
+        || str_ends_with($requestHost, '.local')
+        || str_ends_with($requestHost, '.localhost');
+    // Keep Google Analytics / GTM off for local + non-production traffic.
+    $enableGoogleAnalytics = app()->isProduction() && ! $isLocalAnalyticsHost && ! $isAdminPage;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark', 'boot-skeleton-active' => ! $isAdminPage])>
@@ -170,15 +178,15 @@
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="Invidora">
 
-        @unless ($isAdminPage)
-            {{-- Google Tag Manager / Analytics (GTM-PVL2BSRM) --}}
+        @if ($enableGoogleAnalytics)
+            {{-- Google Tag Manager / Analytics (GTM-PVL2BSRM) — production only --}}
             <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PVL2BSRM"></script>
             <script>
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
             </script>
-        @endunless
+        @endif
 
         @fonts
 
@@ -189,8 +197,8 @@
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">
-        @unless ($isAdminPage)
-            {{-- Google Tag Manager (noscript) --}}
+        @if ($enableGoogleAnalytics)
+            {{-- Google Tag Manager (noscript) — production only --}}
             <noscript>
                 <iframe
                     src="https://www.googletagmanager.com/ns.html?id=GTM-PVL2BSRM"
@@ -200,6 +208,8 @@
                     title="Google Tag Manager"
                 ></iframe>
             </noscript>
+        @endif
+        @unless ($isAdminPage)
             {{-- Page-specific first paint — mirrors destination UI, removed when React mounts. --}}
             @include('partials.boot-skeleton')
         @endunless

@@ -57,6 +57,8 @@ import {
     SECTION_PREMIUM_FEATURE,
     sectionRequiresPremium,
 } from '@/lib/editor-premium';
+import { InvitationIntroGate, buildInvitationIntroContent } from '@/components/invitation/invitation-intro';
+import { formatIntroHosts } from '@/lib/invitation-intro-theme';
 import { DEFAULT_INTRO_STYLE, resolveIntroStyleId } from '@/lib/invitation-intro-styles';
 import { DEFAULT_HERO_STYLE } from '@/lib/hero-section-styles';
 import { DEFAULT_HEADER_STYLE } from '@/lib/header-nav-styles';
@@ -537,6 +539,48 @@ export default function EditWedding({
             setPreviewLocale(codes[0]);
         }
     }, [form.data.language, previewLocale, previewLocaleOptions, status]);
+
+    const fallbackIntroContent = useMemo(
+        () => {
+            const eventSlug = form.data.occasion || wedding.occasion || wedding.event_type || 'wedding';
+            const eventTitle = eventSlug.replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+            return buildInvitationIntroContent({
+                eventSlug,
+                eventTitle,
+                locale: form.data.language || 'en',
+                hosts:
+                    formatIntroHosts(
+                        form.data.groom_display_name || form.data.groom_name,
+                        form.data.bride_display_name || form.data.bride_name,
+                    ) ||
+                    form.data.headline ||
+                    undefined,
+                paper: live.theme?.backgroundColor || '#f9ebe7',
+                ink: live.theme?.textColor || '#7a514d',
+                seal: live.theme?.primaryColor || '#a67068',
+                date: form.data.wedding_date || null,
+                time: form.data.wedding_time || null,
+                place: form.data.city || null,
+            });
+        },
+        [
+            form.data.bride_display_name,
+            form.data.bride_name,
+            form.data.city,
+            form.data.groom_display_name,
+            form.data.groom_name,
+            form.data.headline,
+            form.data.language,
+            form.data.occasion,
+            form.data.wedding_date,
+            form.data.wedding_time,
+            live.theme?.backgroundColor,
+            live.theme?.primaryColor,
+            live.theme?.textColor,
+            wedding.event_type,
+            wedding.occasion,
+        ],
+    );
 
     const previewLive = useMemo(() => {
         const bgOverride = resolveSiteBackgroundOverride(
@@ -1136,7 +1180,21 @@ export default function EditWedding({
                                     device === 'mobile' && 'mx-auto w-full max-w-[390px]',
                                 )}
                             >
-                                <WeddingExperience wedding={live} preview interactive={false} />
+                                <InvitationIntroGate
+                                    key={`fallback-intro:${resolveIntroStyleId(form.data.details.intro_style)}:${introReplayKey}`}
+                                    content={fallbackIntroContent}
+                                    style={resolveIntroStyleId(form.data.details.intro_style)}
+                                    sessionKey={`edit-fallback:${wedding.id}:${resolveIntroStyleId(form.data.details.intro_style)}:${introReplayKey}`}
+                                    autoOpen={section !== 'intro'}
+                                    persistSession={section !== 'intro'}
+                                    showPreparing={section === 'intro'}
+                                    preparingMs={section === 'intro' ? 280 : 0}
+                                    autoOpenMs={section === 'intro' ? 420 : 0}
+                                    fullscreen={false}
+                                    className="flex h-full min-h-0 flex-col"
+                                >
+                                    <WeddingExperience wedding={live} preview interactive={false} />
+                                </InvitationIntroGate>
                             </div>
                         )}
                     </EditorCanvas>
@@ -1304,6 +1362,8 @@ export default function EditWedding({
                                     .map((part) => (part || '').trim())
                                     .filter(Boolean)
                                     .join(' & ')}
+                                weddingDate={form.data.wedding_date || wedding.starts_on || null}
+                                occasion={form.data.occasion || wedding.occasion || wedding.event_type}
                                 paper={
                                     form.data.details.site_bg ||
                                     wedding.theme?.backgroundColor ||
@@ -1311,6 +1371,7 @@ export default function EditWedding({
                                 }
                                 ink={wedding.theme?.textColor || '#7a514d'}
                                 seal={wedding.theme?.primaryColor || '#a67068'}
+                                onReplay={() => setIntroReplayKey((value) => value + 1)}
                                 onChange={(next) => {
                                     change('details', {
                                         ...form.data.details,

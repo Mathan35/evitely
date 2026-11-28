@@ -105,13 +105,17 @@ export function resolveInvitationIntroContent(input: {
     const seal = theme.accent || input.design?.palette?.gold || '#a67068';
     const hosts = hostsFromLive(input.live, input.design);
 
+    const eventTitle = input.eventSlug.replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
     return buildInvitationIntroContent({
         eventSlug: input.eventSlug,
+        eventTitle,
         locale: input.locale || input.live?.locale || 'en',
         hosts,
         guestName: input.guestName,
         paper,
         ink,
         seal,
+        date: input.live?.date || input.live?.dateShort || null,
     });
 }

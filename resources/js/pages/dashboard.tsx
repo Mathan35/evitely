@@ -146,7 +146,7 @@ export default function Dashboard({
                                 <Plus className="mr-1.5 size-4" />
                                 Create Invitation
                             </Button>
-                        </div>
+                    </div>
                     </div>
                 </header>
 
@@ -328,12 +328,12 @@ export default function Dashboard({
                                         <div className="text-left sm:text-right">
                                             <p className="font-semibold tabular-nums text-zinc-950 dark:text-white">{wedding.guests}</p>
                                             <p className="text-[11px] tracking-wide text-zinc-500 uppercase">Guests</p>
-                                        </div>
+                </div>
                                         <ArrowUpRight className="size-4 text-zinc-400 transition group-hover:text-zinc-950 dark:group-hover:text-white" />
-                                    </div>
+                </div>
                                 </Link>
                             ))}
-                        </div>
+            </div>
                     )}
                 </section>
             </StudioSurface>

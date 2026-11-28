@@ -50,7 +50,13 @@ function DesignGrid({
     }
 
     return (
-        <ul className={view === 'list' ? 'mt-5 grid grid-cols-1 gap-2.5 md:grid-cols-2' : 'mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4'}>
+        <ul
+            className={
+                view === 'list'
+                    ? 'mt-5 grid grid-cols-1 gap-2.5 md:grid-cols-2'
+                    : 'mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:gap-4 md:gap-5 xl:grid-cols-4'
+            }
+        >
             {designs.map((design, index) => (
                 <li key={design.id} className="gallery-tab-tile flex h-full min-w-0" style={{ animationDelay: `${Math.min(index, 11) * 35}ms` }}>
                     <GalleryDesignCard

@@ -21,6 +21,12 @@ export default defineConfig({
                     weights: [500, 600],
                     styles: ['normal', 'italic'],
                 }),
+                bunny('Great Vibes', {
+                    weights: [400],
+                }),
+                bunny('Cinzel', {
+                    weights: [400, 500, 600],
+                }),
             ],
         }),
         inertia(),

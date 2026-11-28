@@ -82,7 +82,7 @@ export function PublicSiteSkeleton({ className }: { className?: string }) {
                 <section className="border-t border-[#c6a36a]/15 px-5 py-10 sm:px-10 sm:py-14">
                     <Bone className="mx-auto h-2.5 w-28 bg-[#c6a36a]/40" />
                     <Bone className="mx-auto mt-3 h-7 w-40 bg-[#2b241c]/15" />
-                    <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:gap-4">
                         <Bone className="aspect-[4/3] w-full rounded-2xl bg-[#2b241c]/08" />
                         <Bone className="aspect-[4/3] w-full rounded-2xl bg-[#2b241c]/08" />
                     </div>

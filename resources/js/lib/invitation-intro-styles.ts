@@ -1,6 +1,13 @@
 export const INTRO_STYLE_IDS = [
     'gatefold',
     'lumen',
+    'farman',
+    'olive',
+    'garnet',
+    'ivory',
+    'temple',
+    'lilac',
+    'saree',
     'velvet',
     'orchid',
     'noir',
@@ -19,7 +26,7 @@ export type IntroStyleOption = {
     description: string;
 };
 
-/** Ten premium invitation open experiences — gatefold matches the product sample. */
+/** Premium invitation open experiences — existing classics first, then newer designs. */
 export const INTRO_STYLE_OPTIONS: IntroStyleOption[] = [
     {
         id: 'gatefold',
@@ -30,6 +37,41 @@ export const INTRO_STYLE_OPTIONS: IntroStyleOption[] = [
         id: 'lumen',
         label: 'Lumen halo',
         description: 'Champagne light rings bloom into the site',
+    },
+    {
+        id: 'farman',
+        label: 'Royal Farman Scroll',
+        description: 'Maroon cover, gold sealed scroll unrolls into a temple wedding reveal',
+    },
+    {
+        id: 'olive',
+        label: 'Olive Garden Seal',
+        description: 'Sage linen stationery with a gold invitation seal that peels open onto your event page',
+    },
+    {
+        id: 'garnet',
+        label: 'Garnet Rose Envelope',
+        description: 'Burgundy petal flaps and wax seal open onto your event page',
+    },
+    {
+        id: 'ivory',
+        label: 'Ivory Leaf Seal',
+        description: 'Cream V-flap with bronze leaf wax seal lifts open onto your event page',
+    },
+    {
+        id: 'temple',
+        label: 'Royal Temple Doors',
+        description: 'Carved palace doors swing open into a sunlit temple courtyard',
+    },
+    {
+        id: 'lilac',
+        label: 'Lilac Seal Envelope',
+        description: 'Lavender envelope, gold foil, wax seal opens to a cream card',
+    },
+    {
+        id: 'saree',
+        label: 'Lotus Seal',
+        description: 'Gold lotus seal opens a cream card into an event-aware celebration reveal',
     },
     {
         id: 'velvet',

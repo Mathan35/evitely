@@ -2419,6 +2419,8 @@ function IntroStyleThumb({
     ink,
     seal,
     initials,
+    weddingDate,
+    eventSlug,
 }: {
     styleId: IntroStyleId;
     active: boolean;
@@ -2428,6 +2430,8 @@ function IntroStyleThumb({
     ink: string;
     seal: string;
     initials: string;
+    weddingDate?: string | null;
+    eventSlug?: string | null;
 }) {
     const showPreview = Boolean(playing || active);
     const [playKey, setPlayKey] = useState(0);
@@ -2437,18 +2441,25 @@ function IntroStyleThumb({
             return;
         }
         setPlayKey((value) => value + 1);
-    }, [showPreview, styleId]);
+    }, [showPreview, styleId, eventSlug]);
 
     const content = useMemo(
-        () =>
-            buildInvitationIntroContent({
+        () => {
+            const slug = (eventSlug || 'wedding').trim() || 'wedding';
+            const eventTitle = slug.replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+            return buildInvitationIntroContent({
+                eventSlug: slug,
+                eventTitle,
                 hosts: initials.includes('&') ? initials.replace(/\s+/g, ' ') : 'Emma & Alexander',
                 paper,
                 ink,
                 seal,
                 guestName: 'Guest',
-            }),
-        [initials, ink, paper, seal],
+                date: weddingDate || '2026-12-13',
+                place: 'Madurai',
+            });
+        },
+        [eventSlug, initials, ink, paper, seal, weddingDate],
     );
 
     return (
@@ -2723,19 +2734,25 @@ export function GalleryStylePanel({
 export function IntroStylePanel({
     introStyle,
     hosts,
+    weddingDate,
+    occasion,
     paper,
     ink,
     seal,
     onChange,
+    onReplay,
     optionsLocked = false,
     upgradeUrl,
 }: {
     introStyle: string;
     hosts?: string | null;
+    weddingDate?: string | null;
+    occasion?: string | null;
     paper?: string | null;
     ink?: string | null;
     seal?: string | null;
     onChange: (next: IntroStyleId) => void;
+    onReplay?: () => void;
     optionsLocked?: boolean;
     upgradeUrl?: string | null;
 }) {
@@ -2766,10 +2783,21 @@ export function IntroStylePanel({
     return (
         <div className="mt-4 space-y-4">
             <PremiumDefaultOptionsNotice locked={optionsLocked} upgradeUrl={upgradeUrl} noun="intro animations" />
-            <EditorNotice>
-                Tap any style to preview the animation here. Free plan keeps the default selected — unlock others with
-                a site pack.
-            </EditorNotice>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <EditorNotice className="min-w-0 flex-1">
+                    Tap any style to preview the animation here. Free plan keeps the default selected — unlock others
+                    with a site pack.
+                </EditorNotice>
+                {onReplay ? (
+                    <button
+                        type="button"
+                        onClick={onReplay}
+                        className="inline-flex shrink-0 items-center rounded-full border border-zinc-950/10 bg-white px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-zinc-800 shadow-sm transition hover:border-zinc-950/20 hover:bg-zinc-50 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                    >
+                        Replay Intro
+                    </button>
+                ) : null}
+            </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {INTRO_STYLE_OPTIONS.map((option) => {
@@ -2806,6 +2834,8 @@ export function IntroStylePanel({
                                 ink={palette.ink}
                                 seal={palette.seal}
                                 initials={initials}
+                                weddingDate={weddingDate}
+                                eventSlug={occasion}
                             />
                             <span className="mt-2.5 block text-[13px] font-semibold text-zinc-900 dark:text-zinc-50">
                                 {option.id === DEFAULT_INTRO_STYLE && optionsLocked

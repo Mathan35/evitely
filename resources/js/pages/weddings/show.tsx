@@ -426,7 +426,7 @@ export default function WeddingShow({ wedding }: { wedding: WeddingPage }) {
                                         Your invitation command center
                                     </p>
                                 )}
-                            </div>
+                </div>
 
                             <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-end">
                                 <Button
@@ -620,7 +620,7 @@ export default function WeddingShow({ wedding }: { wedding: WeddingPage }) {
                                             );
                                         },
                                     },
-                                ] as const
+                                        ] as const
                             ).map((item) => {
                                 const Icon = 'icon' in item ? item.icon : null;
                                 const active = tab === item.id;
@@ -949,19 +949,19 @@ export default function WeddingShow({ wedding }: { wedding: WeddingPage }) {
                                                         <p className="font-sans text-2xl font-semibold tabular-nums tracking-tight text-zinc-950">
                                                             {item.value}
                                                         </p>
-                                                    </div>
+                                                </div>
                                                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-100">
-                                                        <div
+                                                    <div
                                                             className="h-full rounded-full bg-gradient-to-r from-zinc-800 to-emerald-500 transition-[width] duration-700"
-                                                            style={{
+                                                        style={{
                                                                 width: `${Math.max(4, Math.round((item.value / maxAttention) * 100))}%`,
-                                                            }}
-                                                        />
-                                                    </div>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
+                                                        }}
+                                                    />
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
                                 </section>
                             ) : null}
                         </div>
@@ -981,18 +981,18 @@ export default function WeddingShow({ wedding }: { wedding: WeddingPage }) {
                                             <h2 className="font-serif text-xl tracking-tight text-zinc-950">QR code</h2>
                                         </div>
                                     </div>
-                                </div>
+                    </div>
                                 <div className="px-5 py-5">
                                     <div className="mx-auto grid place-items-center rounded-[1.25rem] bg-[linear-gradient(160deg,#fafafa,#f4f4f5)] p-4 ring-1 ring-zinc-950/5">
                                         <div className="rounded-2xl bg-white p-3 shadow-sm ring-1 ring-zinc-950/5">
                                             <QRCodeSVG id="wedding-qr" value={wedding.qr_url} size={200} level="M" />
-                                            <QRCodeCanvas
-                                                ref={canvas}
-                                                value={wedding.qr_url}
-                                                size={512}
-                                                className="hidden"
-                                            />
-                                        </div>
+                            <QRCodeCanvas
+                                ref={canvas}
+                                value={wedding.qr_url}
+                                size={512}
+                                className="hidden"
+                            />
+                        </div>
                                     </div>
                                     <div className="mt-4 grid grid-cols-2 gap-2">
                                         <button
@@ -1016,7 +1016,7 @@ export default function WeddingShow({ wedding }: { wedding: WeddingPage }) {
                                         className="mt-2 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-zinc-200 bg-white text-[12px] font-semibold text-zinc-800 transition hover:bg-zinc-50"
                                     >
                                         Print pack
-                                    </button>
+                            </button>
                                     <p className="mt-4 text-center text-[11px] leading-relaxed text-zinc-400">
                                         Place this on stationery or tables — scans are counted when a guest opens the code. Print pack includes one large + four place-card sizes.
                                     </p>
@@ -1098,8 +1098,8 @@ export default function WeddingShow({ wedding }: { wedding: WeddingPage }) {
                                             className="inline-flex h-9 items-center rounded-full border border-zinc-200 bg-white px-3 text-[12px] font-semibold text-zinc-800 hover:bg-zinc-50"
                                         >
                                             Print room cards
-                                        </button>
-                                    </div>
+                            </button>
+                        </div>
                                 </section>
                             ) : null}
 
@@ -1154,7 +1154,7 @@ export default function WeddingShow({ wedding }: { wedding: WeddingPage }) {
                                     </ul>
                                 </section>
                             ) : null}
-                        </aside>
+                    </aside>
                     </div>
                     ) : null}
                 </div>

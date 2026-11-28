@@ -41,14 +41,14 @@ export function CountdownComplete({
     return (
         <div
             className={cn(
-                'countdown-complete relative mx-auto overflow-hidden text-center',
+                'countdown-complete relative mx-auto w-full max-w-full text-center',
                 showCouple && (compact ? 'min-h-[11rem]' : desktop ? 'min-h-[14.5rem]' : 'min-h-[13rem]'),
                 className,
             )}
             style={style}
             aria-live="polite"
         >
-            <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
+            <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
                 {CONFETTI.map((color, index) => (
                     <span
                         key={color + index}
@@ -102,61 +102,92 @@ export function CountdownComplete({
                 </div>
             ) : null}
 
-            <div className="relative z-[2] mx-auto flex max-w-lg flex-col items-center px-4 pt-1 pb-2">
+            <div
+                className={cn(
+                    'relative z-[2] mx-auto flex w-full max-w-lg flex-col items-center',
+                    compact ? 'px-2 pt-1 pb-2' : 'px-4 pt-1 pb-2',
+                )}
+            >
                 <div
                     className={cn(
-                        'countdown-complete-copy w-full rounded-[1.35rem] px-4 py-4 sm:px-6 sm:py-5',
-                        'bg-[linear-gradient(180deg,rgba(255,252,247,0.92),rgba(255,250,244,0.78))]',
+                        'countdown-complete-copy w-full min-w-0',
+                        'bg-[linear-gradient(180deg,rgba(255,252,247,0.94),rgba(255,250,244,0.82))]',
                         'shadow-[0_18px_40px_-28px_rgba(40,24,12,0.35)] ring-1 ring-[rgba(43,36,28,0.06)] backdrop-blur-[2px]',
+                        compact
+                            ? 'rounded-[1rem] px-2.5 py-3'
+                            : 'rounded-[1.35rem] px-4 py-4 sm:px-6 sm:py-5',
                     )}
                 >
-                    <p className="text-[10px] tracking-[0.34em] text-[#c9963a] uppercase">{ui.celebrated}</p>
-
-                    <div
+                    <p
                         className={cn(
-                            'mx-auto mt-3 flex items-center justify-center gap-3',
-                            compact ? 'max-w-xs' : 'max-w-md',
+                            'countdown-complete-eyebrow text-[#c9963a] uppercase',
+                            compact
+                                ? 'text-[8px] leading-tight tracking-[0.14em]'
+                                : 'text-[10px] tracking-[0.28em] sm:tracking-[0.34em]',
                         )}
                     >
-                        <img
-                            src={CELEBRATE_ICON_SRC}
-                            alt=""
-                            draggable={false}
-                            className={cn(
-                                'countdown-complete-popper select-none object-contain drop-shadow-[0_4px_10px_rgba(40,24,12,0.2)]',
-                                compact ? 'h-9 w-9' : 'h-11 w-11',
-                            )}
-                        />
-                        <p
-                            className={cn(
-                                'font-serif leading-tight font-light text-[var(--w-ink,#2b241c)]',
-                                compact ? 'text-[1.35rem]' : 'text-[1.7rem] sm:text-[1.85rem]',
-                            )}
-                        >
-                            {heading}
-                            {year ? <span className="mt-1 block opacity-80">{year}</span> : null}
-                        </p>
-                        <img
-                            src={CELEBRATE_ICON_SRC}
-                            alt=""
-                            draggable={false}
-                            className={cn(
-                                'countdown-complete-popper select-none object-contain drop-shadow-[0_4px_10px_rgba(40,24,12,0.2)] scale-x-[-1]',
-                                compact ? 'h-9 w-9' : 'h-11 w-11',
-                            )}
-                        />
-                    </div>
+                        {ui.celebrated}
+                    </p>
+
+                    {compact ? (
+                        <div className="mt-2.5 flex flex-col items-center gap-1.5">
+                            <div className="flex items-center justify-center gap-2">
+                                <img
+                                    src={CELEBRATE_ICON_SRC}
+                                    alt=""
+                                    draggable={false}
+                                    className="countdown-complete-popper h-6 w-6 select-none object-contain drop-shadow-[0_3px_8px_rgba(40,24,12,0.18)]"
+                                />
+                                <img
+                                    src={CELEBRATE_ICON_SRC}
+                                    alt=""
+                                    draggable={false}
+                                    className="countdown-complete-popper h-6 w-6 scale-x-[-1] select-none object-contain drop-shadow-[0_3px_8px_rgba(40,24,12,0.18)]"
+                                />
+                            </div>
+                            <p className="countdown-complete-heading w-full min-w-0 px-0.5 font-serif text-[1.05rem] leading-snug font-light text-balance text-[var(--w-ink,#2b241c)]">
+                                {heading}
+                                {year ? <span className="mt-0.5 block text-[0.85em] opacity-80">{year}</span> : null}
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="mx-auto mt-3 flex max-w-md items-center justify-center gap-3">
+                            <img
+                                src={CELEBRATE_ICON_SRC}
+                                alt=""
+                                draggable={false}
+                                className="countdown-complete-popper h-11 w-11 shrink-0 select-none object-contain drop-shadow-[0_4px_10px_rgba(40,24,12,0.2)]"
+                            />
+                            <p className="countdown-complete-heading min-w-0 flex-1 font-serif text-[1.7rem] leading-tight font-light text-balance text-[var(--w-ink,#2b241c)] sm:text-[1.85rem]">
+                                {heading}
+                                {year ? <span className="mt-1 block opacity-80">{year}</span> : null}
+                            </p>
+                            <img
+                                src={CELEBRATE_ICON_SRC}
+                                alt=""
+                                draggable={false}
+                                className="countdown-complete-popper h-11 w-11 shrink-0 scale-x-[-1] select-none object-contain drop-shadow-[0_4px_10px_rgba(40,24,12,0.2)]"
+                            />
+                        </div>
+                    )}
 
                     {hosts ? (
-                        <p className="mt-3 text-[11px] tracking-[0.18em] text-[var(--w-muted,#8a7468)] uppercase">
+                        <p
+                            className={cn(
+                                'countdown-complete-hosts text-[var(--w-muted,#8a7468)] uppercase',
+                                compact
+                                    ? 'mt-2 text-[9px] leading-snug tracking-[0.1em]'
+                                    : 'mt-3 text-[11px] tracking-[0.18em]',
+                            )}
+                        >
                             {hosts}
                         </p>
                     ) : null}
 
                     <p
                         className={cn(
-                            'mx-auto max-w-sm text-[var(--w-ink,#2b241c)]/80',
-                            compact ? 'mt-3 text-sm' : 'mt-4 text-base',
+                            'countdown-complete-message mx-auto text-pretty text-[var(--w-ink,#2b241c)]/80',
+                            compact ? 'mt-2.5 max-w-none text-[11px] leading-snug' : 'mt-4 max-w-sm text-base',
                         )}
                     >
                         The day is here — thank you for celebrating with us.

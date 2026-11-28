@@ -66,7 +66,7 @@ export function DesignsSkeleton({ className }: { className?: string }) {
                             </div>
                             <Bone className="h-8 w-40 rounded-full" />
                         </div>
-                        <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
+                        <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:gap-4 md:gap-5 xl:grid-cols-4">
                             {Array.from({ length: 4 }, (_, i) => (
                                 <li key={i} className="min-w-0">
                                     <DesignCardSkeleton />

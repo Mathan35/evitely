@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { CountdownComplete } from '@/components/marketing/site-previews/countdown-complete';
 import { countdownApproachProgress } from '@/lib/countdown-timer-styles';
 import type { CountdownState } from '@/hooks/use-countdown';
+import { useAnimatedCountdown } from '@/hooks/use-animated-countdown';
+import { CountdownDigitReel } from '@/components/marketing/site-previews/countdown-digit-reel';
 import { cn } from '@/lib/utils';
 
 const POPPER_SRC = '/images/celebrate-popper.png';
@@ -27,18 +29,14 @@ export type OccasionCountdownTheme = {
     defaultHeading?: string;
 };
 
-function pad(value: number): string {
-    return String(value).padStart(2, '0');
-}
-
-type Unit = { value: string; label: string };
+type Unit = { value: number; label: string; stagger: number };
 
 function unitsOf(countdown: CountdownState): Unit[] {
     return [
-        { value: pad(countdown.days), label: 'Days' },
-        { value: pad(countdown.hours), label: 'Hours' },
-        { value: pad(countdown.minutes), label: 'Minutes' },
-        { value: pad(countdown.seconds), label: 'Seconds' },
+        { value: countdown.days, label: 'Days', stagger: 0 },
+        { value: countdown.hours, label: 'Hours', stagger: 1 },
+        { value: countdown.minutes, label: 'Minutes', stagger: 2 },
+        { value: countdown.seconds, label: 'Seconds', stagger: 3 },
     ];
 }
 
@@ -160,16 +158,17 @@ function Digits({
                             ·
                         </span>
                     ) : null}
-                    <p
+                    <CountdownDigitReel
+                        value={unit.value}
+                        pad={unit.value >= 100 ? 3 : 2}
+                        stagger={unit.stagger}
                         className={cn(
-                            'font-serif leading-none font-semibold tabular-nums tracking-tight',
+                            'font-serif leading-none font-semibold tracking-tight',
                             valueTone,
                             compact ? 'text-[0.95rem]' : 'text-[1.2rem]',
                         )}
                         style={valueStyle}
-                    >
-                        {unit.value}
-                    </p>
+                    />
                     <p
                         className={cn(
                             'mt-1.5 tracking-[0.2em] uppercase',
@@ -1232,9 +1231,10 @@ export function OccasionCountdownShell({
     compact?: boolean;
     className?: string;
 }) {
+    const live = useAnimatedCountdown(countdown);
     const heading = dateLabel?.replace(/ 20\d{2}$/, '').trim() || theme.defaultHeading || 'The day';
 
-    if (countdown.ready && countdown.past) {
+    if (live.ready && live.past) {
         return (
             <CountdownComplete
                 dateLabel={dateLabel}
@@ -1265,7 +1265,7 @@ export function OccasionCountdownShell({
                 </>
             ) : null}
             <div className={cn('w-full max-w-full', compact ? 'mt-0' : 'mt-6 sm:mt-8')}>
-                {renderOccasionLayout(layout, theme, countdown, compact, desktop)}
+                {renderOccasionLayout(layout, theme, live, compact, desktop)}
             </div>
         </div>
     );

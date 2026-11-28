@@ -14,6 +14,8 @@ import { SiteLanguageMenu } from '@/components/marketing/site-previews/preview-l
 import { SiteShareChannelsRow } from '@/components/marketing/site-previews/site-share-channels';
 import { isCelebrateEnabled } from '@/components/studio/preferences-panel';
 import { useCountdown } from '@/hooks/use-countdown';
+import { useAnimatedCountdown } from '@/hooks/use-animated-countdown';
+import { CountdownDigitReel } from '@/components/marketing/site-previews/countdown-digit-reel';
 import { copyToClipboard } from '@/lib/clipboard';
 import { coreExtrasFromDetails } from '@/lib/core-site-sections';
 import { resolveCountdownTimerStyleId } from '@/lib/countdown-timer-styles';
@@ -184,6 +186,7 @@ export function WeddingExperience({
         wedding.wedding_time,
         wedding.timezone,
     );
+    const liveCountdown = useAnimatedCountdown(countdown);
     const place = [wedding.city, wedding.state, wedding.country]
         .filter(Boolean)
         .join(', ');
@@ -434,7 +437,7 @@ export function WeddingExperience({
                             bride={wedding.display.bride}
                             desktop
                         />
-                    ) : countdown.ready && countdown.past ? (
+                    ) : liveCountdown.ready && liveCountdown.past ? (
                         <CountdownComplete
                             dateLabel={formatDate(wedding.wedding_date, wedding.locale)}
                             hosts={[wedding.display.groom, wedding.display.bride].filter(Boolean).join(' & ') || null}
@@ -443,18 +446,18 @@ export function WeddingExperience({
                     ) : (
                         <>
                             <p className="text-xs tracking-[0.24em] uppercase">
-                                {countdown.today
+                                {liveCountdown.today
                                     ? copy.today
                                     : formatDate(wedding.wedding_date, wedding.locale)}
                             </p>
-                            {countdown.ready && !countdown.today && (
+                            {liveCountdown.ready && !liveCountdown.today && (
                                 <dl className="mx-auto mt-8 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
                                     {(
                                         [
-                                            ['days', countdown.days, copy.days],
-                                            ['hours', countdown.hours, copy.hours],
-                                            ['minutes', countdown.minutes, copy.minutes],
-                                            ['seconds', countdown.seconds, copy.seconds],
+                                            ['days', liveCountdown.days, copy.days],
+                                            ['hours', liveCountdown.hours, copy.hours],
+                                            ['minutes', liveCountdown.minutes, copy.minutes],
+                                            ['seconds', liveCountdown.seconds, copy.seconds],
                                         ] as const
                                     ).map(([key, value, label]) => (
                                         <div key={key}>
@@ -463,7 +466,11 @@ export function WeddingExperience({
                                                 className="text-4xl sm:text-5xl"
                                                 style={{ fontFamily: theme.headingFont }}
                                             >
-                                                {String(value).padStart(2, '0')}
+                                                <CountdownDigitReel
+                                                    value={value}
+                                                    pad={key === 'days' && value >= 100 ? 3 : 2}
+                                                    stagger={['days', 'hours', 'minutes', 'seconds'].indexOf(key)}
+                                                />
                                             </dd>
                                             <p className="mt-2 text-[11px] tracking-[0.16em] uppercase">
                                                 {label}

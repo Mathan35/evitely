@@ -1,12 +1,64 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+    useEffect,
+    useMemo,
+    useState,
+    type CSSProperties,
+    type PointerEvent as ReactPointerEvent,
+    type ReactNode,
+} from 'react';
 import { introCopyFor } from '@/lib/invitation-intro-copy';
 import {
     DEFAULT_INTRO_STYLE,
     resolveIntroStyleId,
     type IntroStyleId,
 } from '@/lib/invitation-intro-styles';
+import {
+    InvitationIntroSareeFx,
+    SAREE_OPEN_MS,
+    SAREE_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-saree';
+import {
+    InvitationIntroFarmanFx,
+    FARMAN_OPEN_MS,
+    FARMAN_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-farman';
+import {
+    InvitationIntroOliveFx,
+    OLIVE_OPEN_MS,
+    OLIVE_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-olive';
+import {
+    InvitationIntroGarnetFx,
+    GARNET_OPEN_MS,
+    GARNET_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-garnet';
+import {
+    InvitationIntroIvoryFx,
+    IVORY_OPEN_MS,
+    IVORY_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-ivory';
 import { acquireDocumentScrollLock } from '@/lib/document-scroll-lock';
 import { cn } from '@/lib/utils';
+
+const TEMPLE_REVEAL_SRC = '/images/intros/temple/reveal.jpg';
+const TEMPLE_FRAME_SRC = '/images/intros/temple/frame.png';
+const TEMPLE_DOOR_LEFT_SRC = '/images/intros/temple/door-left.jpg';
+const TEMPLE_DOOR_RIGHT_SRC = '/images/intros/temple/door-right.jpg';
+/** Full door swing + site reveal under the arch */
+const TEMPLE_OPEN_MS = 2400;
+/** When the live site becomes visible behind opening doors */
+const TEMPLE_REVEAL_MS = 520;
+
+const LILAC_ATMOSPHERE_SRC = '/images/intros/lilac/atmosphere.jpg';
+const LILAC_POCKET_SRC = '/images/intros/lilac/pocket.png';
+const LILAC_CARD_SRC = '/images/intros/lilac/card.jpg';
+const LILAC_SEAL_SRC = '/images/intros/lilac/seal.png';
+const LILAC_FOIL_LEFT_SRC = '/images/intros/lilac/foil-left.png';
+const LILAC_FOIL_RIGHT_SRC = '/images/intros/lilac/foil-right.png';
+/** VID_20261127_204429_2.mp4 ≈ 2.81s end-to-end */
+const LILAC_OPEN_MS = 2810;
+/** Site under card once rise is clear (~mid video) */
+const LILAC_REVEAL_MS = 1200;
 
 export type InvitationIntroContent = {
     /** "OUR HONORED GUEST" */
@@ -17,6 +69,33 @@ export type InvitationIntroContent = {
     inviteLine?: string;
     /** Seal monogram e.g. "M & M" */
     initials?: string;
+    /** Couple / hosts line for envelope card e.g. "Sachin & Aparna" */
+    hostsLine?: string;
+    /** Cover date line e.g. "13.12.2026" */
+    dateLine?: string;
+    /** Long cover date e.g. "18 NOVEMBER 2026" (temple doors) */
+    dateLongLine?: string;
+    /** Occasion slug used for event-aware copy / art */
+    eventSlug?: string;
+    /** Ceremony band e.g. "ENGAGEMENT CEREMONY" */
+    ceremonyLine?: string;
+    /** Cover title stack e.g. "Wedding" / "Ceremony" */
+    coverTitle?: string;
+    coverSubtitle?: string;
+    /** Reveal card kicker e.g. "SHUBH SAGAI" / "Join us for a" */
+    revealKicker?: string;
+    /** Reveal card sub e.g. "THE ENGAGEMENT" */
+    revealSub?: string;
+    /** Reveal supporting line e.g. "With our families" */
+    revealAs?: string;
+    /** Reveal blurb under the name */
+    revealBlurb?: string;
+    /** Reveal artwork key: saree | temple | cover */
+    revealArt?: 'saree' | 'temple' | 'cover';
+    /** Time line e.g. "10:30 AM ONWARDS" */
+    timeLine?: string;
+    /** Place line for envelope card e.g. "MADURAI" */
+    placeLine?: string;
     /** Preparing screen label */
     preparingLabel?: string;
     /** Preparing screen quote */
@@ -32,6 +111,368 @@ export type InvitationIntroContent = {
     /** Wax seal + accent marks */
     seal?: string;
 };
+
+/** Format a celebration date like the temple-doors reference: 13.12.2026 */
+export function formatIntroDateLine(raw?: string | null): string {
+    const value = (raw || '').trim();
+    if (!value) {
+        return '';
+    }
+    const iso = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (iso) {
+        return `${iso[3]}.${iso[2]}.${iso[1]}`;
+    }
+    const dotted = value.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+    if (dotted) {
+        return `${dotted[1].padStart(2, '0')}.${dotted[2].padStart(2, '0')}.${dotted[3]}`;
+    }
+    const parsed = new Date(value);
+    if (!Number.isNaN(parsed.getTime())) {
+        const dd = String(parsed.getDate()).padStart(2, '0');
+        const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+        return `${dd}.${mm}.${parsed.getFullYear()}`;
+    }
+    return value;
+}
+
+/** Video-style long date: 18 NOVEMBER 2026 */
+export function formatIntroDateLong(raw?: string | null): string {
+    const value = (raw || '').trim();
+    if (!value) {
+        return '';
+    }
+    let d: Date | null = null;
+    const iso = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (iso) {
+        d = new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+    } else {
+        const dotted = value.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+        if (dotted) {
+            d = new Date(Number(dotted[3]), Number(dotted[2]) - 1, Number(dotted[1]));
+        } else {
+            const parsed = new Date(value.includes('T') ? value : `${value}T12:00:00`);
+            if (!Number.isNaN(parsed.getTime())) {
+                d = parsed;
+            }
+        }
+    }
+    if (!d || Number.isNaN(d.getTime())) {
+        return value.toUpperCase();
+    }
+    const months = [
+        'JANUARY',
+        'FEBRUARY',
+        'MARCH',
+        'APRIL',
+        'MAY',
+        'JUNE',
+        'JULY',
+        'AUGUST',
+        'SEPTEMBER',
+        'OCTOBER',
+        'NOVEMBER',
+        'DECEMBER',
+    ];
+    return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+type EventIntroBand = {
+    ceremonyLine: string;
+    coverTitle: string;
+    coverSubtitle: string;
+    revealKicker: string;
+    revealSub: string;
+    revealAs: string;
+    revealBlurb: string;
+    revealArt: 'saree' | 'temple' | 'cover';
+};
+
+/** Split an event label into a two-line cover stack (e.g. "Half Saree" → ["Half", "Saree"]). */
+function titleStackFromLabel(label: string, fallbackTitle: string, fallbackSub: string): [string, string] {
+    const words = label
+        .trim()
+        .replace(/[_-]+/g, ' ')
+        .split(/\s+/)
+        .filter(Boolean);
+    if (words.length >= 2) {
+        const mid = Math.ceil(words.length / 2);
+        return [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
+    }
+    if (words.length === 1) {
+        return [words[0], fallbackSub];
+    }
+    return [fallbackTitle, fallbackSub];
+}
+
+function ceremonyBandFor(eventSlug?: string | null, eventTitle?: string | null): EventIntroBand {
+    const slug = (eventSlug || 'wedding').trim().toLowerCase().replace(/_/g, '-');
+    const customTitle = (eventTitle || '').trim();
+
+    const withTitle = (
+        band: EventIntroBand,
+        defaultTitle: string,
+        defaultSub: string,
+    ): EventIntroBand => {
+        if (!customTitle) {
+            return band;
+        }
+        const [coverTitle, coverSubtitle] = titleStackFromLabel(customTitle, defaultTitle, defaultSub);
+        return {
+            ...band,
+            ceremonyLine: customTitle.toUpperCase(),
+            coverTitle,
+            coverSubtitle,
+            revealSub: `THE ${customTitle.toUpperCase()}`,
+        };
+    };
+
+    if (slug.includes('half-saree') || slug.includes('saree') || slug.includes('langa')) {
+        return withTitle(
+            {
+                ceremonyLine: 'HALF SAREE',
+                coverTitle: 'Half',
+                coverSubtitle: 'Saree',
+                revealKicker: 'Join us for a',
+                revealSub: 'THE HALF SAREE',
+                revealAs: 'As our beloved daughter',
+                revealBlurb: 'Steps into a beautiful\nnew phase of her life.',
+                revealArt: 'saree',
+            },
+            'Half',
+            'Saree',
+        );
+    }
+    if (slug.includes('engagement') || slug.includes('sagai')) {
+        return withTitle(
+            {
+                ceremonyLine: 'ENGAGEMENT',
+                coverTitle: 'Engagement',
+                coverSubtitle: 'Celebration',
+                revealKicker: 'Join us for an',
+                revealSub: 'THE ENGAGEMENT',
+                revealAs: 'Celebrating',
+                revealBlurb: 'As they begin a\nbeautiful new chapter together.',
+                revealArt: 'temple',
+            },
+            'Engagement',
+            'Celebration',
+        );
+    }
+    if (slug.includes('reception')) {
+        return withTitle(
+            {
+                ceremonyLine: 'RECEPTION',
+                coverTitle: 'Wedding',
+                coverSubtitle: 'Reception',
+                revealKicker: 'Join us for the',
+                revealSub: 'THE RECEPTION',
+                revealAs: 'Celebrating',
+                revealBlurb: 'An evening of joy,\nmusic, and togetherness.',
+                revealArt: 'temple',
+            },
+            'Wedding',
+            'Reception',
+        );
+    }
+    if (slug.includes('birthday')) {
+        return withTitle(
+            {
+                ceremonyLine: 'BIRTHDAY',
+                coverTitle: 'Birthday',
+                coverSubtitle: 'Celebration',
+                revealKicker: 'Join us for a',
+                revealSub: 'THE BIRTHDAY',
+                revealAs: 'Celebrating',
+                revealBlurb: 'A year worth celebrating\nwith the people we love.',
+                revealArt: 'cover',
+            },
+            'Birthday',
+            'Celebration',
+        );
+    }
+    if (slug.includes('baby') || slug.includes('naming')) {
+        return withTitle(
+            {
+                ceremonyLine: 'BABY CELEBRATION',
+                coverTitle: 'Baby',
+                coverSubtitle: 'Celebration',
+                revealKicker: 'Join us to',
+                revealSub: 'THE CELEBRATION',
+                revealAs: 'Celebrating',
+                revealBlurb: 'Welcoming a little one\nwith love and blessings.',
+                revealArt: 'cover',
+            },
+            'Baby',
+            'Celebration',
+        );
+    }
+    if (slug.includes('bridal') || slug.includes('bachelor') || slug.includes('bachelorette')) {
+        return withTitle(
+            {
+                ceremonyLine: 'SHOWER',
+                coverTitle: 'Bridal',
+                coverSubtitle: 'Shower',
+                revealKicker: 'Join us for a',
+                revealSub: 'THE SHOWER',
+                revealAs: 'Honoring',
+                revealBlurb: 'Before the big day —\nlaughs, love, and celebration.',
+                revealArt: 'cover',
+            },
+            'Bridal',
+            'Shower',
+        );
+    }
+    if (slug.includes('graduation') || slug.includes('school') || slug.includes('college') || slug.includes('alumni')) {
+        return withTitle(
+            {
+                ceremonyLine: 'GRADUATION',
+                coverTitle: 'Graduation',
+                coverSubtitle: 'Day',
+                revealKicker: 'Join us to',
+                revealSub: 'THE GRADUATION',
+                revealAs: 'Celebrating',
+                revealBlurb: 'A milestone of hard work,\npride, and new beginnings.',
+                revealArt: 'cover',
+            },
+            'Graduation',
+            'Day',
+        );
+    }
+    if (slug.includes('housewarming')) {
+        return withTitle(
+            {
+                ceremonyLine: 'HOUSEWARMING',
+                coverTitle: 'House',
+                coverSubtitle: 'Warming',
+                revealKicker: 'Join us for a',
+                revealSub: 'THE HOUSEWARMING',
+                revealAs: 'Hosted by',
+                revealBlurb: 'Blessing a new home\nwith warmth and friendship.',
+                revealArt: 'cover',
+            },
+            'House',
+            'Warming',
+        );
+    }
+    if (
+        slug.includes('corporate') ||
+        slug.includes('business') ||
+        slug.includes('conference') ||
+        slug.includes('seminar') ||
+        slug.includes('workshop') ||
+        slug.includes('product-launch')
+    ) {
+        return withTitle(
+            {
+                ceremonyLine: 'CORPORATE EVENT',
+                coverTitle: 'Corporate',
+                coverSubtitle: 'Event',
+                revealKicker: 'You are invited to',
+                revealSub: 'THE EVENT',
+                revealAs: 'Presented by',
+                revealBlurb: 'An evening of ideas,\nconnection, and celebration.',
+                revealArt: 'cover',
+            },
+            'Corporate',
+            'Event',
+        );
+    }
+    if (slug.includes('party') || slug.includes('reunion') || slug.includes('dinner') || slug.includes('farewell')) {
+        return withTitle(
+            {
+                ceremonyLine: 'CELEBRATION',
+                coverTitle: 'Party',
+                coverSubtitle: 'Night',
+                revealKicker: 'Join us for a',
+                revealSub: 'THE PARTY',
+                revealAs: 'Hosted by',
+                revealBlurb: 'Good company, great vibes,\nand a night to remember.',
+                revealArt: 'cover',
+            },
+            'Party',
+            'Night',
+        );
+    }
+    if (
+        slug.includes('memorial') ||
+        slug.includes('religious') ||
+        slug.includes('baptism') ||
+        slug.includes('christening') ||
+        slug.includes('temple') ||
+        slug.includes('church') ||
+        slug.includes('prayer')
+    ) {
+        return withTitle(
+            {
+                ceremonyLine: 'SACRED GATHERING',
+                coverTitle: 'Sacred',
+                coverSubtitle: 'Gathering',
+                revealKicker: 'Join us for a',
+                revealSub: 'THE GATHERING',
+                revealAs: 'In honor of',
+                revealBlurb: 'A moment of grace,\ngratitude, and togetherness.',
+                revealArt: 'temple',
+            },
+            'Sacred',
+            'Gathering',
+        );
+    }
+    if (slug.includes('mehendi') || slug.includes('haldi') || slug.includes('sangeet')) {
+        const label = slug.includes('mehendi')
+            ? 'Mehendi'
+            : slug.includes('haldi')
+              ? 'Haldi'
+              : 'Sangeet';
+        return withTitle(
+            {
+                ceremonyLine: label.toUpperCase(),
+                coverTitle: label,
+                coverSubtitle: 'Night',
+                revealKicker: 'Join us for a',
+                revealSub: `THE ${label.toUpperCase()}`,
+                revealAs: 'Celebrating',
+                revealBlurb: 'Color, music, and\njoy before the big day.',
+                revealArt: 'temple',
+            },
+            label,
+            'Night',
+        );
+    }
+    if (slug.includes('wedding')) {
+        return withTitle(
+            {
+                ceremonyLine: 'WEDDING',
+                coverTitle: 'Wedding',
+                coverSubtitle: 'Day',
+                revealKicker: 'Join us for a',
+                revealSub: 'THE WEDDING',
+                revealAs: 'Celebrating',
+                revealBlurb: 'As two hearts begin\na lifetime together.',
+                revealArt: 'temple',
+            },
+            'Wedding',
+            'Day',
+        );
+    }
+
+    // Unknown / custom event — derive copy from slug when no title is provided
+    const slugLabel = slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    const [fallbackTitle, fallbackSub] = titleStackFromLabel(slugLabel || 'You Are', 'You Are', 'Invited');
+    return withTitle(
+        {
+            ceremonyLine: (slugLabel || 'Celebration').toUpperCase(),
+            coverTitle: fallbackTitle,
+            coverSubtitle: fallbackSub,
+            revealKicker: 'Join us for',
+            revealSub: `THE ${(slugLabel || 'CELEBRATION').toUpperCase()}`,
+            revealAs: 'Celebrating with',
+            revealBlurb: 'A special gathering\nwith the people who matter.',
+            revealArt: 'cover',
+        },
+        fallbackTitle,
+        fallbackSub,
+    );
+}
 
 export type InvitationIntroPhase = 'preparing' | 'cover' | 'opening' | 'done';
 
@@ -53,8 +494,46 @@ export function invitationInitials(hosts: string, fallback = '·'): string {
     return (single.slice(0, 2) || fallback).toUpperCase();
 }
 
+/** Temple cover monogram — interlaced initials without ampersand (HR). */
+export function templeMonogram(initials?: string | null, fallback = '··'): string {
+    const letters = (initials || '')
+        .replace(/[^A-Za-z]/g, '')
+        .toUpperCase()
+        .slice(0, 2);
+    return letters.length >= 2 ? letters : fallback;
+}
+
+export function formatIntroPlaceLine(raw?: string | null): string {
+    return (raw || '').trim().toUpperCase();
+}
+
+/** Spaced date for lilac card: 13 . 12 . 2026 */
+export function formatIntroDateSpaced(raw?: string | null): string {
+    const dotted = formatIntroDateLine(raw);
+    return dotted ? dotted.replace(/\./g, ' . ') : '';
+}
+
+/** Time line for saree reveal: 10:30 AM ONWARDS */
+export function formatIntroTimeLine(raw?: string | null): string {
+    const value = (raw || '').trim();
+    if (!value) {
+        return '';
+    }
+    const match = value.match(/^(\d{1,2}):(\d{2})/);
+    if (!match) {
+        return value.toUpperCase();
+    }
+    let hours = Number(match[1]);
+    const minutes = match[2];
+    const suffix = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+    return `${hours}:${minutes} ${suffix} ONWARDS`;
+}
+
 export function buildInvitationIntroContent(input: {
     eventSlug?: string | null;
+    /** Optional display title for the event currently being edited (overrides slug defaults). */
+    eventTitle?: string | null;
     locale?: string | null;
     hosts?: string | null;
     guestName?: string | null;
@@ -63,16 +542,34 @@ export function buildInvitationIntroContent(input: {
     seal?: string | null;
     inviteLine?: string | null;
     preparingQuote?: string | null;
+    date?: string | null;
+    time?: string | null;
+    place?: string | null;
 }): InvitationIntroContent {
     const copy = introCopyFor(input.eventSlug, input.locale);
     const hosts = (input.hosts || '').trim() || copy.youAreInvited;
     const guest = (input.guestName || '').trim() || 'Guest';
+    const ceremony = ceremonyBandFor(input.eventSlug, input.eventTitle);
 
     return {
         honoredLabel: copy.honoredLabel.toUpperCase(),
         dearLine: `${copy.dearPrefix} ${guest}`,
         inviteLine: input.inviteLine?.trim() || `${hosts} ${copy.inviteVerb}.`,
         initials: invitationInitials(hosts),
+        hostsLine: hosts,
+        eventSlug: (input.eventSlug || 'custom').trim().toLowerCase() || 'custom',
+        dateLine: formatIntroDateLine(input.date),
+        dateLongLine: formatIntroDateLong(input.date),
+        ceremonyLine: ceremony.ceremonyLine,
+        coverTitle: ceremony.coverTitle,
+        coverSubtitle: ceremony.coverSubtitle,
+        revealKicker: ceremony.revealKicker,
+        revealSub: ceremony.revealSub,
+        revealAs: ceremony.revealAs,
+        revealBlurb: ceremony.revealBlurb,
+        revealArt: ceremony.revealArt,
+        timeLine: formatIntroTimeLine(input.time),
+        placeLine: formatIntroPlaceLine(input.place),
         preparingLabel: copy.preparingLabel,
         preparingQuote: input.preparingQuote?.trim() || copy.preparingQuote,
         openCta: copy.openCta,
@@ -86,10 +583,50 @@ export function buildInvitationIntroContent(input: {
 function IntroCoverCopy({
     content,
     compact,
+    styleId,
 }: {
     content: InvitationIntroContent;
     compact?: boolean;
+    styleId?: IntroStyleId;
 }) {
+    if (
+        styleId === 'lilac' ||
+        styleId === 'saree' ||
+        styleId === 'farman' ||
+        styleId === 'olive' ||
+        styleId === 'garnet' ||
+        styleId === 'ivory'
+    ) {
+        // Cover typography lives inside the FX layer.
+        return null;
+    }
+
+    if (styleId === 'temple') {
+        const dateLabel = content.dateLongLine || content.dateLine;
+        const occasion = content.ceremonyLine || 'WEDDING';
+        return (
+            <div
+                className={cn(
+                    'invitation-intro-temple-copy',
+                    compact && 'invitation-intro-temple-copy--compact',
+                )}
+            >
+                <p className="invitation-intro-temple-mono" aria-hidden={compact || undefined}>
+                    {templeMonogram(content.initials)}
+                </p>
+                <p className="invitation-intro-temple-hearts">With all our hearts</p>
+                <h2 className="invitation-intro-temple-title">You are invited</h2>
+                <p className="invitation-intro-temple-to">to</p>
+                <p className="invitation-intro-temple-ceremony">{occasion}</p>
+                <p className="invitation-intro-temple-of">of</p>
+                {content.hostsLine ? (
+                    <p className="invitation-intro-temple-hosts">{content.hostsLine}</p>
+                ) : null}
+                {dateLabel ? <p className="invitation-intro-temple-date">{dateLabel}</p> : null}
+            </div>
+        );
+    }
+
     return (
         <div className="invitation-intro-copy">
             <p
@@ -121,6 +658,220 @@ function IntroCoverCopy({
     );
 }
 
+type TempleRipple = { id: number; x: number; y: number };
+
+/** Split "A & B" / "A and B" into stacked video-style host lines. */
+function lilacHostParts(hostsLine?: string): [string, string] | null {
+    const parts = (hostsLine || '')
+        .split(/\s*&\s*|\s+and\s+/i)
+        .map((part) => part.trim())
+        .filter(Boolean);
+    if (parts.length >= 2) {
+        return [parts[0], parts[1]];
+    }
+    return null;
+}
+
+function LilacCardCopy({ content }: { content: InvitationIntroContent }) {
+    const hosts = lilacHostParts(content.hostsLine);
+    const date = content.dateLine ? content.dateLine.replace(/\./g, ' . ') : '';
+
+    return (
+        <div className="invitation-intro-lilac-card-copy">
+            <p className="invitation-intro-lilac-card-eyebrow">Together with our families</p>
+            {hosts ? (
+                <div className="invitation-intro-lilac-card-hosts">
+                    <span className="invitation-intro-lilac-card-name">{hosts[0]}</span>
+                    <span className="invitation-intro-lilac-card-amp" aria-hidden>
+                        &
+                    </span>
+                    <span className="invitation-intro-lilac-card-name">{hosts[1]}</span>
+                </div>
+            ) : (
+                <h2 className="invitation-intro-lilac-card-names">{content.hostsLine || 'You are invited'}</h2>
+            )}
+            {date ? <p className="invitation-intro-lilac-card-date">{date}</p> : null}
+            {content.placeLine ? (
+                <p className="invitation-intro-lilac-card-place">{content.placeLine}</p>
+            ) : null}
+        </div>
+    );
+}
+
+function LilacSealButton({
+    initials,
+    opening,
+    onOpen,
+    compact,
+    hint,
+}: {
+    initials?: string;
+    opening: boolean;
+    onOpen: () => void;
+    compact?: boolean;
+    hint: string;
+}) {
+    const [ripples, setRipples] = useState<TempleRipple[]>([]);
+    const mono = templeMonogram(initials);
+
+    function spawnRipple(event: ReactPointerEvent<HTMLElement>): void {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const id = event.timeStamp;
+        setRipples((prev) => [...prev.slice(-2), { id, x: event.clientX - rect.left, y: event.clientY - rect.top }]);
+        window.setTimeout(() => {
+            setRipples((prev) => prev.filter((ripple) => ripple.id !== id));
+        }, 700);
+    }
+
+    const className = cn(
+        // `.absolute` keeps ui-ripple from forcing position:relative on the seal.
+        'invitation-intro-lilac-seal absolute',
+        compact && 'invitation-intro-lilac-seal--compact',
+        opening && 'invitation-intro-lilac-seal--opening',
+    );
+
+    const body = (
+        <>
+            <img src={LILAC_SEAL_SRC} alt="" className="invitation-intro-lilac-seal-img" draggable={false} />
+            <span className="invitation-intro-lilac-seal-ring" aria-hidden />
+            {!compact
+                ? ripples.map((ripple) => (
+                      <span
+                          key={ripple.id}
+                          className="invitation-intro-lilac-seal-ripple"
+                          style={{ left: ripple.x, top: ripple.y }}
+                          aria-hidden
+                      />
+                  ))
+                : null}
+            <span className="invitation-intro-lilac-seal-mono">{mono}</span>
+        </>
+    );
+
+    if (compact) {
+        return (
+            <span className={className} aria-hidden>
+                {body}
+            </span>
+        );
+    }
+
+    return (
+        <button
+            type="button"
+            className={className}
+            aria-label={hint}
+            data-ripple="off"
+            disabled={opening}
+            onPointerDown={(event) => {
+                if (!opening) {
+                    spawnRipple(event);
+                }
+            }}
+            onClick={(event) => {
+                event.stopPropagation();
+                if (!opening) {
+                    onOpen();
+                }
+            }}
+        >
+            {body}
+        </button>
+    );
+}
+
+function TempleOpenPill({
+    opening,
+    onOpen,
+    compact,
+    cta,
+    hint,
+}: {
+    opening: boolean;
+    onOpen: () => void;
+    compact?: boolean;
+    cta: string;
+    hint: string;
+}) {
+    const [ripples, setRipples] = useState<TempleRipple[]>([]);
+
+    function spawnRipple(event: ReactPointerEvent<HTMLElement>): void {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const id = event.timeStamp;
+        const next = {
+            id,
+            x: event.clientX - rect.left,
+            y: event.clientY - rect.top,
+        };
+        setRipples((prev) => [...prev.slice(-2), next]);
+        window.setTimeout(() => {
+            setRipples((prev) => prev.filter((ripple) => ripple.id !== id));
+        }, 700);
+    }
+
+    function handlePointerDown(event: ReactPointerEvent<HTMLElement>): void {
+        if (opening || compact) {
+            return;
+        }
+        spawnRipple(event);
+    }
+
+    function handleActivate(event: { stopPropagation: () => void }): void {
+        event.stopPropagation();
+        if (opening) {
+            return;
+        }
+        onOpen();
+    }
+
+    const className = cn(
+        'invitation-intro-temple-pill',
+        compact && 'invitation-intro-temple-pill--compact',
+        opening && 'invitation-intro-temple-pill--opening',
+    );
+
+    const body = (
+        <>
+            <span className="invitation-intro-temple-pill-sheen" aria-hidden />
+            <span className="invitation-intro-temple-pill-glow" aria-hidden />
+            {!compact
+                ? ripples.map((ripple) => (
+                      <span
+                          key={ripple.id}
+                          className="invitation-intro-temple-pill-ripple"
+                          style={{ left: ripple.x, top: ripple.y }}
+                          aria-hidden
+                      />
+                  ))
+                : null}
+            <span className="invitation-intro-temple-pill-label">
+                {compact ? cta : 'OPEN THE INVITATION'}
+            </span>
+        </>
+    );
+
+    if (compact) {
+        return (
+            <span className={className} aria-hidden>
+                {body}
+            </span>
+        );
+    }
+
+    return (
+        <button
+            type="button"
+            className={className}
+            aria-label={hint}
+            disabled={opening}
+            onPointerDown={handlePointerDown}
+            onClick={handleActivate}
+        >
+            {body}
+        </button>
+    );
+}
+
 function IntroCta({
     styleId,
     initials,
@@ -138,9 +889,33 @@ function IntroCta({
     openCta?: string;
     openHint?: string;
 }) {
-    void styleId;
     const cta = (openCta || 'Open').trim();
     const hint = (openHint || 'tap to open the invitation').trim();
+
+    if (
+        styleId === 'lilac' ||
+        styleId === 'saree' ||
+        styleId === 'farman' ||
+        styleId === 'olive' ||
+        styleId === 'garnet' ||
+        styleId === 'ivory'
+    ) {
+        // Seal lives inside the FX stage so it animates with the cover.
+        return null;
+    }
+
+    if (styleId === 'temple') {
+        return (
+            <TempleOpenPill
+                opening={opening}
+                onOpen={onOpen}
+                compact={compact}
+                cta={cta}
+                hint={hint}
+            />
+        );
+    }
+
     const className = cn(
         'invitation-intro-seal mt-8 touch-manipulation select-none',
         compact && 'invitation-intro-seal--compact mt-4',
@@ -201,6 +976,7 @@ export function InvitationIntro({
     fullscreen = false,
     compact = false,
     loop = false,
+    onReveal,
     onOpened,
     className,
 }: {
@@ -219,10 +995,21 @@ export function InvitationIntro({
     compact?: boolean;
     /** Replay preparing → cover → open forever (picker thumb). */
     loop?: boolean;
+    /** Fires mid-open so the live site can show behind temple doors. */
+    onReveal?: () => void;
     onOpened?: () => void;
     className?: string;
 }) {
     const styleId = resolveIntroStyleId(style);
+    const isTemple = styleId === 'temple';
+    const isLilac = styleId === 'lilac';
+    const isSaree = styleId === 'saree';
+    const isFarman = styleId === 'farman';
+    const isOlive = styleId === 'olive';
+    const isGarnet = styleId === 'garnet';
+    const isIvory = styleId === 'ivory';
+    const isSpecialtyFx =
+        isTemple || isLilac || isSaree || isFarman || isOlive || isGarnet || isIvory;
     const [phase, setPhase] = useState<InvitationIntroPhase>(
         active ? (showPreparing ? 'preparing' : 'cover') : 'done',
     );
@@ -251,6 +1038,9 @@ export function InvitationIntro({
         content.openCta,
         content.preparingLabel,
         content.dearLine,
+        content.dateLine,
+        content.hostsLine,
+        content.placeLine,
         styleId,
     ]);
 
@@ -274,6 +1064,47 @@ export function InvitationIntro({
         if (phase !== 'opening') {
             return;
         }
+
+        const openMs = isTemple
+            ? TEMPLE_OPEN_MS
+            : isLilac
+              ? LILAC_OPEN_MS
+              : isSaree
+                ? SAREE_OPEN_MS
+                : isFarman
+                  ? FARMAN_OPEN_MS
+                  : isOlive
+                    ? OLIVE_OPEN_MS
+                    : isGarnet
+                      ? GARNET_OPEN_MS
+                      : isIvory
+                        ? IVORY_OPEN_MS
+                        : compact
+                          ? 950
+                          : 1350;
+        const revealDelay = isTemple
+            ? TEMPLE_REVEAL_MS
+            : isLilac
+              ? LILAC_REVEAL_MS
+              : isSaree
+                ? SAREE_REVEAL_MS
+                : isFarman
+                  ? FARMAN_REVEAL_MS
+                  : isOlive
+                    ? OLIVE_REVEAL_MS
+                    : isGarnet
+                      ? GARNET_REVEAL_MS
+                      : isIvory
+                        ? IVORY_REVEAL_MS
+                        : undefined;
+        const revealTimer =
+            revealDelay !== undefined && onReveal
+                ? window.setTimeout(() => {
+                      onReveal();
+                  }, revealDelay)
+                : undefined;
+        // Start site zoom-out near the end of the exit so it overlaps the fade — no dead gap.
+        const openLeadMs = Math.min(160, Math.max(0, Math.round(openMs * 0.08)));
         const timer = window.setTimeout(() => {
             if (loop) {
                 setPhase(showPreparing ? 'preparing' : 'cover');
@@ -281,9 +1112,28 @@ export function InvitationIntro({
             }
             setPhase('done');
             onOpened?.();
-        }, compact ? 950 : 1350);
-        return () => window.clearTimeout(timer);
-    }, [phase, onOpened, loop, showPreparing, compact]);
+        }, Math.max(0, openMs - openLeadMs));
+        return () => {
+            window.clearTimeout(timer);
+            if (revealTimer !== undefined) {
+                window.clearTimeout(revealTimer);
+            }
+        };
+    }, [
+        phase,
+        onOpened,
+        onReveal,
+        loop,
+        showPreparing,
+        compact,
+        isTemple,
+        isLilac,
+        isSaree,
+        isFarman,
+        isOlive,
+        isGarnet,
+        isIvory,
+    ]);
 
     useEffect(() => {
         if (!fullscreen || !active || phase === 'done') {
@@ -298,7 +1148,7 @@ export function InvitationIntro({
     }
 
     function open(): void {
-        if (phase !== 'cover') {
+        if (phase === 'opening' || phase === 'done') {
             return;
         }
         setPhase('opening');
@@ -327,7 +1177,13 @@ export function InvitationIntro({
             }
             role={compact ? undefined : 'dialog'}
             aria-modal={compact ? undefined : true}
-            aria-label={compact ? undefined : content.openHint || content.openCta || 'Open invitation'}
+            aria-label={
+                compact
+                    ? undefined
+                    : isOlive
+                      ? 'Tap to open'
+                      : content.openHint || content.openCta || 'Open invitation'
+            }
             aria-hidden={compact || undefined}
         >
             {phase === 'preparing' ? (
@@ -346,13 +1202,19 @@ export function InvitationIntro({
                             compact ? 'mt-3 text-[6px]' : 'mt-8 text-[11px]',
                         )}
                     >
-                        {content.preparingLabel || 'Preparing your invitation'}
+                        {isOlive
+                            ? 'Preparing your invitation'
+                            : content.preparingLabel || 'Preparing your invitation'}
                     </p>
                     {!compact ? (
                         <>
                             <span className="invitation-intro-diamond mt-5" aria-hidden />
                             <p className="invitation-intro-copy-body mt-5 max-w-sm font-serif text-[15px] italic">
-                                “{content.preparingQuote || 'The beginning of forever…'}”
+                                “
+                                {isOlive
+                                    ? 'The beginning of forever…'
+                                    : content.preparingQuote || 'The beginning of forever…'}
+                                ”
                             </p>
                         </>
                     ) : null}
@@ -364,8 +1226,245 @@ export function InvitationIntro({
                 </div>
             ) : (
                 <>
-                    {/* Decorative layers always sit behind the readable content panel. */}
-                    <div className="invitation-intro-fx pointer-events-none absolute inset-0 z-0" aria-hidden>
+                    {/* Decorative layers sit behind the panel; specialty seals are interactive inside FX. */}
+                    <div
+                        className={cn(
+                            'invitation-intro-fx absolute inset-0 z-0',
+                            styleId === 'lilac' ||
+                            styleId === 'saree' ||
+                            styleId === 'farman' ||
+                            styleId === 'olive' ||
+                            styleId === 'garnet' ||
+                            styleId === 'ivory'
+                                ? 'pointer-events-auto'
+                                : 'pointer-events-none',
+                        )}
+                        aria-hidden={
+                            (styleId === 'lilac' ||
+                                styleId === 'saree' ||
+                                styleId === 'farman' ||
+                                styleId === 'olive' ||
+                                styleId === 'garnet' ||
+                                styleId === 'ivory') &&
+                            !compact
+                                ? undefined
+                                : true
+                        }
+                    >
+                        {styleId === 'lilac' ? (
+                            <div
+                                className={cn(
+                                    'invitation-intro-lilac absolute inset-0',
+                                    opening && 'invitation-intro-lilac--opening',
+                                )}
+                            >
+                                <div className="invitation-intro-lilac-atmosphere">
+                                    <img
+                                        src={LILAC_ATMOSPHERE_SRC}
+                                        alt=""
+                                        className="invitation-intro-lilac-atmosphere-img"
+                                        draggable={false}
+                                    />
+                                    <span className="invitation-intro-lilac-leaf-shadow" />
+                                    <span className="invitation-intro-lilac-glow" />
+                                </div>
+                                <div className="invitation-intro-lilac-stage">
+                                    <div className="invitation-intro-lilac-rig">
+                                        {/*
+                                          Opaque shell: back + throat kill atmosphere gaps while the
+                                          V-flap swings through edge-on. Stack = back → card → pocket → flap.
+                                        */}
+                                        <div className="invitation-intro-lilac-shell">
+                                            <span className="invitation-intro-lilac-back" aria-hidden />
+                                            <div className="invitation-intro-lilac-well">
+                                                <div className="invitation-intro-lilac-card">
+                                                    <img
+                                                        src={LILAC_CARD_SRC}
+                                                        alt=""
+                                                        className="invitation-intro-lilac-card-img"
+                                                        draggable={false}
+                                                    />
+                                                    <LilacCardCopy content={content} />
+                                                </div>
+                                            </div>
+                                            {/*
+                                              Video mid-open: FRONT V + seal stay while the card
+                                              rises behind them. Top flap tucks away quickly.
+                                            */}
+                                            <div className="invitation-intro-lilac-pocket">
+                                                <img
+                                                    src={LILAC_POCKET_SRC}
+                                                    alt=""
+                                                    className="invitation-intro-lilac-pocket-img"
+                                                    draggable={false}
+                                                />
+                                                <img
+                                                    src={LILAC_FOIL_LEFT_SRC}
+                                                    alt=""
+                                                    className="invitation-intro-lilac-foil invitation-intro-lilac-foil--left"
+                                                    draggable={false}
+                                                />
+                                                <img
+                                                    src={LILAC_FOIL_RIGHT_SRC}
+                                                    alt=""
+                                                    className="invitation-intro-lilac-foil invitation-intro-lilac-foil--right"
+                                                    draggable={false}
+                                                />
+                                            </div>
+                                            <div className="invitation-intro-lilac-flap">
+                                                <span className="invitation-intro-lilac-flap-face" />
+                                                <span className="invitation-intro-lilac-flap-lining" />
+                                                <span className="invitation-intro-lilac-flap-edge" />
+                                            </div>
+                                            <LilacSealButton
+                                                initials={content.initials}
+                                                opening={opening}
+                                                onOpen={open}
+                                                compact={compact}
+                                                hint={content.openHint || 'Tap the seal to open'}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                                <span className="invitation-intro-lilac-bloom" aria-hidden />
+                                {!compact ? (
+                                    <p className="invitation-intro-lilac-hint">Tap the seal to open</p>
+                                ) : null}
+                            </div>
+                        ) : null}
+
+                        {styleId === 'saree' ? (
+                            <InvitationIntroSareeFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'farman' ? (
+                            <InvitationIntroFarmanFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'olive' ? (
+                            <InvitationIntroOliveFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'garnet' ? (
+                            <InvitationIntroGarnetFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'ivory' ? (
+                            <InvitationIntroIvoryFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'temple' ? (
+                            <div
+                                className={cn(
+                                    'invitation-intro-temple absolute inset-0',
+                                    opening && 'invitation-intro-temple--opening',
+                                )}
+                            >
+                                <div className="invitation-intro-temple-sky">
+                                    <img
+                                        src={TEMPLE_REVEAL_SRC}
+                                        alt=""
+                                        className="invitation-intro-temple-sky-img"
+                                        draggable={false}
+                                    />
+                                    <span className="invitation-intro-temple-rays" />
+                                    <span className="invitation-intro-temple-bloom" />
+                                    <div
+                                        className={cn(
+                                            'invitation-intro-temple-card',
+                                            opening && 'invitation-intro-temple-card--visible',
+                                        )}
+                                        aria-hidden={!opening}
+                                    >
+                                        <p className="invitation-intro-temple-card-shloka">
+                                            Vakratunda Mahakaya
+                                            <br />
+                                            Suryakoti Samaprabha
+                                        </p>
+                                        <span className="invitation-intro-temple-card-rule" />
+                                        <p className="invitation-intro-temple-card-blessing">
+                                            May every new beginning be blessed
+                                        </p>
+                                        <p className="invitation-intro-temple-card-names">
+                                            {content.hostsLine || 'You are invited'}
+                                        </p>
+                                        <span className="invitation-intro-temple-card-rule" />
+                                        <p className="invitation-intro-temple-card-kicker">
+                                            {content.revealKicker || 'SHUBH VIVAH'}
+                                        </p>
+                                        <p className="invitation-intro-temple-card-sub">
+                                            {content.revealSub || 'THE WEDDING'}
+                                        </p>
+                                        {content.dateLongLine || content.dateLine ? (
+                                            <p className="invitation-intro-temple-card-date">
+                                                {content.dateLongLine || content.dateLine}
+                                            </p>
+                                        ) : null}
+                                    </div>
+                                </div>
+                                <div className="invitation-intro-temple-stage">
+                                    <div className="invitation-intro-temple-leaf invitation-intro-temple-leaf--left">
+                                        <img
+                                            src={TEMPLE_DOOR_RIGHT_SRC}
+                                            alt=""
+                                            draggable={false}
+                                            className="invitation-intro-temple-leaf-img invitation-intro-temple-leaf-img--left"
+                                        />
+                                        <span className="invitation-intro-temple-leaf-face" />
+                                    </div>
+                                    <div className="invitation-intro-temple-leaf invitation-intro-temple-leaf--right">
+                                        <img
+                                            src={TEMPLE_DOOR_RIGHT_SRC}
+                                            alt=""
+                                            draggable={false}
+                                            className="invitation-intro-temple-leaf-img invitation-intro-temple-leaf-img--right"
+                                        />
+                                        <span className="invitation-intro-temple-leaf-face" />
+                                    </div>
+                                    <span className="invitation-intro-temple-seam" />
+                                </div>
+                                <img
+                                    src={TEMPLE_FRAME_SRC}
+                                    alt=""
+                                    className="invitation-intro-temple-frame"
+                                    draggable={false}
+                                />
+                                <div className="invitation-intro-temple-dust" aria-hidden>
+                                    {Array.from({ length: 8 }, (_, i) => (
+                                        <span
+                                            key={i}
+                                            className={`invitation-intro-temple-mote invitation-intro-temple-mote--${i}`}
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        ) : null}
+
                         {styleId === 'gatefold' ? (
                             <div className="invitation-intro-doors absolute inset-0">
                                 <div className="invitation-intro-door invitation-intro-door--left" />
@@ -459,12 +1558,22 @@ export function InvitationIntro({
 
                     <div
                         className={cn(
-                            'invitation-intro-panel relative z-10 flex h-full flex-col items-center justify-center text-center',
-                            pad,
+                            'invitation-intro-panel relative z-10 flex h-full flex-col items-center text-center',
+                            'justify-center',
+                            isSpecialtyFx
+                                ? compact
+                                    ? 'px-2'
+                                    : 'px-6'
+                                : pad,
+                            isTemple && !compact && !opening && 'cursor-pointer',
+                            (isLilac || isSaree || isFarman || isOlive || isGarnet || isIvory) &&
+                                !compact &&
+                                'invitation-intro-panel--lilac',
                             opening && 'invitation-intro-panel--opening',
                         )}
+                        onClick={isTemple && !compact ? open : undefined}
                     >
-                        <IntroCoverCopy content={content} compact={compact} />
+                        <IntroCoverCopy content={content} compact={compact} styleId={styleId} />
                         <IntroCta
                             styleId={styleId}
                             initials={content.initials}
@@ -474,7 +1583,7 @@ export function InvitationIntro({
                             openCta={content.openCta}
                             openHint={content.openHint}
                         />
-                        {!compact ? (
+                        {!compact && !isSpecialtyFx ? (
                             <p className="invitation-intro-hint mt-4 text-[10px] tracking-[0.16em]">
                                 {content.openHint || 'tap to open the invitation'}
                             </p>
@@ -523,11 +1632,9 @@ export function InvitationIntroGate({
     className?: string;
 }) {
     const styleId = resolveIntroStyleId(style);
-    const [opened, setOpened] = useState(() => {
-        if (!enabled || typeof window === 'undefined') {
-            return !enabled;
-        }
-        if (!persistSession) {
+
+    function sessionAlreadyOpened(): boolean {
+        if (!persistSession || typeof window === 'undefined') {
             return false;
         }
         try {
@@ -535,27 +1642,52 @@ export function InvitationIntroGate({
         } catch {
             return false;
         }
+    }
+
+    const [siteReady, setSiteReady] = useState(() => {
+        if (!enabled) {
+            return true;
+        }
+        // Always mount the event under the intro (held zoomed) — never wait for mid-open.
+        return true;
     });
+    const [showIntro, setShowIntro] = useState(() => {
+        if (!enabled) {
+            return false;
+        }
+        if (!persistSession) {
+            return true;
+        }
+        return !sessionAlreadyOpened();
+    });
+    /** Entire intro: event sits zoomed-in underneath. */
+    const [holdSiteReveal, setHoldSiteReveal] = useState(() => enabled && (persistSession ? !sessionAlreadyOpened() : true));
+    /** Intro done: smooth zoom-out — not on session restore. */
+    const [playSiteReveal, setPlaySiteReveal] = useState(false);
 
     useEffect(() => {
         if (!enabled) {
-            setOpened(true);
+            setSiteReady(true);
+            setShowIntro(false);
+            setHoldSiteReveal(false);
+            setPlaySiteReveal(false);
             return;
         }
         if (!persistSession) {
-            setOpened(false);
+            setSiteReady(true);
+            setShowIntro(true);
+            setHoldSiteReveal(true);
+            setPlaySiteReveal(false);
             return;
         }
-        try {
-            setOpened(window.sessionStorage.getItem(`invite-intro:${sessionKey}`) === '1');
-        } catch {
-            setOpened(false);
-        }
+        const done = sessionAlreadyOpened();
+        setSiteReady(true);
+        setShowIntro(!done);
+        setHoldSiteReveal(!done);
+        setPlaySiteReveal(false);
     }, [enabled, sessionKey, persistSession, styleId]);
 
-    function handleOpened(): void {
-        setOpened(true);
-        onOpenedProp?.();
+    function persistOpened(): void {
         if (!persistSession) {
             return;
         }
@@ -566,20 +1698,81 @@ export function InvitationIntroGate({
         }
     }
 
+    /** Specialty mid-open: keep hold (site already zoomed from intro start). */
+    function handleReveal(): void {
+        setSiteReady(true);
+        if (!playSiteReveal) {
+            setHoldSiteReveal(true);
+        }
+    }
+
+    /** Intro finished: zoom out immediately — keep layout pinned so there is no flash/gap. */
+    function handleOpened(): void {
+        setSiteReady(true);
+        setHoldSiteReveal(false);
+        setPlaySiteReveal(true);
+        // Drop overlay after zoom class is committed so the settle starts under the last intro frame.
+        requestAnimationFrame(() => {
+            setShowIntro(false);
+            persistOpened();
+            onOpenedProp?.();
+        });
+    }
+
+    function handleSiteRevealEnd(event: { target: EventTarget | null; currentTarget: EventTarget; animationName: string }): void {
+        if (event.target !== event.currentTarget) {
+            return;
+        }
+        if (!event.animationName.includes('invite-site-reveal')) {
+            return;
+        }
+        setPlaySiteReveal(false);
+    }
+
+    const framedIntroActive = !fullscreen && showIntro;
+    const holdingSite = siteReady && holdSiteReveal && !playSiteReveal;
+    const revealingSite = siteReady && playSiteReveal;
+    /** Keep a real box while intro/zoom run — never jump to `contents` mid-transition. */
+    const sitePinned = showIntro || holdSiteReveal || playSiteReveal;
+
     return (
-        <div className={cn('relative', fullscreen ? 'min-h-0' : 'min-h-0 flex-1', className)}>
-            {/* Live fullscreen: keep the site out of view until the intro finishes (no skeleton flash). */}
+        <div
+            className={cn(
+                'relative',
+                fullscreen ? 'min-h-0' : 'min-h-0 h-full flex-1',
+                (framedIntroActive || holdingSite || revealingSite) && 'overflow-x-clip',
+                framedIntroActive && 'overflow-hidden',
+                className,
+            )}
+        >
+            {/*
+              Event is mounted + zoomed under the intro for the whole open.
+              Wrapper stays pinned (fixed/absolute) through zoom-out, then collapses to contents.
+            */}
             <div
                 className={cn(
-                    fullscreen && !opened && 'pointer-events-none invisible absolute inset-0 overflow-hidden',
-                    fullscreen && opened && 'contents',
-                    !fullscreen && 'contents',
+                    fullscreen &&
+                        siteReady &&
+                        sitePinned &&
+                        cn(
+                            'fixed inset-0 z-[40] min-h-svh overflow-x-clip overflow-y-auto',
+                            showIntro ? 'pointer-events-none' : 'pointer-events-auto',
+                        ),
+                    fullscreen && siteReady && !sitePinned && 'contents',
+                    fullscreen && !siteReady && 'pointer-events-none absolute inset-0 overflow-hidden opacity-0',
+                    !fullscreen && sitePinned && 'absolute inset-0 z-0 min-h-0 overflow-auto',
+                    !fullscreen && !sitePinned && 'flex h-full min-h-0 flex-col',
+                    holdingSite && 'invite-site-reveal-hold',
+                    holdingSite && !fullscreen && 'invite-site-reveal--framed',
+                    revealingSite && 'invite-site-reveal',
+                    revealingSite && !fullscreen && 'invite-site-reveal--framed',
                 )}
-                aria-hidden={fullscreen && !opened ? true : undefined}
+                onAnimationEnd={playSiteReveal ? handleSiteRevealEnd : undefined}
+                aria-hidden={fullscreen && showIntro ? true : undefined}
             >
                 {children}
             </div>
-            {!opened ? (
+            {showIntro ? (
                 <InvitationIntro
                     key={`${styleId}:${sessionKey}`}
                     content={content}
@@ -589,6 +1782,17 @@ export function InvitationIntroGate({
                     autoOpen={autoOpen}
                     autoOpenMs={autoOpenMs}
                     fullscreen={fullscreen}
+                    onReveal={
+                        styleId === 'temple' ||
+                        styleId === 'lilac' ||
+                        styleId === 'saree' ||
+                        styleId === 'farman' ||
+                        styleId === 'olive' ||
+                        styleId === 'garnet' ||
+                        styleId === 'ivory'
+                            ? handleReveal
+                            : undefined
+                    }
                     onOpened={handleOpened}
                 />
             ) : null}

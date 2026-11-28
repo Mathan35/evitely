@@ -17,15 +17,31 @@ export default function PublicCard({ wedding }: { wedding: WeddingPage }) {
     const introStyle = resolveIntroStyleId(wedding.details?.intro_style);
 
     const introContent = useMemo(
-        () =>
-            buildInvitationIntroContent({
-                eventSlug: wedding.occasion || 'wedding',
+        () => {
+            const eventSlug = wedding.occasion || 'wedding';
+            const eventTitle = eventSlug.replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+            return buildInvitationIntroContent({
+                eventSlug,
+                eventTitle,
                 hosts: hosts || wedding.headline || 'You are invited',
                 paper: wedding.theme?.backgroundColor || '#f9ebe7',
                 ink: wedding.theme?.textColor || '#7a514d',
                 seal: wedding.theme?.primaryColor || '#a67068',
-            }),
-        [hosts, wedding.headline, wedding.occasion, wedding.theme],
+                date: wedding.wedding_date || wedding.starts_on || null,
+                time: wedding.wedding_time || null,
+                place: wedding.city || null,
+            });
+        },
+        [
+            hosts,
+            wedding.city,
+            wedding.headline,
+            wedding.occasion,
+            wedding.starts_on,
+            wedding.theme,
+            wedding.wedding_date,
+            wedding.wedding_time,
+        ],
     );
 
     return (

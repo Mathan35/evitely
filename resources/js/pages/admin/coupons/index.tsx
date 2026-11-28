@@ -199,29 +199,29 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
             <div className="grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                     <label className={labelCls}>Title</label>
-                    <input
-                        className={field}
-                        value={form.data.title}
-                        onChange={(e) => form.setData('title', e.target.value)}
-                        placeholder="Spring launch offer"
-                        required
-                    />
+                            <input
+                                className={field}
+                                value={form.data.title}
+                                onChange={(e) => form.setData('title', e.target.value)}
+                                placeholder="Spring launch offer"
+                                required
+                            />
                     {form.errors.title ? <p className="mt-1.5 text-[12px] text-rose-600">{form.errors.title}</p> : null}
-                </div>
-                <div>
+                        </div>
+                        <div>
                     <label className={labelCls}>Code</label>
                     <div className="relative">
                         <Hash className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-zinc-400" />
-                        <input
+                            <input
                             className={cn(field, 'pl-9 font-mono tracking-wide')}
-                            value={form.data.code}
-                            onChange={(e) => form.setData('code', e.target.value.toUpperCase())}
+                                value={form.data.code}
+                                onChange={(e) => form.setData('code', e.target.value.toUpperCase())}
                             placeholder="AUTO"
-                        />
+                            />
                     </div>
                     {form.errors.code ? <p className="mt-1.5 text-[12px] text-rose-600">{form.errors.code}</p> : null}
-                </div>
-                <div>
+                        </div>
+                        <div>
                     <label className={labelCls}>Claim count</label>
                     <div className="relative">
                         <Users className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-zinc-400" />
@@ -267,39 +267,39 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                             </button>
                         );
                     })}
-                </div>
+                        </div>
                 <div className="mt-3">
-                    {form.data.discount_type === 'percent' ? (
+                        {form.data.discount_type === 'percent' ? (
                         <>
                             <label className={labelCls}>Percent off</label>
-                            <input
-                                className={field}
-                                type="number"
-                                min={1}
-                                max={90}
-                                value={form.data.percent_off}
-                                onChange={(e) => form.setData('percent_off', e.target.value)}
+                                <input
+                                    className={field}
+                                    type="number"
+                                    min={1}
+                                    max={90}
+                                    value={form.data.percent_off}
+                                    onChange={(e) => form.setData('percent_off', e.target.value)}
                                 required
-                            />
-                            {form.errors.percent_off ? (
+                                />
+                                {form.errors.percent_off ? (
                                 <p className="mt-1.5 text-[12px] text-rose-600">{form.errors.percent_off}</p>
-                            ) : null}
+                                ) : null}
                         </>
-                    ) : (
+                        ) : (
                         <>
                             <label className={labelCls}>Amount off (₹)</label>
-                            <input
-                                className={field}
-                                type="number"
-                                min={1}
-                                step="1"
-                                value={form.data.amount_rupees}
-                                onChange={(e) => form.setData('amount_rupees', e.target.value)}
+                                <input
+                                    className={field}
+                                    type="number"
+                                    min={1}
+                                    step="1"
+                                    value={form.data.amount_rupees}
+                                    onChange={(e) => form.setData('amount_rupees', e.target.value)}
                                 required
-                            />
-                            {form.errors.amount_rupees ? (
+                                />
+                                {form.errors.amount_rupees ? (
                                 <p className="mt-1.5 text-[12px] text-rose-600">{form.errors.amount_rupees}</p>
-                            ) : null}
+                                ) : null}
                         </>
                     )}
                 </div>
@@ -309,34 +309,34 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                 <div className="mb-3 flex items-center gap-2">
                     <CalendarClock className="size-4 text-zinc-500" />
                     <p className="text-[12px] font-semibold tracking-[0.1em] text-zinc-500 uppercase">Validity</p>
-                </div>
+                            </div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                    <div>
+                            <div>
                         <label className={labelCls}>Starts</label>
-                        <input
-                            className={field}
-                            type="datetime-local"
-                            value={form.data.starts_at}
-                            onChange={(e) => form.setData('starts_at', e.target.value)}
-                        />
-                    </div>
-                    <div>
+                                <input
+                                    className={field}
+                                    type="datetime-local"
+                                    value={form.data.starts_at}
+                                    onChange={(e) => form.setData('starts_at', e.target.value)}
+                                />
+                            </div>
+                            <div>
                         <label className={labelCls}>Expiry</label>
-                        <input
+                                <input
                             className={cn(field, form.data.no_expiry && 'opacity-50')}
-                            type="datetime-local"
-                            value={form.data.ends_at}
-                            onChange={(e) => form.setData('ends_at', e.target.value)}
+                                    type="datetime-local"
+                                    value={form.data.ends_at}
+                                    onChange={(e) => form.setData('ends_at', e.target.value)}
                             disabled={form.data.no_expiry}
                             required={!form.data.no_expiry}
-                        />
-                        {form.errors.ends_at ? (
+                                />
+                                {form.errors.ends_at ? (
                             <p className="mt-1.5 text-[12px] text-rose-600">{form.errors.ends_at}</p>
-                        ) : null}
-                    </div>
-                </div>
+                                ) : null}
+                            </div>
+                        </div>
                 <label className="mt-3 flex items-center gap-2.5 text-[13px] text-zinc-700">
-                    <input
+                            <input
                         type="checkbox"
                         className="size-4 rounded border-zinc-300"
                         checked={form.data.no_expiry}
@@ -344,43 +344,43 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                     />
                     No expiry date
                 </label>
-            </div>
+                        </div>
 
-            <div>
+                        <div>
                 <label className={labelCls}>Description</label>
-                <textarea
+                            <textarea
                     className={cn(field, 'h-24 resize-none py-3')}
-                    value={form.data.description}
-                    onChange={(e) => form.setData('description', e.target.value)}
-                    placeholder="Shown on the public coupons page"
-                />
-            </div>
+                                value={form.data.description}
+                                onChange={(e) => form.setData('description', e.target.value)}
+                                placeholder="Shown on the public coupons page"
+                            />
+                        </div>
 
             <div className="grid gap-2 sm:grid-cols-2">
                 <label className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-3.5 py-3 text-[13px] text-zinc-700">
-                    <input
-                        type="checkbox"
+                            <input
+                                type="checkbox"
                         className="size-4 rounded border-zinc-300"
-                        checked={form.data.notify}
-                        onChange={(e) => form.setData('notify', e.target.checked)}
-                    />
+                                checked={form.data.notify}
+                                onChange={(e) => form.setData('notify', e.target.checked)}
+                            />
                     <span>
                         <span className="block font-semibold text-zinc-900">Notify users</span>
                         <span className="text-[12px] text-zinc-500">Active hosts first</span>
                     </span>
-                </label>
+                        </label>
                 <label className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-3.5 py-3 text-[13px] text-zinc-700">
-                    <input
-                        type="checkbox"
+                            <input
+                                type="checkbox"
                         className="size-4 rounded border-zinc-300"
-                        checked={form.data.is_active}
-                        onChange={(e) => form.setData('is_active', e.target.checked)}
-                    />
+                                checked={form.data.is_active}
+                                onChange={(e) => form.setData('is_active', e.target.checked)}
+                            />
                     <span>
                         <span className="block font-semibold text-zinc-900">Active</span>
                         <span className="text-[12px] text-zinc-500">Claimable when live</span>
                     </span>
-                </label>
+                        </label>
             </div>
 
             <button
@@ -390,8 +390,8 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
             >
                 <Plus className="size-4" />
                 {form.processing ? 'Creating…' : 'Create coupon'}
-            </button>
-        </form>
+                        </button>
+                    </form>
     );
 
     return (
@@ -640,7 +640,7 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                                     <p className="mt-2 line-clamp-2 text-[12.5px] leading-5 text-zinc-500">
                                                         {row.description}
                                                     </p>
-                                                ) : null}
+                                            ) : null}
                                             </div>
 
                                             <div className="min-w-0 space-y-2">
@@ -669,7 +669,7 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                                         <span className="font-medium text-zinc-700">
                                                             {row.notified_count}
                                                         </span>
-                                                    </span>
+                                            </span>
                                                 </div>
                                             </div>
 
@@ -693,8 +693,8 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                                     className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-[12px] font-semibold text-zinc-800 hover:bg-zinc-50"
                                                 >
                                                     <Power className="size-3.5" />
-                                                    {row.is_active ? 'Deactivate' : 'Activate'}
-                                                </button>
+                                                        {row.is_active ? 'Deactivate' : 'Activate'}
+                                                    </button>
                                                 <button
                                                     type="button"
                                                     onClick={() =>
@@ -705,8 +705,8 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                                     className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-[12px] font-semibold text-zinc-800 hover:bg-zinc-50"
                                                 >
                                                     <Bell className="size-3.5" />
-                                                    Re-notify
-                                                </button>
+                                                        Re-notify
+                                                    </button>
                                             </div>
                                         </li>
                                     );

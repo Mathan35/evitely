@@ -133,13 +133,14 @@ export function StudioHeaderSkeleton({
 
 export function DesignCardSkeleton() {
     return (
-        <article className="flex h-full w-full flex-col rounded-[1.2rem] border border-[#2b241c]/8 bg-white p-1.5 shadow-[0_16px_36px_-28px_rgba(43,36,28,0.85)] sm:rounded-[1.45rem] sm:p-2.5 dark:border-white/10 dark:bg-card">
-            <Bone className="aspect-square w-full rounded-[1.1rem]" />
-            <div className="mt-3 flex flex-1 flex-col px-1 pb-0.5">
-                <Bone className="h-[13px] w-[80%] sm:h-[15px]" />
-                <Bone className="mt-1 h-3 w-[45%]" />
-                <div className="mt-auto pt-3">
-                    <Bone className="h-9 w-full rounded-full" />
+        <article className="flex h-full w-full flex-col rounded-[1.05rem] border border-[#2b241c]/8 bg-white p-1 shadow-[0_14px_32px_-26px_rgba(43,36,28,0.8)] sm:rounded-[1.45rem] sm:p-2.5 sm:shadow-[0_16px_36px_-28px_rgba(43,36,28,0.85)] dark:border-white/10 dark:bg-card">
+            <Bone className="aspect-square w-full rounded-[0.95rem] sm:rounded-[1.1rem]" />
+            <div className="mt-2 flex flex-1 flex-col px-0.5 pb-0.5 sm:mt-3 sm:px-1">
+                <Bone className="h-3 w-[82%] sm:h-[15px]" />
+                <Bone className="mt-1 h-2.5 w-[42%] sm:h-3" />
+                <div className="mt-auto flex gap-1 pt-2 sm:pt-3">
+                    <Bone className="h-7 flex-1 rounded-full sm:h-9" />
+                    <Bone className="h-7 flex-1 rounded-full sm:h-9" />
                 </div>
             </div>
         </article>

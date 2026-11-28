@@ -1,5 +1,13 @@
 <?php
     $isAdminPage = str_starts_with((string) ($page['component'] ?? ''), 'admin/');
+    $requestHost = strtolower((string) request()->getHost());
+    $isLocalAnalyticsHost =
+        in_array($requestHost, ['localhost', '127.0.0.1', '::1'], true)
+        || str_ends_with($requestHost, '.test')
+        || str_ends_with($requestHost, '.local')
+        || str_ends_with($requestHost, '.localhost');
+    // Keep Google Analytics / GTM off for local + non-production traffic.
+    $enableGoogleAnalytics = app()->isProduction() && ! $isLocalAnalyticsHost && ! $isAdminPage;
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo e(str_replace('_', '-', app()->getLocale())); ?>" class="<?php echo \Illuminate\Support\Arr::toCssClasses(['dark' => ($appearance ?? 'system') == 'dark', 'boot-skeleton-active' => ! $isAdminPage]); ?>">
@@ -170,7 +178,7 @@
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="Invidora">
 
-        <?php if (! ($isAdminPage)): ?>
+        <?php if($enableGoogleAnalytics): ?>
             
             <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PVL2BSRM"></script>
             <script>
@@ -207,7 +215,7 @@
 <?php endif; ?>
     </head>
     <body class="font-sans antialiased">
-        <?php if (! ($isAdminPage)): ?>
+        <?php if($enableGoogleAnalytics): ?>
             
             <noscript>
                 <iframe
@@ -218,6 +226,8 @@
                     title="Google Tag Manager"
                 ></iframe>
             </noscript>
+        <?php endif; ?>
+        <?php if (! ($isAdminPage)): ?>
             
             <?php echo $__env->make('partials.boot-skeleton', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
         <?php endif; ?>

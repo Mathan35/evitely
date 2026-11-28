@@ -11,22 +11,24 @@ import {
 } from '@/lib/countdown-timer-styles';
 import { isCustomCountdownStyle, resolveCustomCountdownPack } from '@/lib/event-countdown-packs';
 import type { CountdownState } from '@/hooks/use-countdown';
+import { useAnimatedCountdown } from '@/hooks/use-animated-countdown';
+import { CountdownDigitReel } from '@/components/marketing/site-previews/countdown-digit-reel';
 import { useInvitationCopy } from '@/hooks/use-invitation-copy';
+
+type Unit = { value: number; label: string; stagger: number };
 
 function pad(value: number): string {
     return String(value).padStart(2, '0');
 }
 
-type Unit = { value: string; label: string };
-
 function useUnits(countdown: CountdownState): Unit[] {
     const copy = useInvitationCopy();
 
     return [
-        { value: pad(countdown.days), label: copy.days },
-        { value: pad(countdown.hours), label: copy.hours },
-        { value: pad(countdown.minutes), label: copy.minutes },
-        { value: pad(countdown.seconds), label: copy.seconds },
+        { value: countdown.days, label: copy.days, stagger: 0 },
+        { value: countdown.hours, label: copy.hours, stagger: 1 },
+        { value: countdown.minutes, label: copy.minutes, stagger: 2 },
+        { value: countdown.seconds, label: copy.seconds, stagger: 3 },
     ];
 }
 
@@ -122,15 +124,16 @@ function ModernDigits({
                             {'\u00B7'}
                         </span>
                     ) : null}
-                    <p
+                    <CountdownDigitReel
+                        value={unit.value}
+                        pad={unit.value >= 100 ? 3 : 2}
+                        stagger={unit.stagger}
                         className={cn(
-                            'font-serif leading-none font-semibold tabular-nums tracking-tight',
+                            'font-serif leading-none font-semibold tracking-tight',
                             valueTone,
                             compact ? 'text-[0.95rem]' : 'text-[1.2rem]',
                         )}
-                    >
-                        {unit.value}
-                    </p>
+                    />
                     <p
                         className={cn(
                             'mt-1 tracking-[0.16em] uppercase',
@@ -625,12 +628,14 @@ export function CountdownTimer({
     compact?: boolean;
     className?: string;
 }) {
+    const live = useAnimatedCountdown(countdown);
+
     if (isCustomCountdownStyle(styleId)) {
         return (
             <EventCountdownTimer
                 pack={resolveCustomCountdownPack()}
                 styleId={styleId}
-                countdown={countdown}
+                countdown={live}
                 dateLabel={dateLabel}
                 year={year}
                 desktop={desktop}
@@ -643,7 +648,7 @@ export function CountdownTimer({
     const style = resolveCountdownTimerStyleId(styleId);
     const heading = dateLabel?.replace(/ 20\d{2}$/, '') || 'Our day';
 
-    if (countdown.ready && countdown.past) {
+    if (live.ready && live.past) {
         return (
             <CountdownComplete
                 dateLabel={dateLabel}
@@ -659,26 +664,26 @@ export function CountdownTimer({
     const body: ReactNode = (() => {
         switch (style) {
             case 'skyorbit':
-                return <SkyOrbit countdown={countdown} compact={compact} desktop={desktop} />;
+                return <SkyOrbit countdown={live} compact={compact} desktop={desktop} />;
             case 'runway':
-                return <LoveRunway countdown={countdown} compact={compact} desktop={desktop} />;
+                return <LoveRunway countdown={live} compact={compact} desktop={desktop} />;
             case 'loftglow':
-                return <LoftGlow countdown={countdown} compact={compact} desktop={desktop} />;
+                return <LoftGlow countdown={live} compact={compact} desktop={desktop} />;
             case 'petaldrift':
-                return <PetalDrift countdown={countdown} compact={compact} desktop={desktop} />;
+                return <PetalDrift countdown={live} compact={compact} desktop={desktop} />;
             case 'filmstrip':
-                return <FilmStrip countdown={countdown} compact={compact} desktop={desktop} />;
+                return <FilmStrip countdown={live} compact={compact} desktop={desktop} />;
             case 'softneon':
-                return <SoftNeon countdown={countdown} compact={compact} desktop={desktop} />;
+                return <SoftNeon countdown={live} compact={compact} desktop={desktop} />;
             case 'floatpods':
-                return <FloatPods countdown={countdown} compact={compact} desktop={desktop} />;
+                return <FloatPods countdown={live} compact={compact} desktop={desktop} />;
             case 'meadowdash':
-                return <MeadowDash countdown={countdown} compact={compact} desktop={desktop} />;
+                return <MeadowDash countdown={live} compact={compact} desktop={desktop} />;
             case 'celebration':
-                return <Celebration countdown={countdown} compact={compact} desktop={desktop} />;
+                return <Celebration countdown={live} compact={compact} desktop={desktop} />;
             case 'meetcute':
             default:
-                return <MeetCute countdown={countdown} compact={compact} desktop={desktop} />;
+                return <MeetCute countdown={live} compact={compact} desktop={desktop} />;
         }
     })();
 

@@ -223,25 +223,36 @@ export function WeddingSiteView({
     const introStyle = resolveIntroStyleId(details.intro_style);
 
     const introContent = useMemo(
-        () =>
-            buildInvitationIntroContent({
-                eventSlug: gallerySlug || wedding.occasion || wedding.event_type || 'wedding',
+        () => {
+            const eventSlug = gallerySlug || wedding.occasion || wedding.event_type || 'wedding';
+            const eventTitle = eventSlug.replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+            return buildInvitationIntroContent({
+                eventSlug,
+                eventTitle,
                 locale: activeLocale,
                 hosts: hosts || localized.headline || undefined,
                 guestName: wedding.guest?.name ?? null,
                 paper: wedding.theme?.backgroundColor || '#f9ebe7',
                 ink: wedding.theme?.textColor || '#7a514d',
                 seal: wedding.theme?.primaryColor || '#a67068',
-            }),
+                date: wedding.wedding_date || wedding.starts_on || null,
+                time: wedding.wedding_time || null,
+                place: wedding.city || null,
+            });
+        },
         [
             activeLocale,
             gallerySlug,
             hosts,
             localized.headline,
+            wedding.city,
             wedding.event_type,
             wedding.guest?.name,
             wedding.occasion,
+            wedding.starts_on,
             wedding.theme,
+            wedding.wedding_date,
+            wedding.wedding_time,
         ],
     );
 

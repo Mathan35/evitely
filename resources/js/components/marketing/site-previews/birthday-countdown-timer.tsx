@@ -11,6 +11,8 @@ import {
 import { isCustomCountdownStyle, resolveCustomCountdownPack } from '@/lib/event-countdown-packs';
 import { countdownApproachProgress } from '@/lib/countdown-timer-styles';
 import type { CountdownState } from '@/hooks/use-countdown';
+import { useAnimatedCountdown } from '@/hooks/use-animated-countdown';
+import { CountdownDigitReel } from '@/components/marketing/site-previews/countdown-digit-reel';
 import { cn } from '@/lib/utils';
 
 const POPPER_SRC = '/images/celebrate-popper.png';
@@ -23,18 +25,14 @@ const PARTY_SRC: Record<PartyRole, string> = {
     gift: BIRTHDAY_GIFT_FRIEND_SRC,
 };
 
-function pad(value: number): string {
-    return String(value).padStart(2, '0');
-}
-
-type Unit = { value: string; label: string };
+type Unit = { value: number; label: string; stagger: number };
 
 function unitsOf(countdown: CountdownState): Unit[] {
     return [
-        { value: pad(countdown.days), label: 'Days' },
-        { value: pad(countdown.hours), label: 'Hours' },
-        { value: pad(countdown.minutes), label: 'Minutes' },
-        { value: pad(countdown.seconds), label: 'Seconds' },
+        { value: countdown.days, label: 'Days', stagger: 0 },
+        { value: countdown.hours, label: 'Hours', stagger: 1 },
+        { value: countdown.minutes, label: 'Minutes', stagger: 2 },
+        { value: countdown.seconds, label: 'Seconds', stagger: 3 },
     ];
 }
 
@@ -142,15 +140,16 @@ function BirthdayDigits({
                             ·
                         </span>
                     ) : null}
-                    <p
+                    <CountdownDigitReel
+                        value={unit.value}
+                        pad={unit.value >= 100 ? 3 : 2}
+                        stagger={unit.stagger}
                         className={cn(
-                            'font-serif leading-none font-semibold tabular-nums tracking-tight',
+                            'font-serif leading-none font-semibold tracking-tight',
                             valueTone,
                             compact ? 'text-[0.95rem]' : 'text-[1.2rem]',
                         )}
-                    >
-                        {unit.value}
-                    </p>
+                    />
                     <p
                         className={cn(
                             'mt-1.5 tracking-[0.2em] uppercase',
@@ -734,12 +733,14 @@ export function BirthdayCountdownTimer({
     compact?: boolean;
     className?: string;
 }) {
+    const live = useAnimatedCountdown(countdown);
+
     if (isCustomCountdownStyle(styleId)) {
         return (
             <EventCountdownTimer
                 pack={resolveCustomCountdownPack()}
                 styleId={styleId}
-                countdown={countdown}
+                countdown={live}
                 dateLabel={dateLabel}
                 year={year}
                 host={host}
@@ -753,7 +754,7 @@ export function BirthdayCountdownTimer({
     const style = resolveBirthdayCountdownStyleId(styleId);
     const heading = dateLabel?.replace(/ 20\d{2}$/, '') || 'Birthday';
 
-    if (countdown.ready && countdown.past) {
+    if (live.ready && live.past) {
         return (
             <CountdownComplete
                 dateLabel={dateLabel}
@@ -781,7 +782,7 @@ export function BirthdayCountdownTimer({
                     ) : null}
                 </>
             ) : null}
-            <div className={cn('w-full max-w-full', compact ? 'mt-0' : 'mt-6 sm:mt-8')}>{renderStyle(style, countdown, compact, desktop)}</div>
+            <div className={cn('w-full max-w-full', compact ? 'mt-0' : 'mt-6 sm:mt-8')}>{renderStyle(style, live, compact, desktop)}</div>
         </div>
     );
 }
