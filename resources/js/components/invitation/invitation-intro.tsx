@@ -1706,10 +1706,17 @@ export function InvitationIntroGate({
         }
     }
 
-    /** Intro finished: zoom out immediately — keep layout pinned so there is no flash/gap. */
+    /** Live fullscreen: zoom out under the last intro frame. Editor frame: just swap overlay. */
     function handleOpened(): void {
         setSiteReady(true);
         setHoldSiteReveal(false);
+        if (!fullscreen) {
+            setPlaySiteReveal(false);
+            setShowIntro(false);
+            persistOpened();
+            onOpenedProp?.();
+            return;
+        }
         setPlaySiteReveal(true);
         // Drop overlay after zoom class is committed so the settle starts under the last intro frame.
         requestAnimationFrame(() => {
@@ -1730,10 +1737,11 @@ export function InvitationIntroGate({
     }
 
     const framedIntroActive = !fullscreen && showIntro;
-    const holdingSite = siteReady && holdSiteReveal && !playSiteReveal;
-    const revealingSite = siteReady && playSiteReveal;
+    /** Cinematic hold/zoom only on live fullscreen — framed editor stays 1:1 like desktop canvas. */
+    const holdingSite = fullscreen && siteReady && holdSiteReveal && !playSiteReveal;
+    const revealingSite = fullscreen && siteReady && playSiteReveal;
     /** Keep a real box while intro/zoom run — never jump to `contents` mid-transition. */
-    const sitePinned = showIntro || holdSiteReveal || playSiteReveal;
+    const sitePinned = fullscreen && (showIntro || holdSiteReveal || playSiteReveal);
 
     return (
         <div
@@ -1746,8 +1754,8 @@ export function InvitationIntroGate({
             )}
         >
             {/*
-              Event is mounted + zoomed under the intro for the whole open.
-              Wrapper stays pinned (fixed/absolute) through zoom-out, then collapses to contents.
+              Live: event is mounted + zoomed under the intro for the whole open.
+              Editor frame: site stays unscaled in normal flow; intro overlays absolutely.
             */}
             <div
                 className={cn(
@@ -1760,12 +1768,9 @@ export function InvitationIntroGate({
                         ),
                     fullscreen && siteReady && !sitePinned && 'contents',
                     fullscreen && !siteReady && 'pointer-events-none absolute inset-0 overflow-hidden opacity-0',
-                    !fullscreen && sitePinned && 'absolute inset-0 z-0 min-h-0 overflow-auto',
-                    !fullscreen && !sitePinned && 'flex h-full min-h-0 flex-col',
+                    !fullscreen && 'flex h-full min-h-0 flex-col',
                     holdingSite && 'invite-site-reveal-hold',
-                    holdingSite && !fullscreen && 'invite-site-reveal--framed',
                     revealingSite && 'invite-site-reveal',
-                    revealingSite && !fullscreen && 'invite-site-reveal--framed',
                 )}
                 onAnimationEnd={playSiteReveal ? handleSiteRevealEnd : undefined}
                 aria-hidden={fullscreen && showIntro ? true : undefined}

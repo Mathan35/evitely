@@ -20,16 +20,29 @@ function line(value: string | null | undefined): string | null {
     return text ? text : null;
 }
 
-function artworkSrc(design: GalleryDesign): string | null {
+function artworkSrc(design: GalleryDesign, preferHiRes = false): string | null {
+    if (preferHiRes && design.image_2x) {
+        return design.image_2x;
+    }
+
     return design.image_mobile || design.image || null;
 }
 
 function artworkSrcSet(design: GalleryDesign): string | undefined {
-    if (!design.image || !design.image_2x || !design.image_8k || !design.image_width) {
+    const base = design.image_mobile || design.image;
+    if (!base || !design.image_width) {
         return undefined;
     }
 
-    return `${design.image} ${design.image_width}w, ${design.image_2x} ${design.image_width * 2}w, ${design.image_8k} ${design.image_width * 8}w`;
+    const parts = [`${base} ${design.image_width}w`];
+    if (design.image_2x) {
+        parts.push(`${design.image_2x} ${design.image_2x_width ?? design.image_width * 2}w`);
+    }
+    if (design.image_8k) {
+        parts.push(`${design.image_8k} ${design.image_8k_width ?? design.image_width * 8}w`);
+    }
+
+    return parts.join(', ');
 }
 
 function luminance(r: number, g: number, b: number): number {
@@ -174,9 +187,11 @@ function clearBakedLetters(image: HTMLImageElement, kind: string): { src: string
         return null;
     }
 
-    const scale = Math.min(1, 720 / image.naturalWidth);
-    const width = Math.round(image.naturalWidth * scale);
-    const height = Math.round(image.naturalHeight * scale);
+    // Keep invitation art crisp on retina / large previews (legacy cap was 720px).
+    const maxEdge = 2160;
+    const scale = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight));
+    const width = Math.max(1, Math.round(image.naturalWidth * scale));
+    const height = Math.max(1, Math.round(image.naturalHeight * scale));
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
@@ -186,6 +201,8 @@ function clearBakedLetters(image: HTMLImageElement, kind: string): { src: string
 
     canvas.width = width;
     canvas.height = height;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(image, 0, 0, width, height);
     const frame = ctx.getImageData(0, 0, width, height);
     const data = frame.data;
@@ -259,7 +276,7 @@ function clearBakedLetters(image: HTMLImageElement, kind: string): { src: string
 
     ctx.putImageData(frame, 0, 0);
     const result = {
-        src: canvas.toDataURL('image/jpeg', 0.88),
+        src: canvas.toDataURL('image/jpeg', 0.94),
         paper: `rgb(${paperR}, ${paperG}, ${paperB})`,
         ink,
         dark,
@@ -328,7 +345,7 @@ export function InvitationCardFace({
         kind === 'custom';
     const mapUrl = sample.map_url || (sample.where ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sample.where)}` : null);
     const compact = variant === 'compact';
-    const art = artworkSrc(design);
+    const art = artworkSrc(design, variant === 'full');
     const qrSize = compact ? 16 : device === 'desktop' ? 34 : 26;
     const date = splitDate(sample.date_label);
     const sectionedInvite =
@@ -766,7 +783,7 @@ export function InvitationCardFace({
                 <GalleryLazyImage
                     src={face || art}
                     srcSet={artworkSrcSet(design)}
-                    sizes={imageSizes ?? (compact ? '(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw' : 'min(100vw, 34rem)')}
+                    sizes={imageSizes ?? (compact ? '(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw' : '(min-width: 1024px) 36rem, min(100vw, 34rem)')}
                     alt=""
                     className="invitation-card-art"
                     width={design.image_width}

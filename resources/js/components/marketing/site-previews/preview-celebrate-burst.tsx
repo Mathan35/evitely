@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { createPortal } from 'react-dom';
 import { usePreviewLive } from '@/components/marketing/site-previews/preview-live';
 import { useInvitationCopy } from '@/hooks/use-invitation-copy';
+import { playCelebratePopSound, warmCelebratePopSound } from '@/lib/celebrate-pop-sound';
 import { cn } from '@/lib/utils';
 
 const CELEBRATE_ICON_SRC = '/images/celebrate-popper.png';
@@ -306,6 +307,8 @@ export function PreviewCelebrateBurst({
     }, [live?.guestName, live?.inviteSlug]);
 
     const celebrate = useCallback(() => {
+        // Sound first — same gesture as the burst, no await / no hesitation.
+        playCelebratePopSound();
         notifyHost();
 
         if (reducedMotion()) {
@@ -337,6 +340,11 @@ export function PreviewCelebrateBurst({
         );
     }, [notifyHost, resize, spawnBurst]);
 
+    useEffect(() => {
+        // Prefetch decode while the FAB is on screen.
+        warmCelebratePopSound();
+    }, []);
+
     if (!show) {
         return <span ref={anchorRef} className="hidden" aria-hidden />;
     }
@@ -356,6 +364,7 @@ export function PreviewCelebrateBurst({
                 type="button"
                 data-preview-celebrate={framed ? 'framed' : 'live'}
                 data-ripple="off"
+                onPointerDown={warmCelebratePopSound}
                 onClick={celebrate}
                 style={style}
                 aria-label={ui.celebrate}

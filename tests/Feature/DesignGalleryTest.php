@@ -26,7 +26,7 @@ class DesignGalleryTest extends TestCase
                 ->where('gallery.cards.0.image_mobile', '/images/gallery/birthday/blank/card-neon-glow-mobile.jpg?v=2')
                 ->where('gallery.cards.0.image_desktop', '/images/gallery/birthday/blank/card-neon-glow-desktop.jpg?v=2')
                 ->where('gallery.cards.0.image_width', 585)
-                ->where('gallery.cards.0.image_height', 1024)
+                ->where('gallery.cards.0.image_height', 4096)
                 ->where('gallery.cards.0.sample.hosts', 'David')
                 ->where('gallery.cards.0.sample.headline', "You're Invited! 🎉"));
     }
@@ -111,14 +111,14 @@ class DesignGalleryTest extends TestCase
                 ->has('gallery.links', 20)
                 ->has('gallery.cards', 20)
                 ->where('gallery.links.0.name', 'The Glasshouse Romance')
-                ->where('gallery.links.0.image', '/images/gallery/wedding/link-glasshouse.jpg?v=11')
-                ->where('gallery.cards.0.image', '/images/gallery/wedding/blank/card-glasshouse.jpg?v=16')
-                ->where('gallery.cards.0.image_mobile', '/images/gallery/wedding/blank/card-glasshouse-mobile.jpg?v=16')
-                ->where('gallery.cards.0.image_desktop', '/images/gallery/wedding/blank/card-glasshouse-desktop.jpg?v=16')
-                ->where('gallery.cards.0.image_width', 576)
-                ->where('gallery.cards.0.image_height', 1024)
-                ->where('gallery.cards.0.image_2x', '/images/gallery/wedding/super-res/card-glasshouse-2x.webp?v=16')
-                ->where('gallery.cards.0.image_8k', '/images/gallery/wedding/super-res/card-glasshouse-8k.webp?v=16')
+                ->where('gallery.links.0.image', '/images/gallery/wedding/link-glasshouse.jpg?v=13')
+                ->where('gallery.cards.0.image', '/images/gallery/wedding/blank/card-glasshouse.jpg?v=18')
+                ->where('gallery.cards.0.image_mobile', '/images/gallery/wedding/blank/card-glasshouse-mobile.jpg?v=18')
+                ->where('gallery.cards.0.image_desktop', '/images/gallery/wedding/blank/card-glasshouse-desktop.jpg?v=18')
+                ->where('gallery.cards.0.image_width', 2304)
+                ->where('gallery.cards.0.image_height', 4096)
+                ->where('gallery.cards.0.image_2x', '/images/gallery/wedding/super-res/card-glasshouse-2x.webp?v=18')
+                ->where('gallery.cards.0.image_8k', '/images/gallery/wedding/super-res/card-glasshouse-8k.webp?v=18')
                 ->where('gallery.cards.0.sample.blessing', 'Together with their families')
                 ->where('gallery.cards.0.sample.request_line', "request the pleasure of your company\nat their wedding celebration")
                 ->where('gallery.cards.0.sample.ceremony_time', 'at 4:00 PM')
@@ -317,7 +317,7 @@ class DesignGalleryTest extends TestCase
                 ->has('occasions.0.cards', 4)
                 ->where('occasions.8.slug', 'custom')
                 ->where('occasions.2.slug', 'corporate')
-                ->where('occasions.0.links.0.image', '/images/gallery/wedding/link-glasshouse.jpg?v=11'));
+                ->where('occasions.0.links.0.image', '/images/gallery/wedding/link-glasshouse.jpg?v=13'));
     }
 
     public function test_unknown_event_renders_an_empty_gallery_state(): void

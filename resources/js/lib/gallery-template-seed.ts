@@ -115,7 +115,7 @@ export function templateGalleryPhotos(
     slug: string,
     styleKey: string,
 ): { label: string; src: string; note?: string }[] {
-    const bust = slug === 'wedding' ? '?v=11' : '?v=1';
+    const bust = slug === 'wedding' ? '?v=13' : '?v=1';
     const root = `/images/gallery/previews/${slug}`;
     const moments = [
         { title: 'Hero moment', note: 'Main website image' },
@@ -231,7 +231,7 @@ export function templateAssetUrls(
     }
 
     const previewRoot = `/images/gallery/previews/${slug}/${style}`;
-    const bust = slug === 'wedding' ? '?v=11' : '?v=1';
+    const bust = slug === 'wedding' ? '?v=13' : '?v=1';
 
     assets.push(
         { label: 'Hero · desktop', src: `${previewRoot}-hero-desktop.jpg${bust}` },

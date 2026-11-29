@@ -176,7 +176,7 @@ class WeddingEditPageTest extends TestCase
                 'city' => 'Vancouver',
                 'details' => [
                     'gallery_template' => 'wedding-link-glasshouse',
-                    'hero_image' => '/images/gallery/previews/wedding/glasshouse-hero-desktop.jpg?v=11',
+                    'hero_image' => '/images/gallery/previews/wedding/glasshouse-hero-desktop.jpg?v=13',
                     'hero_message' => 'Join us for an evening under glass.',
                     'story_heading' => "With Our\nFamilies",
                     'guests_json' => json_encode($guests),
@@ -202,7 +202,7 @@ class WeddingEditPageTest extends TestCase
 
         $details = $wedding->refresh()->setting?->details ?? [];
 
-        $this->assertSame('/images/gallery/previews/wedding/glasshouse-hero-desktop.jpg?v=11', $details['hero_image'] ?? null);
+        $this->assertSame('/images/gallery/previews/wedding/glasshouse-hero-desktop.jpg?v=13', $details['hero_image'] ?? null);
         $this->assertSame('Join us for an evening under glass.', $details['hero_message'] ?? null);
         $this->assertSame((string) $wedding->id, $details['user_card_event_id'] ?? null);
         $this->assertSame('blush', $details['site_bg_id'] ?? null);

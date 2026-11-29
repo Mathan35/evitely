@@ -56,8 +56,10 @@ export type GalleryDesign = {
     image_width?: number;
     image_height?: number;
     image_2x?: string | null;
+    image_2x_width?: number;
     image_4x?: string | null;
     image_8k?: string | null;
+    image_8k_width?: number;
     image_complete?: boolean;
     palette: GalleryPalette;
     sample: GallerySample;

@@ -9604,7 +9604,11 @@ html.dark #app-boot-skeleton {
 
 /* -- Header / hero clearance + responsive alignment -- */
 :root {
-    --site-header-h: 4.25rem;
+    /* Mobile header: h-11 controls + pads (incl. notch safe-area) — must match hero pull-up. */
+    --site-header-pad-top: max(0.85rem, env(safe-area-inset-top, 0px));
+    --site-header-pad-bottom: 0.85rem;
+    --site-header-content-h: 2.75rem;
+    --site-header-h: calc(var(--site-header-content-h) + var(--site-header-pad-top) + var(--site-header-pad-bottom));
     --site-header-clearance: calc(var(--site-header-h) + 1.75rem);
     --site-hero-pad-x: clamp(1.1rem, 4.5vw, 3.5rem);
     --site-hero-pad-bottom: clamp(1.75rem, 5vw, 3.5rem);
@@ -9612,6 +9616,9 @@ html.dark #app-boot-skeleton {
 
 @media (min-width: 768px) {
     :root {
+        --site-header-pad-top: 1rem;
+        --site-header-pad-bottom: 1rem;
+        --site-header-content-h: 2.75rem;
         --site-header-h: 4.75rem;
         --site-header-clearance: calc(var(--site-header-h) + 2.25rem);
     }
@@ -9619,15 +9626,18 @@ html.dark #app-boot-skeleton {
 
 @media (min-width: 1280px) {
     :root {
+        --site-header-pad-top: 1.15rem;
+        --site-header-pad-bottom: 1.15rem;
         --site-header-h: 5.25rem;
         --site-header-clearance: calc(var(--site-header-h) + 2.75rem);
     }
 }
 
 .site-header {
+    box-sizing: border-box;
     min-height: var(--site-header-h);
-    padding-top: max(0.85rem, env(safe-area-inset-top, 0px));
-    padding-bottom: 0.85rem;
+    padding-top: var(--site-header-pad-top);
+    padding-bottom: var(--site-header-pad-bottom);
     padding-left: max(1.1rem, env(safe-area-inset-left, 0px));
     padding-right: max(1.1rem, env(safe-area-inset-right, 0px));
 }
@@ -9635,22 +9645,22 @@ html.dark #app-boot-skeleton {
 .site-header--desktop {
     padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
     padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
-    padding-top: 1rem;
-    padding-bottom: 1rem;
+    padding-top: var(--site-header-pad-top);
+    padding-bottom: var(--site-header-pad-bottom);
 }
 
 @media (min-width: 1024px) {
     .site-header--desktop {
         padding-left: max(2rem, env(safe-area-inset-left, 0px));
         padding-right: max(2rem, env(safe-area-inset-right, 0px));
-        padding-top: 1.15rem;
-        padding-bottom: 1.15rem;
     }
 }
 
 .site-header--opal.site-header--desktop {
-    padding-top: 0.85rem;
-    padding-bottom: 0.85rem;
+    --site-header-pad-top: 0.85rem;
+    --site-header-pad-bottom: 0.85rem;
+    padding-top: var(--site-header-pad-top);
+    padding-bottom: var(--site-header-pad-bottom);
 }
 
 .site-header__nav--scroll {
@@ -9670,9 +9680,19 @@ html.dark #app-boot-skeleton {
     padding-block: 0.35rem;
 }
 
-/* Pull hero under sticky header for full-bleed photo */
+/* Pull hero under sticky header for full-bleed photo (includes mobile safe-area). */
 .site-hero {
     margin-top: calc(var(--site-header-h) * -1);
+}
+
+/* Live mobile: fill the first screen edge-to-edge under the transparent header. */
+@media (max-width: 767px) {
+    .site-hero:not(.site-hero--framed) .site-hero__media {
+        min-height: 100svh;
+        min-height: 100dvh;
+        object-fit: cover;
+        object-position: center top;
+    }
 }
 
 /* Centered compositions: clear header, then optical center */
@@ -9753,38 +9773,56 @@ html.dark #app-boot-skeleton {
 }
 
 /* -- Editor framed canvas: keep hero copy inside the shell -- */
+/* Header height must match h-11 menu + pads or hero pull-up leaves a top gap. */
 [data-editor-preview] {
-    --site-header-h: 3.35rem;
-    --site-header-clearance: 3.85rem;
+    --site-header-pad-top: 0.55rem;
+    --site-header-pad-bottom: 0.55rem;
+    --site-header-content-h: 2.75rem;
+    --site-header-h: calc(var(--site-header-content-h) + var(--site-header-pad-top) + var(--site-header-pad-bottom));
+    --site-header-clearance: calc(var(--site-header-h) + 0.5rem);
     --site-hero-pad-x: 1.15rem;
     --site-hero-pad-bottom: 1.15rem;
 }
 
 @media (min-width: 768px) {
     [data-editor-preview] {
-        --site-header-h: 3.65rem;
-        --site-header-clearance: 4.15rem;
         --site-hero-pad-x: 1.5rem;
         --site-hero-pad-bottom: 1.35rem;
     }
 }
 
+/* Desktop device frame uses a slightly taller chrome — keep hero pull in sync. */
+[data-editor-preview]:has(.site-header--desktop) {
+    --site-header-pad-top: 0.65rem;
+    --site-header-pad-bottom: 0.65rem;
+    --site-header-h: calc(var(--site-header-content-h) + var(--site-header-pad-top) + var(--site-header-pad-bottom));
+    --site-header-clearance: calc(var(--site-header-h) + 0.5rem);
+}
+
+[data-editor-preview]:has(.site-header--opal.site-header--desktop) {
+    --site-header-pad-top: 0.45rem;
+    --site-header-pad-bottom: 0.45rem;
+    --site-header-h: calc(var(--site-header-content-h) + var(--site-header-pad-top) + var(--site-header-pad-bottom));
+    --site-header-clearance: calc(var(--site-header-h) + 0.5rem);
+}
+
 [data-editor-preview] .site-header {
+    box-sizing: border-box;
     min-height: var(--site-header-h);
-    padding-top: 0.55rem;
-    padding-bottom: 0.55rem;
+    padding-top: var(--site-header-pad-top);
+    padding-bottom: var(--site-header-pad-bottom);
 }
 
 [data-editor-preview] .site-header--desktop {
-    padding-top: 0.65rem;
-    padding-bottom: 0.65rem;
+    padding-top: var(--site-header-pad-top);
+    padding-bottom: var(--site-header-pad-bottom);
     padding-left: 1.15rem;
     padding-right: 1.15rem;
 }
 
 [data-editor-preview] .site-header--opal.site-header--desktop {
-    padding-top: 0.45rem;
-    padding-bottom: 0.45rem;
+    padding-top: var(--site-header-pad-top);
+    padding-bottom: var(--site-header-pad-bottom);
 }
 
 [data-editor-preview] .site-header__capsule {
@@ -9798,8 +9836,14 @@ html.dark #app-boot-skeleton {
     width: 2.25rem;
 }
 
+[data-editor-preview] .site-hero {
+    margin-top: calc(var(--site-header-h) * -1);
+}
+
 [data-editor-preview] .site-hero__media {
     min-height: 0 !important;
+    object-fit: cover;
+    object-position: center top;
 }
 
 [data-editor-preview] .site-hero__copy--center,

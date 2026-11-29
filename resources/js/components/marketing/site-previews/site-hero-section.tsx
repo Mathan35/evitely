@@ -323,7 +323,7 @@ export function SiteHeroSection({
                         'site-hero__media block w-full select-none object-cover',
                         desktop ? 'aspect-[16/9]' : 'aspect-[9/16]',
                         /* Live / public view only — vh mins break the editor device shell. */
-                        !framed && (desktop ? 'min-h-[min(72vh,42rem)]' : 'min-h-[min(88svh,40rem)]'),
+                        !framed && (desktop ? 'min-h-[min(72vh,42rem)]' : 'min-h-[100svh]'),
                     )}
                     style={mediaStyle}
                 />

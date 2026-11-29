@@ -340,7 +340,7 @@ class WeddingController extends Controller
 
         $occasionMeta = DesignGallery::occasion((string) ($slug ?: $wedding->eventType?->slug ?: 'wedding'));
         $previewSlug = is_array($occasionMeta) ? (string) ($occasionMeta['slug'] ?? 'wedding') : 'wedding';
-        $heroBust = $previewSlug === 'wedding' ? '?v=11' : '?v=1';
+        $heroBust = $previewSlug === 'wedding' ? '?v=13' : '?v=1';
         $heroLibrary = [];
         $previewDir = public_path('images/gallery/previews/'.$previewSlug);
         if (is_dir($previewDir)) {
@@ -365,7 +365,7 @@ class WeddingController extends Controller
                 $heroLibrary[] = [
                     'id' => 'hero-'.$heroStyle,
                     'label' => ucwords(str_replace('-', ' ', $heroStyle)),
-                    'src' => '/images/gallery/previews/wedding/'.$heroStyle.'-hero-desktop.jpg?v=11',
+                    'src' => '/images/gallery/previews/wedding/'.$heroStyle.'-hero-desktop.jpg?v=13',
                     'event_id' => null,
                 ];
             }

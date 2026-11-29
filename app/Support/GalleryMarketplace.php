@@ -281,17 +281,25 @@ class GalleryMarketplace
                 $design['image_desktop'] = '/images/gallery/'.$cardDir.'/card-'.$key.'-desktop.jpg'.$cache;
 
                 if ($occasion['slug'] === 'wedding') {
-                    $imagePath = public_path('images/gallery/'.$cardDir.'/card-'.$key.'-mobile.jpg');
-                    $dimensions = getimagesize($imagePath);
+                    // 4K blank JPEG (exported from Real-ESRGAN 8K masters) + optional 2x/8K srcset.
+                    $blankMobilePath = public_path('images/gallery/'.$cardDir.'/card-'.$key.'-mobile.jpg');
+                    $dimensions = getimagesize($blankMobilePath);
 
                     if ($dimensions === false) {
-                        throw new \RuntimeException('Unable to read gallery card image dimensions: '.$imagePath);
+                        throw new \RuntimeException('Unable to read gallery card image dimensions: '.$blankMobilePath);
                     }
 
                     $design['image_width'] = $dimensions[0];
                     $design['image_height'] = $dimensions[1];
                     $design['image_2x'] = '/images/gallery/wedding/super-res/card-'.$key.'-2x.webp'.$cache;
                     $design['image_8k'] = '/images/gallery/wedding/super-res/card-'.$key.'-8k.webp'.$cache;
+
+                    $twoXPath = public_path('images/gallery/wedding/super-res/card-'.$key.'-2x.webp');
+                    $eightKPath = public_path('images/gallery/wedding/super-res/card-'.$key.'-8k.webp');
+                    $twoX = is_file($twoXPath) ? getimagesize($twoXPath) : false;
+                    $eightK = is_file($eightKPath) ? getimagesize($eightKPath) : false;
+                    $design['image_2x_width'] = $twoX !== false ? $twoX[0] : ($dimensions[0] * 2);
+                    $design['image_8k_width'] = $eightK !== false ? $eightK[0] : ($dimensions[0] * 8);
                 }
             }
 
@@ -304,7 +312,7 @@ class GalleryMarketplace
     private static function imageCache(string $slug, string $kind): string
     {
         if ($slug === 'wedding') {
-            return $kind === 'link' ? '?v=11' : '?v=16';
+            return $kind === 'link' ? '?v=13' : '?v=18';
         }
 
         if ($kind === 'link' && in_array($slug, ['corporate', 'baby-shower', 'party', 'bridal-shower', 'graduation', 'housewarming'], true)) {

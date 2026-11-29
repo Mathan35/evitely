@@ -14,7 +14,7 @@ export const WEDDING_SAMPLE = {
 export function weddingHeroSrc(styleKey: string, device: 'mobile' | 'desktop'): string {
     const file = device === 'desktop' ? `${styleKey}-hero-desktop.jpg` : `${styleKey}-hero-mobile.jpg`;
 
-    return `/images/gallery/previews/wedding/${file}?v=11`;
+    return `/images/gallery/previews/wedding/${file}?v=13`;
 }
 
 export const WEDDING_STYLE_KEYS = [
