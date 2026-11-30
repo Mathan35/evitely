@@ -888,20 +888,23 @@ export function SiteGallerySection({
         }
 
         const ctx = gsap.context(() => {
-            gsap.set(items, { y: 56, opacity: 0 });
             ScrollTrigger.batch(items, {
                 scroller,
                 start: 'top 88%',
                 once: true,
                 onEnter: (batch) => {
-                    gsap.to(batch, {
-                        y: 0,
-                        opacity: 1,
-                        duration: 0.85,
-                        stagger: 0.06,
-                        ease: 'power3.out',
-                        overwrite: true,
-                    });
+                    gsap.fromTo(
+                        batch,
+                        { y: 56, opacity: 0 },
+                        {
+                            y: 0,
+                            opacity: 1,
+                            duration: 0.85,
+                            stagger: 0.06,
+                            ease: 'power3.out',
+                            overwrite: true,
+                        },
+                    );
                 },
             });
             ScrollTrigger.refresh();

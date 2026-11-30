@@ -43,20 +43,23 @@ export function useFadeUp(
                 );
                 return;
             }
-            gsap.set(items, { opacity: 0, y: 18 });
             ScrollTrigger.batch(items, {
                 scroller: scroller ?? undefined,
                 start: 'top 90%',
                 once: true,
                 onEnter: (batch) => {
-                    gsap.to(batch, {
-                        opacity: 1,
-                        y: 0,
-                        duration: 0.7,
-                        stagger: 0.08,
-                        ease: 'power2.out',
-                        overwrite: true,
-                    });
+                    gsap.fromTo(
+                        batch,
+                        { opacity: 0, y: 18 },
+                        {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.7,
+                            stagger: 0.08,
+                            ease: 'power2.out',
+                            overwrite: true,
+                        },
+                    );
                 },
             });
         }, root);

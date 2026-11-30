@@ -178,6 +178,7 @@ function useSectionReveal(selector: string) {
                             start: 'top 88%',
                             once: true,
                         },
+                        immediateRender: false,
                     },
                 );
             });

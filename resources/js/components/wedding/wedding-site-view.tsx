@@ -109,10 +109,8 @@ export function WeddingSiteView({
                     city_override: wedding.city ?? '',
                     venue_address: wedding.venue_address ?? '',
                     wedding_date_override: wedding.wedding_date ?? '',
-                    // Prefer relational itinerary on the live site (omit JSON when events exist).
-                    ...(wedding.events?.length
-                        ? { schedule_json: undefined }
-                        : {}),
+                    // Keep the saved itinerary JSON. Relational rows are only a fallback
+                    // inside buildTemplatePreviewModel when that JSON is empty.
                 },
                 gallerySlug || wedding.occasion,
                 wedding.events,
