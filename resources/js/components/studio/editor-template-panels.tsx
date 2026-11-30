@@ -1501,14 +1501,20 @@ export function InvitationCardPanel({
 
     function uploadOwnCards(list: File[]): void {
         setUploadError(null);
-        const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+        const allowedType = (file: File): boolean => {
+            const type = file.type.toLowerCase();
+            if (type === 'image/jpeg' || type === 'image/jpg' || type === 'image/png' || type === 'image/webp' || type === 'image/pjpeg') {
+                return true;
+            }
+            return /\.(jpe?g|png|webp)$/i.test(file.name);
+        };
         const room = 4 - images.length;
         if (room <= 0) {
             setUploadError('You can upload up to 4 card images.');
             return;
         }
-        const rejected = list.some((file) => !allowed.includes(file.type));
-        const picked = list.filter((file) => allowed.includes(file.type)).slice(0, room);
+        const rejected = list.some((file) => !allowedType(file));
+        const picked = list.filter((file) => allowedType(file)).slice(0, room);
         if (picked.length === 0) {
             setUploadError('Only JPEG, PNG, or WebP images. PDF and other files are not allowed.');
             return;

@@ -7,23 +7,23 @@
       "_utils-CQk6LZJn.js"
     ]
   },
-  "_baby-shower-countdown-timer-BnohWHOZ.js": {
-    "file": "assets/baby-shower-countdown-timer-BnohWHOZ.js",
+  "_baby-shower-countdown-timer-B37B88Ms.js": {
+    "file": "assets/baby-shower-countdown-timer-B37B88Ms.js",
     "name": "baby-shower-countdown-timer",
     "imports": [
       "_react-DgBH5fgT.js",
-      "_site-backgrounds-DhWGZ6CU.js"
+      "_site-backgrounds-CXgcF7iF.js"
     ]
   },
-  "_birthday-countdown-timer-CBZpoU7S.js": {
-    "file": "assets/birthday-countdown-timer-CBZpoU7S.js",
+  "_birthday-countdown-timer-DN9jLOkj.js": {
+    "file": "assets/birthday-countdown-timer-DN9jLOkj.js",
     "name": "birthday-countdown-timer",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
       "_icons-fCGKmRK3.js",
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
-      "_site-backgrounds-DhWGZ6CU.js"
+      "_site-backgrounds-CXgcF7iF.js"
     ]
   },
   "_brand-mark-WAgKQScP.js": {
@@ -55,8 +55,8 @@
       "_utils-CQk6LZJn.js"
     ]
   },
-  "_card-canvas-BURNfCf_.js": {
-    "file": "assets/card-canvas-BURNfCf_.js",
+  "_card-canvas-CNHoCMAo.js": {
+    "file": "assets/card-canvas-CNHoCMAo.js",
     "name": "card-canvas",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -64,7 +64,7 @@
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
       "_esm-DAyru6m_.js",
-      "_editor-fields-CYNpsgS8.js"
+      "_editor-fields-kt-TbDnM.js"
     ]
   },
   "_checkbox-DJFK2mOK.js": {
@@ -158,23 +158,23 @@
     "file": "assets/cormorant-garamond-600-normal-Co1r35X9.woff2",
     "src": "_cormorant-garamond-600-normal-Co1r35X9.woff2"
   },
-  "_corporate-countdown-timer-DSCNRREp.js": {
-    "file": "assets/corporate-countdown-timer-DSCNRREp.js",
+  "_corporate-countdown-timer-DNDBjMzH.js": {
+    "file": "assets/corporate-countdown-timer-DNDBjMzH.js",
     "name": "corporate-countdown-timer",
     "imports": [
       "_react-DgBH5fgT.js",
-      "_site-backgrounds-DhWGZ6CU.js"
+      "_site-backgrounds-CXgcF7iF.js"
     ]
   },
-  "_countdown-timer-B2Qq4nl_.js": {
-    "file": "assets/countdown-timer-B2Qq4nl_.js",
+  "_countdown-timer-DPGJ_R2a.js": {
+    "file": "assets/countdown-timer-DPGJ_R2a.js",
     "name": "countdown-timer",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
       "_icons-fCGKmRK3.js",
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
-      "_site-backgrounds-DhWGZ6CU.js"
+      "_site-backgrounds-CXgcF7iF.js"
     ]
   },
   "_dialog-DeTkTlNT.js": {
@@ -253,8 +253,8 @@
     "file": "assets/document-scroll-lock-DzsuGyOC.js",
     "name": "document-scroll-lock"
   },
-  "_dropdown-menu-Cwz4gEh4.js": {
-    "file": "assets/dropdown-menu-Cwz4gEh4.js",
+  "_dropdown-menu-DIe12x-P.js": {
+    "file": "assets/dropdown-menu-DIe12x-P.js",
     "name": "dropdown-menu",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -269,14 +269,14 @@
       "_dist-DTIjjUyM.js"
     ]
   },
-  "_editor-fields-CYNpsgS8.js": {
-    "file": "assets/editor-fields-CYNpsgS8.js",
+  "_editor-fields-kt-TbDnM.js": {
+    "file": "assets/editor-fields-kt-TbDnM.js",
     "name": "editor-fields",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
       "_icons-fCGKmRK3.js",
       "_react-DgBH5fgT.js",
-      "_select-DLJ3TOf-.js",
+      "_select-DIjshgxk.js",
       "_utils-CQk6LZJn.js",
       "_input-kZT-MWd1.js",
       "_checkbox-DJFK2mOK.js",
@@ -288,8 +288,8 @@
     "file": "assets/editor-fonts-D5VC7GW5.css",
     "src": "_editor-fonts-D5VC7GW5.css"
   },
-  "_editor-top-bar-CU3UtV16.js": {
-    "file": "assets/editor-top-bar-CU3UtV16.js",
+  "_editor-top-bar-B0kweSLb.js": {
+    "file": "assets/editor-top-bar-B0kweSLb.js",
     "name": "editor-top-bar",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -297,7 +297,7 @@
       "_icons-fCGKmRK3.js",
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
-      "_notifications-bell--AEvTjzu.js"
+      "_notifications-bell-KXnbffiV.js"
     ]
   },
   "_emoji-picker-gsovUDgk.js": {
@@ -343,8 +343,8 @@
     "file": "assets/fonts-B212S5n6.css",
     "src": "_fonts-B212S5n6.css"
   },
-  "_gallery-website-canvas-pUz0c2E6.js": {
-    "file": "assets/gallery-website-canvas-pUz0c2E6.js",
+  "_gallery-website-canvas-Ci4Q0ehP.js": {
+    "file": "assets/gallery-website-canvas-Ci4Q0ehP.js",
     "name": "gallery-website-canvas",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -480,13 +480,13 @@
       "_utils-CQk6LZJn.js"
     ]
   },
-  "_legal-page-C6d2jV8d.js": {
-    "file": "assets/legal-page-C6d2jV8d.js",
+  "_legal-page-BL4CsIjJ.js": {
+    "file": "assets/legal-page-BL4CsIjJ.js",
     "name": "legal-page",
     "imports": [
       "_inertia-B4ElqbyM.js",
       "_react-DgBH5fgT.js",
-      "_site-frame-CAt50_ax.js"
+      "_site-frame-DDDkHVvL.js"
     ]
   },
   "_login-Bdgv9Vie.js": {
@@ -496,8 +496,8 @@
       "_wayfinder-Dp7PqxvV.js"
     ]
   },
-  "_marketing-header-CIYfdqEp.js": {
-    "file": "assets/marketing-header-CIYfdqEp.js",
+  "_marketing-header-C4lLxo1t.js": {
+    "file": "assets/marketing-header-C4lLxo1t.js",
     "name": "marketing-header",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -509,14 +509,14 @@
       "_button-DbVJBQ6a.js",
       "resources/js/app.tsx",
       "_sheet-BieTKCj5.js",
-      "_user-menu-content-BbG50qDD.js",
-      "_dropdown-menu-Cwz4gEh4.js",
-      "_theme-toggle-CgV4EXRR.js",
+      "_user-menu-content-B4ht33X4.js",
+      "_dropdown-menu-DIe12x-P.js",
+      "_theme-toggle-DEQFBUjV.js",
       "_open-create-invitation-J6llYNOu.js"
     ]
   },
-  "_notifications-bell--AEvTjzu.js": {
-    "file": "assets/notifications-bell--AEvTjzu.js",
+  "_notifications-bell-KXnbffiV.js": {
+    "file": "assets/notifications-bell-KXnbffiV.js",
     "name": "notifications-bell",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -524,7 +524,7 @@
       "_icons-fCGKmRK3.js",
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
-      "_dropdown-menu-Cwz4gEh4.js"
+      "_dropdown-menu-DIe12x-P.js"
     ]
   },
   "_occasion-icon-CMX9DQbH.js": {
@@ -613,8 +613,8 @@
       "_utils-CQk6LZJn.js"
     ]
   },
-  "_preview-music-toggle-CZQzhbOs.js": {
-    "file": "assets/preview-music-toggle-CZQzhbOs.js",
+  "_preview-music-toggle-CErNG5US.js": {
+    "file": "assets/preview-music-toggle-CErNG5US.js",
     "name": "preview-music-toggle",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -624,11 +624,11 @@
       "_utils-CQk6LZJn.js",
       "_festive-page-loader-_E3fTUXD.js",
       "_document-scroll-lock-DzsuGyOC.js",
-      "_gallery-website-canvas-pUz0c2E6.js",
-      "_site-backgrounds-DhWGZ6CU.js",
+      "_gallery-website-canvas-Ci4Q0ehP.js",
+      "_site-backgrounds-CXgcF7iF.js",
       "_clipboard-zwCkkCoP.js",
       "_esm-DAyru6m_.js",
-      "_site-header-nav-4Bh9Rq--.js"
+      "_site-header-nav-CDQvMVoF.js"
     ]
   },
   "_publish-readiness-DMeHpqG1.js": {
@@ -663,15 +663,15 @@
       "_wayfinder-Dp7PqxvV.js"
     ]
   },
-  "_responsive-card-canvas-Dkv9dlgq.js": {
-    "file": "assets/responsive-card-canvas-Dkv9dlgq.js",
+  "_responsive-card-canvas-JIs-0qxp.js": {
+    "file": "assets/responsive-card-canvas-JIs-0qxp.js",
     "name": "responsive-card-canvas",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
       "_icons-fCGKmRK3.js",
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
-      "_card-canvas-BURNfCf_.js"
+      "_card-canvas-CNHoCMAo.js"
     ]
   },
   "_rolldown-runtime-hePW80VL.js": {
@@ -695,8 +695,8 @@
       "_wayfinder-Dp7PqxvV.js"
     ]
   },
-  "_select-DLJ3TOf-.js": {
-    "file": "assets/select-DLJ3TOf-.js",
+  "_select-DIjshgxk.js": {
+    "file": "assets/select-DIjshgxk.js",
     "name": "select",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -734,8 +734,8 @@
       "_dist-0cUwr7qD.js"
     ]
   },
-  "_site-backgrounds-DhWGZ6CU.js": {
-    "file": "assets/site-backgrounds-DhWGZ6CU.js",
+  "_site-backgrounds-CXgcF7iF.js": {
+    "file": "assets/site-backgrounds-CXgcF7iF.js",
     "name": "site-backgrounds",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -745,42 +745,42 @@
       "_utils-CQk6LZJn.js",
       "_document-scroll-lock-DzsuGyOC.js",
       "_preview-effects-JTppOQxs.js",
-      "_gallery-website-canvas-pUz0c2E6.js",
+      "_gallery-website-canvas-Ci4Q0ehP.js",
       "_clipboard-zwCkkCoP.js",
-      "_responsive-card-canvas-Dkv9dlgq.js",
+      "_responsive-card-canvas-JIs-0qxp.js",
       "_invitation-card-face-BKqOKeQw.js"
     ]
   },
-  "_site-footer-DL-WSCoU.js": {
-    "file": "assets/site-footer-DL-WSCoU.js",
+  "_site-footer-CU_JgeKK.js": {
+    "file": "assets/site-footer-CU_JgeKK.js",
     "name": "site-footer",
     "imports": [
       "_inertia-B4ElqbyM.js",
       "_react-DgBH5fgT.js",
       "_brand-mark-WAgKQScP.js",
-      "_user-menu-content-BbG50qDD.js"
+      "_user-menu-content-B4ht33X4.js"
     ]
   },
-  "_site-frame-CAt50_ax.js": {
-    "file": "assets/site-frame-CAt50_ax.js",
+  "_site-frame-DDDkHVvL.js": {
+    "file": "assets/site-frame-DDDkHVvL.js",
     "name": "site-frame",
     "imports": [
       "_inertia-B4ElqbyM.js",
       "_react-DgBH5fgT.js",
       "_brand-mark-WAgKQScP.js",
-      "_marketing-header-CIYfdqEp.js"
+      "_marketing-header-C4lLxo1t.js"
     ]
   },
-  "_site-header-nav-4Bh9Rq--.js": {
-    "file": "assets/site-header-nav-4Bh9Rq--.js",
+  "_site-header-nav-CDQvMVoF.js": {
+    "file": "assets/site-header-nav-CDQvMVoF.js",
     "name": "site-header-nav",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
       "_icons-fCGKmRK3.js",
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
-      "_gallery-website-canvas-pUz0c2E6.js",
-      "_site-backgrounds-DhWGZ6CU.js"
+      "_gallery-website-canvas-Ci4Q0ehP.js",
+      "_site-backgrounds-CXgcF7iF.js"
     ]
   },
   "_site-publish-flow-Bv6-E4nI.js": {
@@ -813,8 +813,8 @@
       "_utils-CQk6LZJn.js"
     ]
   },
-  "_stays-from-accommodations-Dgsl7FLj.js": {
-    "file": "assets/stays-from-accommodations-Dgsl7FLj.js",
+  "_stays-from-accommodations-CWhuM0zR.js": {
+    "file": "assets/stays-from-accommodations-CWhuM0zR.js",
     "name": "stays-from-accommodations",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -823,15 +823,15 @@
       "_utils-CQk6LZJn.js",
       "_button-DbVJBQ6a.js",
       "_clipboard-zwCkkCoP.js",
-      "_editor-fields-CYNpsgS8.js"
+      "_editor-fields-kt-TbDnM.js"
     ]
   },
-  "_studio-filter-select-EpYfIzvh.js": {
-    "file": "assets/studio-filter-select-EpYfIzvh.js",
+  "_studio-filter-select-BjrOHC1u.js": {
+    "file": "assets/studio-filter-select-BjrOHC1u.js",
     "name": "studio-filter-select",
     "imports": [
       "_react-DgBH5fgT.js",
-      "_select-DLJ3TOf-.js",
+      "_select-DIjshgxk.js",
       "_utils-CQk6LZJn.js"
     ]
   },
@@ -862,8 +862,8 @@
       "_utils-CQk6LZJn.js"
     ]
   },
-  "_theme-toggle-CgV4EXRR.js": {
-    "file": "assets/theme-toggle-CgV4EXRR.js",
+  "_theme-toggle-DEQFBUjV.js": {
+    "file": "assets/theme-toggle-DEQFBUjV.js",
     "name": "theme-toggle",
     "imports": [
       "_icons-fCGKmRK3.js",
@@ -872,8 +872,8 @@
       "resources/js/app.tsx"
     ]
   },
-  "_use-gallery-favorites-D-akWRhJ.js": {
-    "file": "assets/use-gallery-favorites-D-akWRhJ.js",
+  "_use-gallery-favorites-DLWTdTfP.js": {
+    "file": "assets/use-gallery-favorites-DLWTdTfP.js",
     "name": "use-gallery-favorites",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -913,8 +913,8 @@
       "_wayfinder-Dp7PqxvV.js"
     ]
   },
-  "_user-menu-content-BbG50qDD.js": {
-    "file": "assets/user-menu-content-BbG50qDD.js",
+  "_user-menu-content-B4ht33X4.js": {
+    "file": "assets/user-menu-content-B4ht33X4.js",
     "name": "user-menu-content",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -930,7 +930,7 @@
       "_security-CZ5OeiXQ.js",
       "_routes-BOE9BwBG.js",
       "_use-initials-BaM9qqDa.js",
-      "_dropdown-menu-Cwz4gEh4.js"
+      "_dropdown-menu-DIe12x-P.js"
     ]
   },
   "_utils-CQk6LZJn.js": {
@@ -948,8 +948,8 @@
     "file": "assets/wayfinder-Dp7PqxvV.js",
     "name": "wayfinder"
   },
-  "_wedding-experience-aGviGZ2a.js": {
-    "file": "assets/wedding-experience-aGviGZ2a.js",
+  "_wedding-experience-DwyjdSSG.js": {
+    "file": "assets/wedding-experience-DwyjdSSG.js",
     "name": "wedding-experience",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -957,15 +957,15 @@
       "_icons-fCGKmRK3.js",
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
-      "_gallery-website-canvas-pUz0c2E6.js",
-      "_site-backgrounds-DhWGZ6CU.js",
+      "_gallery-website-canvas-Ci4Q0ehP.js",
+      "_site-backgrounds-CXgcF7iF.js",
       "_clipboard-zwCkkCoP.js",
-      "_countdown-timer-B2Qq4nl_.js",
-      "_stays-from-accommodations-Dgsl7FLj.js"
+      "_countdown-timer-DPGJ_R2a.js",
+      "_stays-from-accommodations-CWhuM0zR.js"
     ]
   },
-  "_wedding-site-view-q91y1PWt.js": {
-    "file": "assets/wedding-site-view-q91y1PWt.js",
+  "_wedding-site-view-BVfhHw_X.js": {
+    "file": "assets/wedding-site-view-BVfhHw_X.js",
     "name": "wedding-site-view",
     "imports": [
       "_rolldown-runtime-hePW80VL.js",
@@ -973,14 +973,14 @@
       "_icons-fCGKmRK3.js",
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
-      "_gallery-website-canvas-pUz0c2E6.js",
-      "_site-backgrounds-DhWGZ6CU.js",
-      "_responsive-card-canvas-Dkv9dlgq.js",
+      "_gallery-website-canvas-Ci4Q0ehP.js",
+      "_site-backgrounds-CXgcF7iF.js",
+      "_responsive-card-canvas-JIs-0qxp.js",
       "_invitation-intro-DqerJaL6.js",
       "_invitation-intro-styles-Bl7Usl5H.js",
       "_platform-brand-badge-o1y_VUxg.js",
-      "_stays-from-accommodations-Dgsl7FLj.js",
-      "_wedding-experience-aGviGZ2a.js"
+      "_stays-from-accommodations-CWhuM0zR.js",
+      "_wedding-experience-DwyjdSSG.js"
     ]
   },
   "resources/css/app.css": {
@@ -993,7 +993,7 @@
     "isEntry": true
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-Pu2xz3yR.js",
+    "file": "assets/app-D2-d382g.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -1094,7 +1094,7 @@
     ]
   },
   "resources/js/components/marketing/site-previews/baby-shower-website-preview.tsx": {
-    "file": "assets/baby-shower-website-preview-DxtcjgIF.js",
+    "file": "assets/baby-shower-website-preview-B3dcECMi.js",
     "name": "baby-shower-website-preview",
     "src": "resources/js/components/marketing/site-previews/baby-shower-website-preview.tsx",
     "isDynamicEntry": true,
@@ -1105,15 +1105,15 @@
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
       "_preview-effects-JTppOQxs.js",
-      "_gallery-website-canvas-pUz0c2E6.js",
-      "_site-backgrounds-DhWGZ6CU.js",
-      "_preview-music-toggle-CZQzhbOs.js",
-      "_site-header-nav-4Bh9Rq--.js",
-      "_baby-shower-countdown-timer-BnohWHOZ.js"
+      "_gallery-website-canvas-Ci4Q0ehP.js",
+      "_site-backgrounds-CXgcF7iF.js",
+      "_preview-music-toggle-CErNG5US.js",
+      "_site-header-nav-CDQvMVoF.js",
+      "_baby-shower-countdown-timer-B37B88Ms.js"
     ]
   },
   "resources/js/components/marketing/site-previews/birthday-website-preview.tsx": {
-    "file": "assets/birthday-website-preview-DSF_p5Fu.js",
+    "file": "assets/birthday-website-preview-DhER97e9.js",
     "name": "birthday-website-preview",
     "src": "resources/js/components/marketing/site-previews/birthday-website-preview.tsx",
     "isDynamicEntry": true,
@@ -1124,15 +1124,15 @@
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
       "_preview-effects-JTppOQxs.js",
-      "_gallery-website-canvas-pUz0c2E6.js",
-      "_site-backgrounds-DhWGZ6CU.js",
-      "_preview-music-toggle-CZQzhbOs.js",
-      "_site-header-nav-4Bh9Rq--.js",
-      "_birthday-countdown-timer-CBZpoU7S.js"
+      "_gallery-website-canvas-Ci4Q0ehP.js",
+      "_site-backgrounds-CXgcF7iF.js",
+      "_preview-music-toggle-CErNG5US.js",
+      "_site-header-nav-CDQvMVoF.js",
+      "_birthday-countdown-timer-DN9jLOkj.js"
     ]
   },
   "resources/js/components/marketing/site-previews/bridal-shower-website-preview.tsx": {
-    "file": "assets/bridal-shower-website-preview-B2IpUHUZ.js",
+    "file": "assets/bridal-shower-website-preview-DzB1KH6-.js",
     "name": "bridal-shower-website-preview",
     "src": "resources/js/components/marketing/site-previews/bridal-shower-website-preview.tsx",
     "isDynamicEntry": true,
@@ -1143,14 +1143,14 @@
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
       "_preview-effects-JTppOQxs.js",
-      "_gallery-website-canvas-pUz0c2E6.js",
-      "_site-backgrounds-DhWGZ6CU.js",
-      "_preview-music-toggle-CZQzhbOs.js",
-      "_site-header-nav-4Bh9Rq--.js"
+      "_gallery-website-canvas-Ci4Q0ehP.js",
+      "_site-backgrounds-CXgcF7iF.js",
+      "_preview-music-toggle-CErNG5US.js",
+      "_site-header-nav-CDQvMVoF.js"
     ]
   },
   "resources/js/components/marketing/site-previews/corporate-website-preview.tsx": {
-    "file": "assets/corporate-website-preview-4M-N50XC.js",
+    "file": "assets/corporate-website-preview-DU_L_t4M.js",
     "name": "corporate-website-preview",
     "src": "resources/js/components/marketing/site-previews/corporate-website-preview.tsx",
     "isDynamicEntry": true,
@@ -1161,15 +1161,15 @@
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
       "_preview-effects-JTppOQxs.js",
-      "_gallery-website-canvas-pUz0c2E6.js",
-      "_site-backgrounds-DhWGZ6CU.js",
-      "_preview-music-toggle-CZQzhbOs.js",
-      "_site-header-nav-4Bh9Rq--.js",
-      "_corporate-countdown-timer-DSCNRREp.js"
+      "_gallery-website-canvas-Ci4Q0ehP.js",
+      "_site-backgrounds-CXgcF7iF.js",
+      "_preview-music-toggle-CErNG5US.js",
+      "_site-header-nav-CDQvMVoF.js",
+      "_corporate-countdown-timer-DNDBjMzH.js"
     ]
   },
   "resources/js/components/marketing/site-previews/custom-website-preview.tsx": {
-    "file": "assets/custom-website-preview-DjT1xpyx.js",
+    "file": "assets/custom-website-preview-Bz-NAYHI.js",
     "name": "custom-website-preview",
     "src": "resources/js/components/marketing/site-previews/custom-website-preview.tsx",
     "isDynamicEntry": true,
@@ -1180,14 +1180,14 @@
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
       "_preview-effects-JTppOQxs.js",
-      "_gallery-website-canvas-pUz0c2E6.js",
-      "_site-backgrounds-DhWGZ6CU.js",
-      "_preview-music-toggle-CZQzhbOs.js",
-      "_site-header-nav-4Bh9Rq--.js"
+      "_gallery-website-canvas-Ci4Q0ehP.js",
+      "_site-backgrounds-CXgcF7iF.js",
+      "_preview-music-toggle-CErNG5US.js",
+      "_site-header-nav-CDQvMVoF.js"
     ]
   },
   "resources/js/components/marketing/site-previews/graduation-website-preview.tsx": {
-    "file": "assets/graduation-website-preview-Cmb4jTiZ.js",
+    "file": "assets/graduation-website-preview-BoocZTkR.js",
     "name": "graduation-website-preview",
     "src": "resources/js/components/marketing/site-previews/graduation-website-preview.tsx",
     "isDynamicEntry": true,
@@ -1198,14 +1198,14 @@
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
       "_preview-effects-JTppOQxs.js",
-      "_gallery-website-canvas-pUz0c2E6.js",
-      "_site-backgrounds-DhWGZ6CU.js",
-      "_preview-music-toggle-CZQzhbOs.js",
-      "_site-header-nav-4Bh9Rq--.js"
+      "_gallery-website-canvas-Ci4Q0ehP.js",
+      "_site-backgrounds-CXgcF7iF.js",
+      "_preview-music-toggle-CErNG5US.js",
+      "_site-header-nav-CDQvMVoF.js"
     ]
   },
   "resources/js/components/marketing/site-previews/housewarming-website-preview.tsx": {
-    "file": "assets/housewarming-website-preview-CeXnUEp9.js",
+    "file": "assets/housewarming-website-preview-mEnsNEJE.js",
     "name": "housewarming-website-preview",
     "src": "resources/js/components/marketing/site-previews/housewarming-website-preview.tsx",
     "isDynamicEntry": true,
@@ -1216,14 +1216,14 @@
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
       "_preview-effects-JTppOQxs.js",
-      "_gallery-website-canvas-pUz0c2E6.js",
-      "_site-backgrounds-DhWGZ6CU.js",
-      "_preview-music-toggle-CZQzhbOs.js",
-      "_site-header-nav-4Bh9Rq--.js"
+      "_gallery-website-canvas-Ci4Q0ehP.js",
+      "_site-backgrounds-CXgcF7iF.js",
+      "_preview-music-toggle-CErNG5US.js",
+      "_site-header-nav-CDQvMVoF.js"
     ]
   },
   "resources/js/components/marketing/site-previews/party-website-preview.tsx": {
-    "file": "assets/party-website-preview-1lBpaeWH.js",
+    "file": "assets/party-website-preview-DM_AiSNI.js",
     "name": "party-website-preview",
     "src": "resources/js/components/marketing/site-previews/party-website-preview.tsx",
     "isDynamicEntry": true,
@@ -1234,14 +1234,14 @@
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
       "_preview-effects-JTppOQxs.js",
-      "_gallery-website-canvas-pUz0c2E6.js",
-      "_site-backgrounds-DhWGZ6CU.js",
-      "_preview-music-toggle-CZQzhbOs.js",
-      "_site-header-nav-4Bh9Rq--.js"
+      "_gallery-website-canvas-Ci4Q0ehP.js",
+      "_site-backgrounds-CXgcF7iF.js",
+      "_preview-music-toggle-CErNG5US.js",
+      "_site-header-nav-CDQvMVoF.js"
     ]
   },
   "resources/js/components/marketing/site-previews/wedding-website-preview.tsx": {
-    "file": "assets/wedding-website-preview-BvRJc52F.js",
+    "file": "assets/wedding-website-preview-BaCWQ5s3.js",
     "name": "wedding-website-preview",
     "src": "resources/js/components/marketing/site-previews/wedding-website-preview.tsx",
     "isDynamicEntry": true,
@@ -1252,11 +1252,11 @@
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
       "_preview-effects-JTppOQxs.js",
-      "_gallery-website-canvas-pUz0c2E6.js",
-      "_site-backgrounds-DhWGZ6CU.js",
-      "_preview-music-toggle-CZQzhbOs.js",
-      "_site-header-nav-4Bh9Rq--.js",
-      "_countdown-timer-B2Qq4nl_.js"
+      "_gallery-website-canvas-Ci4Q0ehP.js",
+      "_site-backgrounds-CXgcF7iF.js",
+      "_preview-music-toggle-CErNG5US.js",
+      "_site-header-nav-CDQvMVoF.js",
+      "_countdown-timer-DPGJ_R2a.js"
     ]
   },
   "resources/js/layouts/admin-auth-layout.tsx": {
@@ -1288,7 +1288,7 @@
     ]
   },
   "resources/js/layouts/app-layout.tsx": {
-    "file": "assets/app-layout-CXmjE2PA.js",
+    "file": "assets/app-layout-CoY6USnr.js",
     "name": "app-layout",
     "src": "resources/js/layouts/app-layout.tsx",
     "isDynamicEntry": true,
@@ -1304,14 +1304,14 @@
       "_use-inertia-navigating-B0FjRiuA.js",
       "resources/js/app.tsx",
       "_sheet-BieTKCj5.js",
-      "_user-menu-content-BbG50qDD.js",
-      "_dropdown-menu-Cwz4gEh4.js",
-      "_notifications-bell--AEvTjzu.js",
-      "_theme-toggle-CgV4EXRR.js"
+      "_user-menu-content-B4ht33X4.js",
+      "_dropdown-menu-DIe12x-P.js",
+      "_notifications-bell-KXnbffiV.js",
+      "_theme-toggle-DEQFBUjV.js"
     ]
   },
   "resources/js/layouts/auth-layout.tsx": {
-    "file": "assets/auth-layout-PGxkxCYw.js",
+    "file": "assets/auth-layout-Be3pwUZY.js",
     "name": "auth-layout",
     "src": "resources/js/layouts/auth-layout.tsx",
     "isDynamicEntry": true,
@@ -1322,7 +1322,7 @@
       "_brand-mark-WAgKQScP.js",
       "_use-inertia-navigating-B0FjRiuA.js",
       "_routes-BOE9BwBG.js",
-      "_theme-toggle-CgV4EXRR.js"
+      "_theme-toggle-DEQFBUjV.js"
     ]
   },
   "resources/js/layouts/settings/layout.tsx": {
@@ -1728,15 +1728,15 @@
     ]
   },
   "resources/js/pages/coupons/index.tsx": {
-    "file": "assets/coupons-DmF4wx1d.js",
+    "file": "assets/coupons-FyE-e_fA.js",
     "name": "coupons",
     "src": "resources/js/pages/coupons/index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_inertia-B4ElqbyM.js",
       "_react-DgBH5fgT.js",
-      "_marketing-header-CIYfdqEp.js",
-      "_site-frame-CAt50_ax.js"
+      "_marketing-header-C4lLxo1t.js",
+      "_site-frame-DDDkHVvL.js"
     ]
   },
   "resources/js/pages/dashboard.tsx": {
@@ -1755,7 +1755,7 @@
     ]
   },
   "resources/js/pages/errors/show.tsx": {
-    "file": "assets/show-DB5PpMJQ.js",
+    "file": "assets/show-CGoC5t90.js",
     "name": "show",
     "src": "resources/js/pages/errors/show.tsx",
     "isDynamicEntry": true,
@@ -1764,11 +1764,11 @@
       "_inertia-B4ElqbyM.js",
       "_icons-fCGKmRK3.js",
       "_react-DgBH5fgT.js",
-      "_theme-toggle-CgV4EXRR.js"
+      "_theme-toggle-DEQFBUjV.js"
     ]
   },
   "resources/js/pages/events/card.tsx": {
-    "file": "assets/card-CmsPqYNk.js",
+    "file": "assets/card-DHw0-nE5.js",
     "name": "card",
     "src": "resources/js/pages/events/card.tsx",
     "isDynamicEntry": true,
@@ -1782,9 +1782,9 @@
       "_dialog-DeTkTlNT.js",
       "_document-scroll-lock-DzsuGyOC.js",
       "resources/js/app.tsx",
-      "_card-canvas-BURNfCf_.js",
-      "_editor-fields-CYNpsgS8.js",
-      "_editor-top-bar-CU3UtV16.js",
+      "_card-canvas-CNHoCMAo.js",
+      "_editor-fields-kt-TbDnM.js",
+      "_editor-top-bar-B0kweSLb.js",
       "_confirm-dialog-BYOD7vHs.js"
     ],
     "css": [
@@ -1792,62 +1792,62 @@
     ]
   },
   "resources/js/pages/legal/cancellation.tsx": {
-    "file": "assets/cancellation-CC-bQc4T.js",
+    "file": "assets/cancellation-BDjq20Wm.js",
     "name": "cancellation",
     "src": "resources/js/pages/legal/cancellation.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-DgBH5fgT.js",
-      "_marketing-header-CIYfdqEp.js",
-      "_legal-page-C6d2jV8d.js"
+      "_marketing-header-C4lLxo1t.js",
+      "_legal-page-BL4CsIjJ.js"
     ]
   },
   "resources/js/pages/legal/cookies.tsx": {
-    "file": "assets/cookies-_M9RBrQo.js",
+    "file": "assets/cookies-ClOm1t2R.js",
     "name": "cookies",
     "src": "resources/js/pages/legal/cookies.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-DgBH5fgT.js",
-      "_marketing-header-CIYfdqEp.js",
-      "_legal-page-C6d2jV8d.js"
+      "_marketing-header-C4lLxo1t.js",
+      "_legal-page-BL4CsIjJ.js"
     ]
   },
   "resources/js/pages/legal/privacy.tsx": {
-    "file": "assets/privacy-BTjIde1I.js",
+    "file": "assets/privacy-iIWIBfNP.js",
     "name": "privacy",
     "src": "resources/js/pages/legal/privacy.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-DgBH5fgT.js",
-      "_marketing-header-CIYfdqEp.js",
-      "_legal-page-C6d2jV8d.js"
+      "_marketing-header-C4lLxo1t.js",
+      "_legal-page-BL4CsIjJ.js"
     ]
   },
   "resources/js/pages/legal/refund.tsx": {
-    "file": "assets/refund-CXGTV3Sy.js",
+    "file": "assets/refund-0PQjTUF0.js",
     "name": "refund",
     "src": "resources/js/pages/legal/refund.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-DgBH5fgT.js",
-      "_marketing-header-CIYfdqEp.js",
-      "_legal-page-C6d2jV8d.js"
+      "_marketing-header-C4lLxo1t.js",
+      "_legal-page-BL4CsIjJ.js"
     ]
   },
   "resources/js/pages/legal/terms.tsx": {
-    "file": "assets/terms-CQynfmAS.js",
+    "file": "assets/terms-Usnag1ZT.js",
     "name": "terms",
     "src": "resources/js/pages/legal/terms.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-DgBH5fgT.js",
-      "_marketing-header-CIYfdqEp.js",
-      "_legal-page-C6d2jV8d.js"
+      "_marketing-header-C4lLxo1t.js",
+      "_legal-page-BL4CsIjJ.js"
     ]
   },
   "resources/js/pages/marketing/designs.tsx": {
-    "file": "assets/designs-CRaTdHNL.js",
+    "file": "assets/designs-KlnAYZ7z.js",
     "name": "designs",
     "src": "resources/js/pages/marketing/designs.tsx",
     "isDynamicEntry": true,
@@ -1856,14 +1856,14 @@
       "_inertia-B4ElqbyM.js",
       "_icons-fCGKmRK3.js",
       "_react-DgBH5fgT.js",
-      "_marketing-header-CIYfdqEp.js",
-      "_use-gallery-favorites-D-akWRhJ.js",
+      "_marketing-header-C4lLxo1t.js",
+      "_use-gallery-favorites-DLWTdTfP.js",
       "_occasion-icon-CMX9DQbH.js",
-      "_site-footer-DL-WSCoU.js"
+      "_site-footer-CU_JgeKK.js"
     ]
   },
   "resources/js/pages/marketing/event-gallery.tsx": {
-    "file": "assets/event-gallery-CcjVRegz.js",
+    "file": "assets/event-gallery-WXg1aUK7.js",
     "name": "event-gallery",
     "src": "resources/js/pages/marketing/event-gallery.tsx",
     "isDynamicEntry": true,
@@ -1879,18 +1879,18 @@
       "_invitation-card-face-BKqOKeQw.js",
       "_invitation-intro-DqerJaL6.js",
       "_invitation-intro-theme-BJEOdZki.js",
-      "_marketing-header-CIYfdqEp.js",
-      "_use-gallery-favorites-D-akWRhJ.js",
+      "_marketing-header-C4lLxo1t.js",
+      "_use-gallery-favorites-DLWTdTfP.js",
       "_occasion-icon-CMX9DQbH.js",
-      "_site-footer-DL-WSCoU.js",
+      "_site-footer-CU_JgeKK.js",
       "_preview-device-shell-yCtXIfoZ.js"
     ],
     "dynamicImports": [
-      "_gallery-website-canvas-pUz0c2E6.js"
+      "_gallery-website-canvas-Ci4Q0ehP.js"
     ]
   },
   "resources/js/pages/marketing/wedding-formats.tsx": {
-    "file": "assets/wedding-formats-DlufKfGU.js",
+    "file": "assets/wedding-formats-CYMatDFm.js",
     "name": "wedding-formats",
     "src": "resources/js/pages/marketing/wedding-formats.tsx",
     "isDynamicEntry": true,
@@ -1900,8 +1900,8 @@
       "_icons-fCGKmRK3.js",
       "_react-DgBH5fgT.js",
       "_routes-BOE9BwBG.js",
-      "_marketing-header-CIYfdqEp.js",
-      "_site-footer-DL-WSCoU.js"
+      "_marketing-header-C4lLxo1t.js",
+      "_site-footer-CU_JgeKK.js"
     ]
   },
   "resources/js/pages/notifications/index.tsx": {
@@ -1919,14 +1919,14 @@
     ]
   },
   "resources/js/pages/public/card.tsx": {
-    "file": "assets/card-CWdQRVxd.js",
+    "file": "assets/card-Coy_EJvN.js",
     "name": "card",
     "src": "resources/js/pages/public/card.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_inertia-B4ElqbyM.js",
       "_react-DgBH5fgT.js",
-      "_responsive-card-canvas-Dkv9dlgq.js",
+      "_responsive-card-canvas-JIs-0qxp.js",
       "_invitation-intro-DqerJaL6.js",
       "_invitation-intro-styles-Bl7Usl5H.js",
       "_platform-brand-badge-o1y_VUxg.js"
@@ -1972,7 +1972,7 @@
     ]
   },
   "resources/js/pages/public/wedding.tsx": {
-    "file": "assets/wedding-Bw5KIZk2.js",
+    "file": "assets/wedding-lgBqi_-4.js",
     "name": "wedding",
     "src": "resources/js/pages/public/wedding.tsx",
     "isDynamicEntry": true,
@@ -1982,11 +1982,11 @@
       "_icons-fCGKmRK3.js",
       "_react-DgBH5fgT.js",
       "_button-DbVJBQ6a.js",
-      "_wedding-site-view-q91y1PWt.js"
+      "_wedding-site-view-BVfhHw_X.js"
     ]
   },
   "resources/js/pages/seo/landing.tsx": {
-    "file": "assets/landing-D2WDYDCN.js",
+    "file": "assets/landing-BYMhLAkM.js",
     "name": "landing",
     "src": "resources/js/pages/seo/landing.tsx",
     "isDynamicEntry": true,
@@ -1994,12 +1994,12 @@
       "_inertia-B4ElqbyM.js",
       "_react-DgBH5fgT.js",
       "_routes-BOE9BwBG.js",
-      "_marketing-header-CIYfdqEp.js",
-      "_site-frame-CAt50_ax.js"
+      "_marketing-header-C4lLxo1t.js",
+      "_site-frame-DDDkHVvL.js"
     ]
   },
   "resources/js/pages/settings/appearance.tsx": {
-    "file": "assets/appearance-VGcEC5TB.js",
+    "file": "assets/appearance-CiMWR9QW.js",
     "name": "appearance",
     "src": "resources/js/pages/settings/appearance.tsx",
     "isDynamicEntry": true,
@@ -2078,7 +2078,7 @@
     ]
   },
   "resources/js/pages/settings/security.tsx": {
-    "file": "assets/security-Bl-rGXvA.js",
+    "file": "assets/security-wz4G36R0.js",
     "name": "security",
     "src": "resources/js/pages/settings/security.tsx",
     "isDynamicEntry": true,
@@ -2104,7 +2104,7 @@
     ]
   },
   "resources/js/pages/studio/analytics.tsx": {
-    "file": "assets/analytics-RLjllOe_.js",
+    "file": "assets/analytics-bLcWVoTe.js",
     "name": "analytics",
     "src": "resources/js/pages/studio/analytics.tsx",
     "isDynamicEntry": true,
@@ -2115,11 +2115,11 @@
       "_react-DgBH5fgT.js",
       "_utils-CQk6LZJn.js",
       "_studio-surface-D35Ynl2o.js",
-      "_studio-filter-select-EpYfIzvh.js"
+      "_studio-filter-select-BjrOHC1u.js"
     ]
   },
   "resources/js/pages/studio/guests.tsx": {
-    "file": "assets/guests-DIgRIuFu.js",
+    "file": "assets/guests-CYW3eRy5.js",
     "name": "guests",
     "src": "resources/js/pages/studio/guests.tsx",
     "isDynamicEntry": true,
@@ -2133,11 +2133,11 @@
       "_clipboard-zwCkkCoP.js",
       "_studio-surface-D35Ynl2o.js",
       "_open-create-invitation-J6llYNOu.js",
-      "_studio-filter-select-EpYfIzvh.js"
+      "_studio-filter-select-BjrOHC1u.js"
     ]
   },
   "resources/js/pages/support.tsx": {
-    "file": "assets/support-DkYuCVxV.js",
+    "file": "assets/support-DKwXeAzs.js",
     "name": "support",
     "src": "resources/js/pages/support.tsx",
     "isDynamicEntry": true,
@@ -2152,8 +2152,8 @@
       "_button-DbVJBQ6a.js",
       "_label-cwZIbZ6e.js",
       "_textarea-C0QYJPRM.js",
-      "_marketing-header-CIYfdqEp.js",
-      "_site-footer-DL-WSCoU.js"
+      "_marketing-header-C4lLxo1t.js",
+      "_site-footer-CU_JgeKK.js"
     ]
   },
   "resources/js/pages/weddings/billing.tsx": {
@@ -2176,7 +2176,7 @@
     ]
   },
   "resources/js/pages/weddings/edit.tsx": {
-    "file": "assets/edit-D6VUO3kB.js",
+    "file": "assets/edit-BHTE-tDL.js",
     "name": "edit",
     "src": "resources/js/pages/weddings/edit.tsx",
     "isDynamicEntry": true,
@@ -2189,30 +2189,30 @@
       "_button-DbVJBQ6a.js",
       "_dialog-DeTkTlNT.js",
       "_document-scroll-lock-DzsuGyOC.js",
-      "_gallery-website-canvas-pUz0c2E6.js",
-      "_site-backgrounds-DhWGZ6CU.js",
+      "_gallery-website-canvas-Ci4Q0ehP.js",
+      "_site-backgrounds-CXgcF7iF.js",
       "_clipboard-zwCkkCoP.js",
       "_esm-DAyru6m_.js",
-      "_card-canvas-BURNfCf_.js",
-      "_editor-fields-CYNpsgS8.js",
-      "_site-header-nav-4Bh9Rq--.js",
-      "_baby-shower-countdown-timer-BnohWHOZ.js",
-      "_birthday-countdown-timer-CBZpoU7S.js",
-      "_corporate-countdown-timer-DSCNRREp.js",
-      "_countdown-timer-B2Qq4nl_.js",
+      "_card-canvas-CNHoCMAo.js",
+      "_editor-fields-kt-TbDnM.js",
+      "_site-header-nav-CDQvMVoF.js",
+      "_baby-shower-countdown-timer-B37B88Ms.js",
+      "_birthday-countdown-timer-DN9jLOkj.js",
+      "_corporate-countdown-timer-DNDBjMzH.js",
+      "_countdown-timer-DPGJ_R2a.js",
       "_invitation-intro-DqerJaL6.js",
       "_invitation-intro-styles-Bl7Usl5H.js",
       "_invitation-intro-theme-BJEOdZki.js",
-      "_editor-top-bar-CU3UtV16.js",
+      "_editor-top-bar-B0kweSLb.js",
       "_confirm-dialog-BYOD7vHs.js",
-      "_stays-from-accommodations-Dgsl7FLj.js",
-      "_wedding-experience-aGviGZ2a.js",
+      "_stays-from-accommodations-CWhuM0zR.js",
+      "_wedding-experience-DwyjdSSG.js",
       "_emoji-picker-gsovUDgk.js",
       "_publish-readiness-DMeHpqG1.js"
     ]
   },
   "resources/js/pages/weddings/index.tsx": {
-    "file": "assets/weddings-yIYc2SjV.js",
+    "file": "assets/weddings-Duclu94O.js",
     "name": "weddings",
     "src": "resources/js/pages/weddings/index.tsx",
     "isDynamicEntry": true,
@@ -2226,11 +2226,11 @@
       "_dialog-DeTkTlNT.js",
       "_studio-surface-D35Ynl2o.js",
       "_open-create-invitation-J6llYNOu.js",
-      "_studio-filter-select-EpYfIzvh.js"
+      "_studio-filter-select-BjrOHC1u.js"
     ]
   },
   "resources/js/pages/weddings/preview.tsx": {
-    "file": "assets/preview-BVqcnSwY.js",
+    "file": "assets/preview-DIObNhwS.js",
     "name": "preview",
     "src": "resources/js/pages/weddings/preview.tsx",
     "isDynamicEntry": true,
@@ -2240,15 +2240,15 @@
       "_icons-fCGKmRK3.js",
       "_react-DgBH5fgT.js",
       "_preview-effects-JTppOQxs.js",
-      "_card-canvas-BURNfCf_.js",
+      "_card-canvas-CNHoCMAo.js",
       "_confirm-dialog-BYOD7vHs.js",
       "_preview-device-shell-yCtXIfoZ.js",
-      "_wedding-site-view-q91y1PWt.js",
+      "_wedding-site-view-BVfhHw_X.js",
       "_site-publish-flow-Bv6-E4nI.js"
     ]
   },
   "resources/js/pages/weddings/show.tsx": {
-    "file": "assets/show-D_QrgRZH.js",
+    "file": "assets/show-Dsaoa84s.js",
     "name": "show",
     "src": "resources/js/pages/weddings/show.tsx",
     "isDynamicEntry": true,
@@ -2257,24 +2257,24 @@
       "_inertia-B4ElqbyM.js",
       "_icons-fCGKmRK3.js",
       "_react-DgBH5fgT.js",
-      "_select-DLJ3TOf-.js",
+      "_select-DIjshgxk.js",
       "_utils-CQk6LZJn.js",
       "_input-kZT-MWd1.js",
       "_button-DbVJBQ6a.js",
       "_dialog-DeTkTlNT.js",
       "_clipboard-zwCkkCoP.js",
       "_esm-DAyru6m_.js",
-      "_dropdown-menu-Cwz4gEh4.js",
+      "_dropdown-menu-DIe12x-P.js",
       "_confirm-dialog-BYOD7vHs.js",
-      "_stays-from-accommodations-Dgsl7FLj.js",
-      "_studio-filter-select-EpYfIzvh.js",
+      "_stays-from-accommodations-CWhuM0zR.js",
+      "_studio-filter-select-BjrOHC1u.js",
       "_share-message-templates-panel-CY78WK0M.js",
       "_publish-readiness-DMeHpqG1.js",
       "_site-publish-flow-Bv6-E4nI.js"
     ]
   },
   "resources/js/pages/welcome.tsx": {
-    "file": "assets/welcome-CbUB2pAv.js",
+    "file": "assets/welcome-SJW4TKfS.js",
     "name": "welcome",
     "src": "resources/js/pages/welcome.tsx",
     "isDynamicEntry": true,
@@ -2289,14 +2289,14 @@
       "resources/js/app.tsx",
       "_preview-effects-JTppOQxs.js",
       "_invitation-card-face-BKqOKeQw.js",
-      "_user-menu-content-BbG50qDD.js",
+      "_user-menu-content-B4ht33X4.js",
       "_routes-BOE9BwBG.js",
-      "_marketing-header-CIYfdqEp.js",
+      "_marketing-header-C4lLxo1t.js",
       "_occasion-icon-CMX9DQbH.js",
-      "_site-footer-DL-WSCoU.js"
+      "_site-footer-CU_JgeKK.js"
     ],
     "dynamicImports": [
-      "_gallery-website-canvas-pUz0c2E6.js"
+      "_gallery-website-canvas-Ci4Q0ehP.js"
     ]
   }
 }

@@ -121,14 +121,14 @@ class WeddingPhotoController extends Controller
         Gate::authorize('update', $wedding);
 
         $request->validate([
-            'photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
             'photos' => ['nullable', 'array', 'max:4'],
-            'photos.*' => ['file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'photos.*' => ['file', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
         ], [
             'photo.mimes' => 'Upload a JPEG, PNG, or WebP image. PDF and other files are not allowed.',
             'photos.*.mimes' => 'Upload JPEG, PNG, or WebP images. PDF and other files are not allowed.',
-            'photo.max' => 'Each card image must be 5 MB or smaller.',
-            'photos.*.max' => 'Each card image must be 5 MB or smaller.',
+            'photo.max' => 'Each card image must be 15 MB or smaller.',
+            'photos.*.max' => 'Each card image must be 15 MB or smaller.',
         ]);
 
         $files = array_values(array_filter([
@@ -151,8 +151,7 @@ class WeddingPhotoController extends Controller
         }
 
         foreach (array_slice($files, 0, $room) as $file) {
-            $path = $images->store($file, 'weddings/'.$wedding->id.'/own-card');
-            $current[] = \Illuminate\Support\Facades\Storage::disk('public')->url($path);
+            $current[] = $this->storeOwnCardFile($file, 'weddings/'.$wedding->id.'/own-card');
         }
         $saved = $this->writeOwnCardImages($wedding, $current);
 
@@ -192,6 +191,37 @@ class WeddingPhotoController extends Controller
         Inertia::flash('own_card_images', $saved);
 
         return back();
+    }
+
+    /**
+     * Phone photos are often larger than the shared gallery limit and must load
+     * on the same host the guest is viewing, so the URL stays root-relative.
+     */
+    private function storeOwnCardFile(\Illuminate\Http\UploadedFile $file, string $directory): string
+    {
+        $mime = (string) $file->getMimeType();
+        $allowed = [
+            'image/jpeg' => 'jpg',
+            'image/jpg' => 'jpg',
+            'image/pjpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+        ];
+        if (! isset($allowed[$mime])) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'photo' => 'Upload a JPEG, PNG, or WebP image. PDF and other files are not allowed.',
+            ]);
+        }
+        if ($file->getSize() > 15 * 1024 * 1024) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'photo' => 'Each card image must be 15 MB or smaller.',
+            ]);
+        }
+
+        $name = \Illuminate\Support\Str::uuid()->toString().'.'.$allowed[$mime];
+        $path = $file->storeAs($directory, $name, 'public');
+
+        return '/storage/'.ltrim((string) $path, '/');
     }
 
     /**

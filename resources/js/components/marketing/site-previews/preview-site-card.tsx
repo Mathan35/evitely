@@ -29,6 +29,19 @@ export function ownCardImagesFromDetails(
         }
         return parsed
             .filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+            .map((item) => {
+                try {
+                    if (item.startsWith('http')) {
+                        const url = new URL(item);
+                        if (url.pathname.startsWith('/storage/')) {
+                            return url.pathname;
+                        }
+                    }
+                } catch {
+                    return item;
+                }
+                return item;
+            })
             .slice(0, 4);
     } catch {
         return [];
@@ -105,6 +118,132 @@ export function OwnCardPhotos({
     );
 }
 
+function ClosedCardStack({
+    document,
+    width,
+    height,
+    images,
+}: {
+    document: CardDocument | null;
+    width: number;
+    height: number;
+    images: string[];
+}) {
+    const layers = (document ? 1 : 0) + images.length;
+    const pieces = [
+        ...(document
+            ? [
+                  <div key="design" className="h-[11rem] w-[7.6rem] overflow-hidden rounded-xl shadow-[0_12px_24px_-14px_rgba(0,0,0,0.4)]">
+                      <ResponsiveCardCanvas document={document} width={width} height={height} maxFitWidth={122} />
+                  </div>,
+              ]
+            : []),
+        ...images.map((src, index) => (
+            <img
+                key={`${src}-${index}`}
+                src={src}
+                alt=""
+                draggable={false}
+                className="h-[11rem] w-[7.6rem] rounded-xl object-cover shadow-[0_12px_24px_-14px_rgba(0,0,0,0.4)]"
+            />
+        )),
+    ];
+
+    return (
+        <div className="relative mx-auto h-[12rem] w-[12rem]">
+            {pieces.map((piece, index) => (
+                <div
+                    key={index}
+                    className="absolute top-0 left-1/2"
+                    style={{
+                        zIndex: pieces.length - index,
+                        transform: `translateX(calc(-50% + ${(index - (layers - 1) / 2) * 16}px)) rotate(${(index - (layers - 1) / 2) * 7}deg)`,
+                    }}
+                >
+                    {piece}
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function OpenedCardShow({
+    document,
+    width,
+    height,
+    images,
+    activeIndex,
+    onSelect,
+}: {
+    document: CardDocument | null;
+    width: number;
+    height: number;
+    images: string[];
+    activeIndex: number;
+    onSelect: (index: number) => void;
+}) {
+    const total = (document ? 1 : 0) + images.length;
+    const index = Math.min(Math.max(0, activeIndex), Math.max(0, total - 1));
+    const showingDesign = Boolean(document) && index === 0;
+    const imageSrc = document ? images[index - 1] : images[index];
+
+    return (
+        <div className="mx-auto w-full max-w-sm">
+            {showingDesign && document ? (
+                <div key={`design-${index}`} className="invite-open-card">
+                    <ResponsiveCardCanvas
+                        document={document}
+                        width={width}
+                        height={height}
+                        maxFitWidth={420}
+                        frameClassName="rounded-[1.4rem] border border-[var(--w-accent)]/25 bg-[var(--w-surface)] shadow-[0_18px_36px_-16px_rgba(0,0,0,0.4)]"
+                    />
+                </div>
+            ) : (
+                <img
+                    key={`${imageSrc}-${index}`}
+                    src={imageSrc}
+                    alt=""
+                    draggable={false}
+                    className="invite-open-card mx-auto aspect-[3/4] w-full rounded-[1.4rem] border border-[var(--w-accent)]/25 object-contain bg-[var(--w-surface)] shadow-[0_18px_36px_-16px_rgba(0,0,0,0.4)]"
+                />
+            )}
+            {total > 1 ? (
+                <div className="mt-5 flex justify-center gap-3">
+                    {document ? (
+                        <button
+                            type="button"
+                            onClick={() => onSelect(0)}
+                            className={cn(
+                                'h-[4.6rem] w-[3.3rem] overflow-hidden rounded-lg border transition duration-300',
+                                index === 0 ? 'scale-105 border-[var(--w-accent)] shadow-md' : 'border-[var(--w-accent)]/20 opacity-80',
+                            )}
+                        >
+                            <ResponsiveCardCanvas document={document} width={width} height={height} maxFitWidth={52} />
+                        </button>
+                    ) : null}
+                    {images.map((src, imageIndex) => {
+                        const slide = (document ? 1 : 0) + imageIndex;
+                        return (
+                            <button
+                                key={`${src}-thumb-${imageIndex}`}
+                                type="button"
+                                onClick={() => onSelect(slide)}
+                                className={cn(
+                                    'h-[4.6rem] w-[3.3rem] overflow-hidden rounded-lg border transition duration-300',
+                                    index === slide ? 'scale-105 border-[var(--w-accent)] shadow-md' : 'border-[var(--w-accent)]/20 opacity-80',
+                                )}
+                            >
+                                <img src={src} alt="" className="h-full w-full object-cover" draggable={false} />
+                            </button>
+                        );
+                    })}
+                </div>
+            ) : null}
+        </div>
+    );
+}
+
 export function PreviewSiteCard({
     title,
     invitationCard,
@@ -140,14 +279,12 @@ export function PreviewSiteCard({
             <p className="text-[10px] tracking-[0.34em] text-[var(--w-accent)] uppercase">The Card</p>
             <h3 className="mt-3 font-serif text-4xl font-light tracking-tight">{title}</h3>
             <div className="relative mx-auto mt-10 flex w-full max-w-lg items-center justify-center">
-                {hasOwnImages ? (
-                    open ? null : <OwnCardPeek images={ownImages} />
-                ) : hasUserCard && userCard?.document ? (
-                    <ResponsiveCardCanvas
-                        document={userCard.document}
+                {open ? null : hasOwnImages || hasUserCard ? (
+                    <ClosedCardStack
+                        document={hasUserCard ? userCard?.document ?? null : null}
                         width={cardW}
                         height={cardH}
-                        frameClassName="rounded-[1.2rem] border border-[var(--w-accent)]/25 bg-[var(--w-surface)] shadow-[0_16px_30px_-12px_rgba(0,0,0,0.35)]"
+                        images={ownImages}
                     />
                 ) : (
                     <PreviewInvitationCard card={invitationCard} fallbackSrc={fallbackSrc} alt="" compact />
@@ -164,18 +301,14 @@ export function PreviewSiteCard({
             {open ? (
                 <div className="invite-open-stage mt-8">
                     <div className="preview-envelope-flap mx-auto mb-[-8px] h-10 w-full max-w-sm origin-top rounded-t-[1.2rem] bg-[var(--w-accent)]/35" aria-hidden />
-                    {hasOwnImages ? (
-                        <OwnCardPhotos
+                    {hasOwnImages || (hasUserCard && userCard?.document) ? (
+                        <OpenedCardShow
+                            document={hasUserCard ? userCard?.document ?? null : null}
+                            width={cardW}
+                            height={cardH}
                             images={ownImages}
                             activeIndex={ownIndex}
                             onSelect={setOwnIndex}
-                        />
-                    ) : hasUserCard && userCard?.document ? (
-                        <ResponsiveCardCanvas
-                            document={userCard.document}
-                            width={cardW}
-                            height={cardH}
-                            frameClassName="invite-open-card rounded-[1.4rem] border border-[var(--w-accent)]/25 bg-[var(--w-surface)] shadow-[0_16px_30px_-12px_rgba(0,0,0,0.35)] max-w-sm"
                         />
                     ) : (
                         <div className="invite-open-card">
