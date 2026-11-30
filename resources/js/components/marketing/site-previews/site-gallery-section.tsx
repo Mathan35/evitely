@@ -875,14 +875,16 @@ export function SiteGallerySection({
         }
 
         let scroller: HTMLElement | undefined;
-        let node: HTMLElement | null = stage.parentElement;
-        while (node) {
-            const overflow = window.getComputedStyle(node).overflowY;
-            if (/(auto|scroll)/.test(overflow) && node.scrollHeight > node.clientHeight + 8) {
-                scroller = node;
-                break;
+        if (stage.closest('[data-editor-preview], .editor-live-preview')) {
+            let node: HTMLElement | null = stage.parentElement;
+            while (node) {
+                const overflow = window.getComputedStyle(node).overflowY;
+                if (/(auto|scroll)/.test(overflow) && node.scrollHeight > node.clientHeight + 8) {
+                    scroller = node;
+                    break;
+                }
+                node = node.parentElement;
             }
-            node = node.parentElement;
         }
 
         const ctx = gsap.context(() => {
@@ -905,7 +907,26 @@ export function SiteGallerySection({
             ScrollTrigger.refresh();
         }, stage);
 
-        return () => ctx.revert();
+        const revealStuck = () => {
+            items.forEach((item) => {
+                const opacity = Number.parseFloat(window.getComputedStyle(item).opacity);
+                if (opacity < 0.05 && item.getBoundingClientRect().top < window.innerHeight * 0.92) {
+                    gsap.set(item, { opacity: 1, y: 0 });
+                }
+            });
+        };
+        const onOpened = () => {
+            ScrollTrigger.refresh();
+            window.setTimeout(revealStuck, 400);
+        };
+        window.addEventListener('invite-intro-opened', onOpened);
+        const safety = window.setTimeout(revealStuck, 1200);
+
+        return () => {
+            window.removeEventListener('invite-intro-opened', onOpened);
+            window.clearTimeout(safety);
+            ctx.revert();
+        };
     }, [style, motionKey, photos.length, desktop]);
 
     useEffect(() => {

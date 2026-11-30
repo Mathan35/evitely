@@ -299,12 +299,22 @@ export function usePreviewReveal(
             readyPoll = window.setTimeout(poll, 80);
         }
 
+        // Live page must never stay blank if the intro gate never reports ready.
+        const rescue = window.setTimeout(() => {
+            if (cancelled || started) {
+                return;
+            }
+            collect().forEach((node) => node.classList.add('is-in'));
+            started = true;
+        }, 2200);
+
         return () => {
             cancelled = true;
             window.clearTimeout(readyPoll);
             window.clearTimeout(fallbackTimer);
             window.clearTimeout(settleTimer);
             window.clearTimeout(framedCatchUpTimer);
+            window.clearTimeout(rescue);
             observer?.disconnect();
             mutationObserver?.disconnect();
             removeScrollListeners?.();

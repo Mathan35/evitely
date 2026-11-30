@@ -159,7 +159,8 @@ function useSectionReveal(selector: string) {
         }
 
         gsap.registerPlugin(ScrollTrigger);
-        const scroller = scrollParent(section);
+        const editor = Boolean(section.closest('[data-editor-preview], .editor-live-preview'));
+        const scroller = editor ? scrollParent(section) : null;
         const blocks = section.querySelectorAll<HTMLElement>(selector);
         const ctx = gsap.context(() => {
             blocks.forEach((block) => {
@@ -207,7 +208,27 @@ function useSectionReveal(selector: string) {
             });
         }, section);
 
-        return () => ctx.revert();
+        const revealStuck = () => {
+            section.querySelectorAll<HTMLElement>(selector).forEach((block) => {
+                const opacity = Number.parseFloat(window.getComputedStyle(block).opacity);
+                const top = block.getBoundingClientRect().top;
+                if (opacity < 0.05 && top < window.innerHeight * 0.92) {
+                    gsap.set(block, { opacity: 1, y: 0 });
+                }
+            });
+        };
+        const onOpened = () => {
+            ScrollTrigger.refresh();
+            window.setTimeout(revealStuck, 400);
+        };
+        window.addEventListener('invite-intro-opened', onOpened);
+        const safety = window.setTimeout(revealStuck, 1200);
+
+        return () => {
+            window.removeEventListener('invite-intro-opened', onOpened);
+            window.clearTimeout(safety);
+            ctx.revert();
+        };
     }, [selector]);
 
     return ref;

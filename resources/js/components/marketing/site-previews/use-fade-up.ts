@@ -32,7 +32,8 @@ export function useFadeUp(
             return;
         }
 
-        const scroller = scrollParent(root);
+        const editor = Boolean(root.closest('[data-editor-preview], .editor-live-preview'));
+        const scroller = editor ? scrollParent(root) : null;
         const ctx = gsap.context(() => {
             if (mode === 'immediate') {
                 gsap.fromTo(
