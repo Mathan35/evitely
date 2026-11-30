@@ -1506,36 +1506,21 @@ html.dark #app-boot-skeleton {
         position: relative;
         display: inline-block;
         transform-origin: 50% 100%;
-        will-change: transform, filter;
-        isolation: isolate;
         overflow: visible;
-        background: transparent;
+        background: none;
+        background-color: transparent;
+        box-shadow: none;
     }
 
-    /* Soft ground glow only — not a rectangular plate */
     .countdown-cartoon::before,
     .bday-cartoon::before,
-    .occ-cartoon::before {
-        content: '';
-        position: absolute;
-        inset: 55% 12% 2%;
-        border-radius: 9999px;
-        background: radial-gradient(
-            ellipse at 50% 50%,
-            rgba(255, 196, 120, 0.28),
-            transparent 70%
-        );
-        filter: blur(10px);
-        opacity: 0.55;
-        pointer-events: none;
-        z-index: 0;
-    }
-
+    .occ-cartoon::before,
     .countdown-cartoon::after,
     .bday-cartoon::after,
     .occ-cartoon::after {
         content: none;
         display: none;
+        background: none;
     }
 
     .countdown-cartoon-img,
@@ -1547,14 +1532,12 @@ html.dark #app-boot-skeleton {
         height: 100%;
         object-fit: contain;
         object-position: bottom;
-        background: transparent;
-        /* Soft depth + hairline rim */
-        filter:
-            drop-shadow(0 16px 24px rgba(60, 24, 20, 0.22))
-            drop-shadow(0 0 0.6px rgba(70, 35, 28, 0.55));
+        background: none;
+        background-color: transparent;
+        box-shadow: none;
+        filter: none;
         image-rendering: auto;
         -webkit-user-drag: none;
-        animation: countdown-shimmer 3.8s ease-in-out infinite;
     }
 
     .countdown-spark {
@@ -2092,7 +2075,10 @@ html.dark #app-boot-skeleton {
     }
 
     .bday-cartoon-img {
-        animation: bday-shimmer 3.8s ease-in-out infinite;
+        background: none;
+        background-color: transparent;
+        box-shadow: none;
+        filter: none;
     }
 
     .bday-walk {
@@ -2731,6 +2717,15 @@ html.dark #app-boot-skeleton {
     .group:hover .preview-zoom-media,
     .group:focus-within .preview-zoom-media {
         transform: scale(calc(var(--preview-zoom-base) * 1.08));
+    }
+
+    .site-gallery-masonry__item .preview-zoom-media {
+        transition: transform 0.6s cubic-bezier(0.215, 0.61, 0.355, 1);
+    }
+
+    .site-gallery-masonry__item:hover .preview-zoom-media,
+    .site-gallery-masonry__item:focus-within .preview-zoom-media {
+        transform: scale(calc(var(--preview-zoom-base) * 1.05));
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -10191,7 +10186,18 @@ html.dark #app-boot-skeleton {
     position: relative;
     margin-left: 0.75rem;
     padding-left: var(--site-itinerary-rail-pad);
-    border-left: 1px solid color-mix(in oklab, var(--w-accent) 25%, transparent);
+}
+
+.site-itinerary-rail__line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    background: color-mix(in oklab, var(--w-accent) 25%, transparent);
+    transform: scaleY(0);
+    transform-origin: top center;
+    pointer-events: none;
 }
 
 .site-itinerary-stop__dot {
@@ -10256,6 +10262,39 @@ html.dark #app-boot-skeleton {
         inset 0 1px 0 color-mix(in oklab, white 55%, transparent);
     border: 1px solid color-mix(in oklab, var(--w-accent) 16%, transparent);
     transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 280ms ease;
+}
+
+.site-venue-card__primary,
+.site-venue-card__ghost,
+.site-action-card,
+.site-rsvp-status,
+.site-rsvp-submit,
+.site-rsvp-actions__cta,
+.site-wish-compose__submit {
+    transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.35s ease;
+}
+
+.site-venue-card__primary:hover,
+.site-venue-card__ghost:hover,
+.site-action-card:hover,
+.site-rsvp-status:hover,
+.site-rsvp-submit:hover,
+.site-rsvp-actions__cta:hover,
+.site-wish-compose__submit:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px -16px color-mix(in oklab, var(--w-ink, #1c1814) 35%, transparent);
+}
+
+.site-venue-card__primary:active,
+.site-venue-card__ghost:active,
+.site-action-card:active,
+.site-rsvp-status:active,
+.site-rsvp-submit:active,
+.site-rsvp-actions__cta:active,
+.site-wish-compose__submit:active {
+    transform: translateY(-1px) scale(0.98);
 }
 
 .site-venue-card:hover {

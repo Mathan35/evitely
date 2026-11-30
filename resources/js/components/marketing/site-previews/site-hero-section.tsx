@@ -1,4 +1,6 @@
-import { type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useInvitationCopy } from '@/hooks/use-invitation-copy';
 import { resolveHeroStyleId, type HeroStyleId } from '@/lib/hero-section-styles';
 import { cn } from '@/lib/utils';
@@ -280,6 +282,18 @@ function HeroCopy({
     );
 }
 
+function scrollParent(node: HTMLElement): HTMLElement | null {
+    let el: HTMLElement | null = node.parentElement;
+    while (el) {
+        const style = window.getComputedStyle(el);
+        if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 8) {
+            return el;
+        }
+        el = el.parentElement;
+    }
+    return null;
+}
+
 export function SiteHeroSection({
     styleId,
     sectionId = 'gh-home',
@@ -300,9 +314,86 @@ export function SiteHeroSection({
     className,
 }: SiteHeroSectionProps) {
     const style = resolveHeroStyleId(styleId);
+    const sectionRef = useRef<HTMLElement>(null);
+    const mediaRef = useRef<HTMLImageElement>(null);
+
+    useLayoutEffect(() => {
+        const section = sectionRef.current;
+        const media = mediaRef.current;
+        if (!section || !media) {
+            return;
+        }
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        gsap.registerPlugin(ScrollTrigger);
+        const copy = section.querySelector<HTMLElement>('.site-hero__copy');
+        const names = section.querySelector<HTMLElement>('.site-hero__title');
+        const kicker = section.querySelector<HTMLElement>('.site-hero__kicker');
+        const cta = section.querySelector<HTMLElement>('.site-hero__ctas');
+        const scroller = scrollParent(section);
+
+        const introItems = [kicker, names, cta].filter((node): node is HTMLElement => node !== null);
+        let entrance: gsap.core.Timeline | null = null;
+        const playEntrance = () => entrance?.restart();
+        const holdEntrance = () => entrance?.pause(0);
+        const ctx = gsap.context(() => {
+            entrance = gsap.timeline({ paused: true });
+            entrance.fromTo(media, { scale: 1.28 }, { scale: 1, duration: 2.5, ease: 'power2.out' }, 0);
+            if (introItems.length > 0) {
+                entrance.fromTo(
+                    introItems,
+                    { y: 72, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 1.15, ease: 'power2.out', stagger: 0.18 },
+                    0.15,
+                );
+            }
+
+            if (document.querySelector('.invitation-intro')) {
+                holdEntrance();
+            } else {
+                playEntrance();
+            }
+            window.addEventListener('invite-intro-started', holdEntrance);
+            window.addEventListener('invite-intro-opened', playEntrance);
+            gsap.to(media, {
+                y: () => section.offsetHeight * 0.5,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: section,
+                    scroller: scroller ?? undefined,
+                    start: 'top top',
+                    end: 'bottom top',
+                    scrub: true,
+                },
+            });
+            if (copy) {
+                gsap.to(copy, {
+                    y: -90,
+                    opacity: 0,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: section,
+                        scroller: scroller ?? undefined,
+                        start: 'top top',
+                        end: 'bottom top',
+                        scrub: true,
+                    },
+                });
+            }
+        }, section);
+
+        return () => {
+            window.removeEventListener('invite-intro-started', holdEntrance);
+            window.removeEventListener('invite-intro-opened', playEntrance);
+            ctx.revert();
+        };
+    }, [heroSrc, style, framed]);
 
     return (
         <section
+            ref={sectionRef}
             id={sectionId}
             className={cn(
                 'site-hero relative z-[2] w-full bg-black',
@@ -313,20 +404,32 @@ export function SiteHeroSection({
             )}
         >
             <div className="site-hero__stage relative overflow-hidden">
-                <img
-                    ref={heroRef}
-                    key={heroSrc}
-                    src={heroSrc}
-                    alt={alt}
-                    draggable={false}
+                <div
+                    aria-hidden
                     className={cn(
-                        'site-hero__media block w-full select-none object-cover',
+                        'site-hero__spacer block w-full',
                         desktop ? 'aspect-[16/9]' : 'aspect-[9/16]',
-                        /* Live / public view only — vh mins break the editor device shell. */
                         !framed && (desktop ? 'min-h-[min(72vh,42rem)]' : 'min-h-[100svh]'),
                     )}
-                    style={mediaStyle}
                 />
+                <div className="absolute inset-x-0 -top-[12%] h-[124%]">
+                    <img
+                        ref={(node) => {
+                            mediaRef.current = node;
+                            if (typeof heroRef === 'function') {
+                                heroRef(node);
+                            } else if (heroRef && 'current' in heroRef) {
+                                (heroRef as { current: HTMLImageElement | null }).current = node;
+                            }
+                        }}
+                        key={heroSrc}
+                        src={heroSrc}
+                        alt={alt}
+                        draggable={false}
+                        className="site-hero__media h-full w-full origin-center object-cover select-none will-change-transform"
+                        style={mediaStyle}
+                    />
+                </div>
                 <div className="site-hero__wash pointer-events-none absolute inset-0" aria-hidden />
                 <div className="site-hero__fx pointer-events-none absolute inset-0" aria-hidden />
                 {style === 'ember' ? (

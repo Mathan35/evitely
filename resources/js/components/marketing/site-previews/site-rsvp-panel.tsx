@@ -5,6 +5,7 @@ import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock';
 import { useInvitationCopy } from '@/hooks/use-invitation-copy';
 import { inviteActionPath } from '@/lib/invite-actions';
 import { cn } from '@/lib/utils';
+import { useFadeUp } from '@/components/marketing/site-previews/use-fade-up';
 import type { WeddingPage } from '@/types/wedding';
 
 /**
@@ -36,6 +37,7 @@ export function SiteRsvpPanel({
     const [sampleSent, setSampleSent] = useState(false);
     const [entered, setEntered] = useState(false);
     const panelRef = useRef<HTMLDivElement>(null);
+    useFadeUp(panelRef, '.site-rsvp-status, .site-rsvp-field, .site-rsvp-submit', open, 'immediate');
     const titleId = useId();
     const live = Boolean(wedding?.slug);
 

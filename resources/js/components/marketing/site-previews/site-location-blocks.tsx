@@ -1,5 +1,7 @@
 import { Copy, MapPin, Navigation } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { QRCodeSVG } from 'qrcode.react';
 import { SiteSectionChrome } from '@/components/marketing/site-previews/site-section-chrome';
 import { cn } from '@/lib/utils';
@@ -134,6 +136,83 @@ export function VenueCard({
     );
 }
 
+function scrollParent(node: HTMLElement): HTMLElement | null {
+    let el: HTMLElement | null = node.parentElement;
+    while (el) {
+        const style = window.getComputedStyle(el);
+        if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 8) {
+            return el;
+        }
+        el = el.parentElement;
+    }
+    return null;
+}
+
+function useSectionReveal(selector: string) {
+    const ref = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+        const anchor = ref.current;
+        const section = anchor?.closest('section');
+        if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        gsap.registerPlugin(ScrollTrigger);
+        const scroller = scrollParent(section);
+        const blocks = section.querySelectorAll<HTMLElement>(selector);
+        const ctx = gsap.context(() => {
+            blocks.forEach((block) => {
+                gsap.fromTo(
+                    block,
+                    { opacity: 0, y: 24 },
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.8,
+                        ease: 'power3.out',
+                        scrollTrigger: {
+                            trigger: block,
+                            scroller: scroller ?? undefined,
+                            start: 'top 88%',
+                            once: true,
+                        },
+                    },
+                );
+            });
+
+            section.querySelectorAll<HTMLElement>('.site-itinerary-rail').forEach((rail) => {
+                let line = rail.querySelector<HTMLElement>('.site-itinerary-rail__line');
+                if (!line) {
+                    line = document.createElement('span');
+                    line.className = 'site-itinerary-rail__line';
+                    line.setAttribute('aria-hidden', 'true');
+                    rail.prepend(line);
+                }
+                gsap.fromTo(
+                    line,
+                    { scaleY: 0 },
+                    {
+                        scaleY: 1,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: rail,
+                            scroller: scroller ?? undefined,
+                            start: 'top 80%',
+                            end: 'bottom 55%',
+                            scrub: true,
+                        },
+                    },
+                );
+            });
+        }, section);
+
+        return () => ctx.revert();
+    }, [selector]);
+
+    return ref;
+}
+
 export function SiteItineraryHeading({
     eyebrow = 'The Celebration',
     title,
@@ -141,9 +220,19 @@ export function SiteItineraryHeading({
     eyebrow?: string;
     title: string;
 }) {
-    return <SiteSectionChrome eyebrow={eyebrow} title={title} className="mb-2" />;
+    const ref = useSectionReveal('.site-schedule-moment, .site-itinerary-stop');
+    return (
+        <div ref={ref}>
+            <SiteSectionChrome eyebrow={eyebrow} title={title} className="mb-2" />
+        </div>
+    );
 }
 
 export function SiteVenuesHeading({ title = 'Event Venues' }: { title?: string }) {
-    return <SiteSectionChrome title={title} className="mb-2" />;
+    const ref = useSectionReveal('.site-venue-card');
+    return (
+        <div ref={ref}>
+            <SiteSectionChrome title={title} className="mb-2" />
+        </div>
+    );
 }

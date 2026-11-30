@@ -1,0 +1,5 @@
+- Use GSAP with ScrollTrigger and Lenis for smooth, weighted scroll inertia.
+- Only animate GPU-composited properties (`transform`, `opacity`, `clip-path`). Never animate layout properties (`width`, `height`, `top`, `left`, `margin`).
+- Prevent Cumulative Layout Shift (CLS) by preserving explicit aspect ratios on all gallery and hero containers.
+- Clean up all GSAP animations using `gsap.context()` on component unmount.
+- Wrap motion logic in `prefers-reduced-motion` checks so animations disable gracefully for sensitive users.

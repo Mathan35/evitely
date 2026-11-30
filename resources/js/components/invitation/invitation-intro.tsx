@@ -1666,6 +1666,12 @@ export function InvitationIntroGate({
     const [playSiteReveal, setPlaySiteReveal] = useState(false);
 
     useEffect(() => {
+        if (showIntro) {
+            window.dispatchEvent(new CustomEvent('invite-intro-started'));
+        }
+    }, [showIntro]);
+
+    useEffect(() => {
         if (!enabled) {
             setSiteReady(true);
             setShowIntro(false);
@@ -1708,6 +1714,7 @@ export function InvitationIntroGate({
 
     /** Live fullscreen: zoom out under the last intro frame. Editor frame: just swap overlay. */
     function handleOpened(): void {
+        window.dispatchEvent(new CustomEvent('invite-intro-opened'));
         setSiteReady(true);
         setHoldSiteReveal(false);
         if (!fullscreen) {

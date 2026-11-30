@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCountdownEntrance } from '@/components/marketing/site-previews/use-countdown-entrance';
 import { cn } from '@/lib/utils';
 import { CountdownComplete } from '@/components/marketing/site-previews/countdown-complete';
 import { EventCountdownTimer } from '@/components/marketing/site-previews/event-countdown-timer';
@@ -652,42 +653,40 @@ export function CountdownTimer({
     className?: string;
 }) {
     const live = useAnimatedCountdown(countdown);
+    const rootRef = useRef<HTMLDivElement>(null);
+    useCountdownEntrance(rootRef, `${styleId ?? ''}:${compact}:${desktop}:${live.past}`);
 
-    if (isCustomCountdownStyle(styleId)) {
-        return (
-            <EventCountdownTimer
-                pack={resolveCustomCountdownPack()}
-                styleId={styleId}
-                countdown={live}
-                dateLabel={dateLabel}
-                year={year}
-                desktop={desktop}
-                compact={compact}
-                className={className}
-            />
-        );
-    }
-
-    const style = resolveCountdownTimerStyleId(styleId);
-    const coupleArt = countdownCoupleArt(style);
+    const style = isCustomCountdownStyle(styleId) ? null : resolveCountdownTimerStyleId(styleId);
+    const coupleArt = style ? countdownCoupleArt(style) : null;
     const heading = dateLabel?.replace(/ 20\d{2}$/, '') || 'Our day';
 
-    if (live.ready && live.past) {
-        return (
-            <CountdownComplete
-                dateLabel={dateLabel}
-                year={year}
-                showCouple
-                leftSrc={coupleArt.left}
-                rightSrc={coupleArt.right}
-                compact={compact}
-                desktop={desktop}
-                className={className}
-            />
-        );
-    }
-
     const body: ReactNode = (() => {
+        if (!style) {
+            return (
+                <EventCountdownTimer
+                    pack={resolveCustomCountdownPack()}
+                    styleId={styleId}
+                    countdown={live}
+                    dateLabel={dateLabel}
+                    year={year}
+                    desktop={desktop}
+                    compact={compact}
+                />
+            );
+        }
+        if (live.ready && live.past) {
+            return (
+                <CountdownComplete
+                    dateLabel={dateLabel}
+                    year={year}
+                    showCouple
+                    leftSrc={coupleArt?.left}
+                    rightSrc={coupleArt?.right}
+                    compact={compact}
+                    desktop={desktop}
+                />
+            );
+        }
         switch (style) {
             case 'skyorbit':
                 return <SkyOrbit countdown={live} compact={compact} desktop={desktop} />;
@@ -713,8 +712,8 @@ export function CountdownTimer({
                         countdown={live}
                         compact={compact}
                         desktop={desktop}
-                        leftSrc={coupleArt.left}
-                        rightSrc={coupleArt.right}
+                        leftSrc={coupleArt?.left}
+                        rightSrc={coupleArt?.right}
                     />
                 );
             case 'churchvows':
@@ -723,8 +722,8 @@ export function CountdownTimer({
                         countdown={live}
                         compact={compact}
                         desktop={desktop}
-                        leftSrc={coupleArt.left}
-                        rightSrc={coupleArt.right}
+                        leftSrc={coupleArt?.left}
+                        rightSrc={coupleArt?.right}
                     />
                 );
             case 'churchbells':
@@ -733,8 +732,8 @@ export function CountdownTimer({
                         countdown={live}
                         compact={compact}
                         desktop={desktop}
-                        leftSrc={coupleArt.left}
-                        rightSrc={coupleArt.right}
+                        leftSrc={coupleArt?.left}
+                        rightSrc={coupleArt?.right}
                     />
                 );
             case 'meetcute':
@@ -744,7 +743,7 @@ export function CountdownTimer({
     })();
 
     return (
-        <div className={cn('countdown-timer-root w-full max-w-full overflow-x-clip text-center', className)}>
+        <div ref={rootRef} className={cn('countdown-timer-root w-full max-w-full overflow-x-clip text-center', className)}>
             {!compact ? (
                 <>
                     <p className="text-[10px] tracking-[0.34em] text-[#c9963a] uppercase">Counting down to</p>

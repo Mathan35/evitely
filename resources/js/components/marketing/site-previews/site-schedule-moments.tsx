@@ -36,7 +36,7 @@ export function SiteScheduleMoments({
                 return (
                     <li
                         key={`${item.time}-${item.title}`}
-                        className="rounded-2xl border border-[var(--w-accent)]/20 bg-[var(--w-surface)] px-4 py-3 text-center"
+                        className="site-schedule-moment rounded-2xl border border-[var(--w-accent)]/20 bg-[var(--w-surface)] px-4 py-3 text-center"
                     >
                         <p className="text-[10px] tracking-[0.2em] text-[var(--w-accent)] uppercase">
                             {item.time}

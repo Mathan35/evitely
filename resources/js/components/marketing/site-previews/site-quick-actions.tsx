@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { useFadeUp } from '@/components/marketing/site-previews/use-fade-up';
 import { SiteSectionChrome } from '@/components/marketing/site-previews/site-section-chrome';
 import { useInvitationCopy } from '@/hooks/use-invitation-copy';
 import { cn } from '@/lib/utils';
@@ -82,9 +83,12 @@ export function SiteRsvpActionsSection({
     cta?: ReactNode;
 }) {
     const ui = useInvitationCopy();
+    const ref = useRef<HTMLElement>(null);
+    useFadeUp(ref, '.site-action-card, .site-rsvp-actions__cta');
 
     return (
         <section
+            ref={ref}
             id={id}
             data-preview-reveal
             className={cn('site-rsvp-actions preview-reveal relative px-5 pb-10 text-center', desktop && 'px-10')}

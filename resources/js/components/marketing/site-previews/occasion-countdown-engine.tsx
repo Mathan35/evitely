@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCountdownEntrance } from '@/components/marketing/site-previews/use-countdown-entrance';
 import { CountdownComplete } from '@/components/marketing/site-previews/countdown-complete';
 import { countdownApproachProgress } from '@/lib/countdown-timer-styles';
 import type { CountdownState } from '@/hooks/use-countdown';
@@ -1232,24 +1233,24 @@ export function OccasionCountdownShell({
     className?: string;
 }) {
     const live = useAnimatedCountdown(countdown);
+    const rootRef = useRef<HTMLDivElement>(null);
+    useCountdownEntrance(rootRef, `${layout}:${compact}:${desktop}:${live.past}`);
     const heading = dateLabel?.replace(/ 20\d{2}$/, '').trim() || theme.defaultHeading || 'The day';
 
-    if (live.ready && live.past) {
-        return (
-            <CountdownComplete
-                dateLabel={dateLabel}
-                year={year}
-                hosts={host}
-                showCouple={false}
-                compact={compact}
-                desktop={desktop}
-                className={className}
-            />
-        );
-    }
-
     return (
-        <div className={cn('occasion-countdown-root w-full max-w-full overflow-x-clip text-center', theme.rootClass, className)}>
+        <div ref={rootRef} className={cn('occasion-countdown-root w-full max-w-full overflow-x-clip text-center', theme.rootClass, className)}>
+            {live.ready && live.past ? (
+                <CountdownComplete
+                    dateLabel={dateLabel}
+                    year={year}
+                    hosts={host}
+                    showCouple={false}
+                    compact={compact}
+                    desktop={desktop}
+                />
+            ) : null}
+            {live.ready && live.past ? null : (
+            <>
             {!compact ? (
                 <>
                     <p className="text-[10px] tracking-[0.34em] uppercase" style={{ color: theme.accent }}>
@@ -1267,6 +1268,8 @@ export function OccasionCountdownShell({
             <div className={cn('w-full max-w-full', compact ? 'mt-0' : 'mt-6 sm:mt-8')}>
                 {renderOccasionLayout(layout, theme, live, compact, desktop)}
             </div>
+            </>
+            )}
         </div>
     );
 }

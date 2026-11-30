@@ -16,6 +16,8 @@ import {
 } from '@/lib/gallery-section-styles';
 import { acquireDocumentScrollLock } from '@/lib/document-scroll-lock';
 import { cn } from '@/lib/utils';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 export type SiteGalleryPhoto = {
     id?: string;
@@ -114,8 +116,55 @@ function MasonryLayout({
     desktop?: boolean;
     onOpen: (index: number) => void;
 }) {
+    const rootRef = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+        const root = rootRef.current;
+        if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        gsap.registerPlugin(ScrollTrigger);
+        const items = root.querySelectorAll<HTMLElement>('.site-gallery-masonry__item');
+        if (items.length === 0) {
+            return;
+        }
+
+        let scroller: HTMLElement | undefined;
+        let el: HTMLElement | null = root.parentElement;
+        while (el) {
+            const style = window.getComputedStyle(el);
+            if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 8) {
+                scroller = el;
+                break;
+            }
+            el = el.parentElement;
+        }
+
+        const ctx = gsap.context(() => {
+            gsap.set(items, { opacity: 0, scale: 0.96 });
+            ScrollTrigger.batch(items, {
+                scroller,
+                start: 'top 88%',
+                once: true,
+                onEnter: (batch) => {
+                    gsap.to(batch, {
+                        opacity: 1,
+                        scale: 1,
+                        duration: 0.75,
+                        stagger: 0.08,
+                        ease: 'power2.out',
+                        overwrite: true,
+                    });
+                },
+            });
+        }, root);
+
+        return () => ctx.revert();
+    }, [photos, desktop]);
+
     return (
-        <div className={cn('columns-2 gap-2.5', desktop && 'columns-3 gap-3')}>
+        <div ref={rootRef} className={cn('columns-2 gap-2.5', desktop && 'columns-3 gap-3')}>
             {photos.map((photo, index) => {
                 const tall = photo.span === 'tall' || photo.span === 'hero';
                 return (
@@ -124,7 +173,7 @@ function MasonryLayout({
                         type="button"
                         onClick={() => onOpen(index)}
                         className={cn(
-                            'group relative mb-2.5 block w-full break-inside-avoid overflow-hidden rounded-[1.1rem] bg-[var(--w-surface)] text-left shadow-[0_16px_32px_-22px_rgba(28,24,20,0.5)] ring-1 ring-[var(--w-accent)]/12',
+                            'site-gallery-masonry__item group relative mb-2.5 block w-full break-inside-avoid overflow-hidden rounded-[1.1rem] bg-[var(--w-surface)] text-left shadow-[0_16px_32px_-22px_rgba(28,24,20,0.5)] ring-1 ring-[var(--w-accent)]/12',
                             desktop && 'mb-3',
                             tall ? 'aspect-[3/4]' : photo.span === 'wide' ? 'aspect-[16/10]' : 'aspect-[4/5]',
                         )}

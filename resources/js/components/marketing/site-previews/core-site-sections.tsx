@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { Check, ChevronDown, ExternalLink, Heart, Play, Sparkles } from 'lucide-react';
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useFadeUp } from '@/components/marketing/site-previews/use-fade-up';
 import { usePreviewLive } from '@/components/marketing/site-previews/preview-live';
 import { SiteSectionChrome } from '@/components/marketing/site-previews/site-section-chrome';
 import {
@@ -387,6 +388,8 @@ function WishesBlock({ data, desktop }: { data: CoreSiteExtrasContent; desktop?:
     const notes = liveNotes.length > 0 ? liveNotes : sampleNotes;
     const showForm = Boolean(live?.allowGuestbook && live?.inviteSlug);
     const [sent, setSent] = useState(false);
+    const wishesRef = useRef<HTMLDivElement>(null);
+    useFadeUp(wishesRef, '.site-core-wish, .site-wish-compose');
     const [localError, setLocalError] = useState<string | null>(null);
     const form = useForm({
         name: live?.guestName ?? '',
@@ -396,7 +399,7 @@ function WishesBlock({ data, desktop }: { data: CoreSiteExtrasContent; desktop?:
     return (
         <SectionShell id="gh-wishes" eyebrow="From the heart" title="Wishes" desktop={desktop}>
             <p className="mx-auto max-w-md text-center text-sm leading-6 text-[var(--w-muted)]">{data.wishesIntro}</p>
-            <div className={cn('mx-auto mt-8 grid max-w-md gap-3', desktop && 'max-w-3xl grid-cols-3')}>
+            <div ref={wishesRef} className={cn('mx-auto mt-8 grid max-w-md gap-3', desktop && 'max-w-3xl grid-cols-3')}>
                 {notes.map((note, index) => (
                     <blockquote
                         key={note.id}
