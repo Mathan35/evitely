@@ -116,55 +116,8 @@ function MasonryLayout({
     desktop?: boolean;
     onOpen: (index: number) => void;
 }) {
-    const rootRef = useRef<HTMLDivElement>(null);
-
-    useLayoutEffect(() => {
-        const root = rootRef.current;
-        if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            return;
-        }
-
-        gsap.registerPlugin(ScrollTrigger);
-        const items = root.querySelectorAll<HTMLElement>('.site-gallery-masonry__item');
-        if (items.length === 0) {
-            return;
-        }
-
-        let scroller: HTMLElement | undefined;
-        let el: HTMLElement | null = root.parentElement;
-        while (el) {
-            const style = window.getComputedStyle(el);
-            if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 8) {
-                scroller = el;
-                break;
-            }
-            el = el.parentElement;
-        }
-
-        const ctx = gsap.context(() => {
-            gsap.set(items, { opacity: 0, scale: 0.96 });
-            ScrollTrigger.batch(items, {
-                scroller,
-                start: 'top 88%',
-                once: true,
-                onEnter: (batch) => {
-                    gsap.to(batch, {
-                        opacity: 1,
-                        scale: 1,
-                        duration: 0.75,
-                        stagger: 0.08,
-                        ease: 'power2.out',
-                        overwrite: true,
-                    });
-                },
-            });
-        }, root);
-
-        return () => ctx.revert();
-    }, [photos, desktop]);
-
     return (
-        <div ref={rootRef} className={cn('columns-2 gap-2.5', desktop && 'columns-3 gap-3')}>
+        <div className={cn('columns-2 gap-2.5', desktop && 'columns-3 gap-3')}>
             {photos.map((photo, index) => {
                 const tall = photo.span === 'tall' || photo.span === 'hero';
                 return (
@@ -173,7 +126,7 @@ function MasonryLayout({
                         type="button"
                         onClick={() => onOpen(index)}
                         className={cn(
-                            'site-gallery-masonry__item group relative mb-2.5 block w-full break-inside-avoid overflow-hidden rounded-[1.1rem] bg-[var(--w-surface)] text-left shadow-[0_16px_32px_-22px_rgba(28,24,20,0.5)] ring-1 ring-[var(--w-accent)]/12',
+                            'group relative mb-2.5 block w-full break-inside-avoid overflow-hidden rounded-[1.1rem] bg-[var(--w-surface)] text-left shadow-[0_16px_32px_-22px_rgba(28,24,20,0.5)] ring-1 ring-[var(--w-accent)]/12',
                             desktop && 'mb-3',
                             tall ? 'aspect-[3/4]' : photo.span === 'wide' ? 'aspect-[16/10]' : 'aspect-[4/5]',
                         )}
@@ -907,6 +860,53 @@ export function SiteGallerySection({
     const style = resolveGalleryStyleId(styleId);
     const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
     const [motionKey, setMotionKey] = useState(0);
+    const stageRef = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+        const stage = stageRef.current;
+        if (!stage || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        gsap.registerPlugin(ScrollTrigger);
+        const items = Array.from(stage.querySelectorAll<HTMLElement>('button, a')).filter((node) => node.querySelector('img'));
+        if (items.length === 0) {
+            return;
+        }
+
+        let scroller: HTMLElement | undefined;
+        let node: HTMLElement | null = stage.parentElement;
+        while (node) {
+            const overflow = window.getComputedStyle(node).overflowY;
+            if (/(auto|scroll)/.test(overflow) && node.scrollHeight > node.clientHeight + 8) {
+                scroller = node;
+                break;
+            }
+            node = node.parentElement;
+        }
+
+        const ctx = gsap.context(() => {
+            gsap.set(items, { y: 56, opacity: 0 });
+            ScrollTrigger.batch(items, {
+                scroller,
+                start: 'top 88%',
+                once: true,
+                onEnter: (batch) => {
+                    gsap.to(batch, {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.85,
+                        stagger: 0.06,
+                        ease: 'power3.out',
+                        overwrite: true,
+                    });
+                },
+            });
+            ScrollTrigger.refresh();
+        }, stage);
+
+        return () => ctx.revert();
+    }, [style, motionKey, photos.length, desktop]);
 
     useEffect(() => {
         setMotionKey((value) => value + 1);
@@ -932,7 +932,7 @@ export function SiteGallerySection({
 
     return (
         <div className={cn('site-gallery mt-10', className)} data-gallery-style={style}>
-            <div key={`gallery-layout-${style}-${motionKey}`} className="site-gallery__stage">
+            <div ref={stageRef} key={`gallery-layout-${style}-${motionKey}`} className="site-gallery__stage">
                 {renderLayout(style, photos, desktop, setLightboxIndex)}
             </div>
             {lightboxIndex !== null && photos[lightboxIndex] ? (

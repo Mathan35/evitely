@@ -2719,15 +2719,6 @@ html.dark #app-boot-skeleton {
         transform: scale(calc(var(--preview-zoom-base) * 1.08));
     }
 
-    .site-gallery-masonry__item .preview-zoom-media {
-        transition: transform 0.6s cubic-bezier(0.215, 0.61, 0.355, 1);
-    }
-
-    .site-gallery-masonry__item:hover .preview-zoom-media,
-    .site-gallery-masonry__item:focus-within .preview-zoom-media {
-        transform: scale(calc(var(--preview-zoom-base) * 1.05));
-    }
-
     @media (prefers-reduced-motion: reduce) {
         .preview-zoom-media {
             transition: none;
@@ -6182,6 +6173,16 @@ html.dark #app-boot-skeleton {
     opacity: 0;
     pointer-events: none;
 }
+.invitation-intro-farman--opening .invitation-intro-farman-parchment,
+.invitation-intro-farman--opening .invitation-intro-farman-rod,
+.invitation-intro-farman--opening .invitation-intro-farman-rod-shaft,
+.invitation-intro-farman--opening .invitation-intro-farman-tube-body {
+    left: 0;
+    right: 0;
+    transition:
+        left 1.35s cubic-bezier(0.33, 0.08, 0.18, 1),
+        right 1.35s cubic-bezier(0.33, 0.08, 0.18, 1);
+}
 .invitation-intro-farman--opening .invitation-intro-farman-parchment {
     animation: invitation-intro-farman-parchment 4.05s cubic-bezier(0.33, 0.08, 0.18, 1) forwards;
 }
@@ -6451,14 +6452,20 @@ html.dark #app-boot-skeleton {
 @keyframes invitation-intro-farman-tube {
     0%, 6% {
         opacity: 1;
+        left: 7%;
+        right: 7%;
         transform: translateY(-50%) scaleX(1);
     }
-    14% {
+    22% {
         opacity: 1;
+        left: 0;
+        right: 0;
         transform: translateY(-50%) scaleX(1.02);
     }
     28% {
         opacity: 0;
+        left: 0;
+        right: 0;
         transform: translateY(-50%) scaleX(1.08);
     }
     100% {
@@ -6470,16 +6477,26 @@ html.dark #app-boot-skeleton {
     0%, 10% {
         opacity: 0;
         top: 58%;
+        left: 4%;
+        right: 4%;
         transform: translateY(-50%);
     }
     16% {
         opacity: 1;
         top: 58%;
+        left: 2%;
+        right: 2%;
         transform: translateY(-50%);
+    }
+    42% {
+        left: 0;
+        right: 0;
     }
     72% {
         opacity: 1;
         top: 4.5%;
+        left: 0;
+        right: 0;
         transform: translateY(0);
     }
     88%, 100% {
@@ -6493,16 +6510,26 @@ html.dark #app-boot-skeleton {
     0%, 10% {
         opacity: 0;
         top: 58%;
+        left: 4%;
+        right: 4%;
         transform: translateY(-50%);
     }
     16% {
         opacity: 1;
         top: 58%;
+        left: 2%;
+        right: 2%;
         transform: translateY(-50%);
+    }
+    42% {
+        left: 0;
+        right: 0;
     }
     72% {
         opacity: 1;
         top: 95.5%;
+        left: 0;
+        right: 0;
         transform: translateY(-100%);
     }
     88%, 100% {
@@ -6517,16 +6544,26 @@ html.dark #app-boot-skeleton {
         opacity: 0;
         top: 58%;
         bottom: 42%;
+        left: 5%;
+        right: 5%;
     }
     16% {
         opacity: 1;
         top: 54%;
         bottom: 38%;
+        left: 2.5%;
+        right: 2.5%;
+    }
+    42% {
+        left: 0;
+        right: 0;
     }
     70% {
         opacity: 1;
         top: 5%;
         bottom: 5%;
+        left: 0;
+        right: 0;
     }
     88% {
         opacity: 0.4;
