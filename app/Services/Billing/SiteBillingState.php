@@ -39,6 +39,7 @@ readonly class SiteBillingState
         /** @var array{id: int, title: string, status: string}|null */
         public ?array $trialUsedOn = null,
         public bool $isLivePaused = false,
+        public bool $ownerUnlimited = false,
     ) {}
 
     /**
@@ -76,6 +77,7 @@ readonly class SiteBillingState
             'trial_available' => $this->trialAvailable,
             'trial_used_on' => $this->trialUsedOn,
             'is_live_paused' => $this->isLivePaused,
+            'owner_unlimited' => $this->ownerUnlimited,
         ];
     }
 

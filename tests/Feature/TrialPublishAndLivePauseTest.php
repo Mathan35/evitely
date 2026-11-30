@@ -72,6 +72,46 @@ class TrialPublishAndLivePauseTest extends TestCase
         $this->assertNotSame('trial', $second->site_billing_status);
     }
 
+    public function test_owner_admin_can_create_and_publish_many_sites_without_paying(): void
+    {
+        config(['platform.admin_emails' => ['owner@example.com']]);
+
+        $owner = User::factory()->create([
+            'plan' => 'free',
+            'email' => 'owner@example.com',
+        ]);
+        $first = Wedding::factory()->create([
+            'user_id' => $owner->id,
+            'invitation_mode' => 'link',
+            'status' => WeddingStatus::Draft,
+            'site_billing_status' => 'draft_ready',
+        ]);
+        $second = Wedding::factory()->create([
+            'user_id' => $owner->id,
+            'invitation_mode' => 'link',
+            'status' => WeddingStatus::Draft,
+            'site_billing_status' => 'draft_ready',
+        ]);
+
+        $billing = app(\App\Services\Billing\BillingService::class);
+        $this->assertNull($billing->eventLimit($owner));
+        $this->assertTrue($billing->canCreateEvent($owner, 'link'));
+
+        $publishing = app(WeddingPublishingService::class);
+        $publishing->publish($first);
+        $publishing->publish($second);
+
+        $first->refresh();
+        $second->refresh();
+        $this->assertSame(WeddingStatus::Published, $first->status);
+        $this->assertSame(WeddingStatus::Published, $second->status);
+        $this->assertSame('paid', $first->site_billing_status);
+        $this->assertSame('owner', $first->site_pack_sku);
+        $this->assertNull($first->site_trial_started_at);
+        $this->assertSame('paid', $second->site_billing_status);
+        $this->assertTrue(app(SiteBillingService::class)->state($second)->ownerUnlimited);
+    }
+
     public function test_stop_live_hides_from_guests_without_unpublishing(): void
     {
         $user = User::factory()->create();

@@ -107,6 +107,11 @@ class SiteBillingService
 
         $canPremium = $paidActive || $awaiting || $legacy;
 
+        $ownerAccount = $user !== null && app(BillingService::class)->isOwnerAccount($user);
+        if ($ownerAccount && $isSite && ! $isCard) {
+            $hasPaidPack = true;
+        }
+
         $trialUsage = $user
             ? $this->accountTrialUsage($user, $wedding)
             : ['available' => true, 'used_on' => null];
@@ -140,6 +145,7 @@ class SiteBillingService
             trialAvailable: (bool) $trialUsage['available'],
             trialUsedOn: $trialUsage['used_on'],
             isLivePaused: $wedding->isLivePaused(),
+            ownerUnlimited: $ownerAccount && $isSite && ! $isCard,
         );
     }
 
@@ -150,7 +156,7 @@ class SiteBillingService
      */
     public function accountTrialUsage(\App\Models\User $user, ?Wedding $forWedding = null): array
     {
-        if ($this->legacyAccountPro($user)) {
+        if ($this->legacyAccountPro($user) || app(BillingService::class)->isOwnerAccount($user)) {
             return ['available' => true, 'used_on' => null];
         }
 
@@ -189,7 +195,7 @@ class SiteBillingService
     public function assertCanStartTrial(Wedding $wedding): void
     {
         $user = $wedding->user;
-        if ($user === null || $this->isCardOnly($wedding) || $this->legacyAccountPro($user)) {
+        if ($user === null || $this->isCardOnly($wedding) || $this->legacyAccountPro($user) || app(BillingService::class)->isOwnerAccount($user)) {
             return;
         }
 
@@ -251,6 +257,18 @@ class SiteBillingService
 
         if ($status === 'awaiting_go_live' || filled($wedding->site_pack_paid_at) || filled($wedding->site_pack_sku)) {
             $this->activateGoLive($wedding, alreadyPublished: true);
+
+            return;
+        }
+
+        if ($wedding->user && app(BillingService::class)->isOwnerAccount($wedding->user)) {
+            $wedding->forceFill([
+                'site_billing_status' => 'paid',
+                'site_pack_sku' => $wedding->site_pack_sku ?: 'owner',
+                'site_pack_starts_at' => $wedding->site_pack_starts_at ?? now(),
+                'site_pack_ends_at' => null,
+                'scheduled_publish_status' => 'published',
+            ])->save();
 
             return;
         }

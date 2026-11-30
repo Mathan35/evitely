@@ -105,7 +105,17 @@ class BillingService
      */
     public function eventLimit(User $user): ?int
     {
+        if ($this->isOwnerAccount($user)) {
+            return null;
+        }
+
         return $this->catalog->eventLimit($this->effectivePlan($user));
+    }
+
+    /** Platform owner admin — unlimited events and publish, no site pack required. */
+    public function isOwnerAccount(?User $user): bool
+    {
+        return $user !== null && app(\App\Services\PlatformReadinessService::class)->isAdmin($user);
     }
 
     public function ownedEventCount(User $user): int

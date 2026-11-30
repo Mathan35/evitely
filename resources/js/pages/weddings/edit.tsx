@@ -929,6 +929,7 @@ export default function EditWedding({
             features?: Record<string, boolean>;
             trial_available?: boolean;
             trial_used_on?: { id: number; title: string; status: string } | null;
+            owner_unlimited?: boolean;
             is_live_paused?: boolean;
             is_public_live?: boolean;
         } }).site_billing;
@@ -1002,6 +1003,14 @@ export default function EditWedding({
         const blocking = publishBlocking(readinessChecks());
         if (blocking.length > 0) {
             setPublishGateOpen(true);
+            return;
+        }
+        if (isSiteInvitation && siteBilling?.owner_unlimited) {
+            if (dirty) {
+                saveChanges(() => runPublish(true));
+                return;
+            }
+            runPublish(true);
             return;
         }
         if (isSiteInvitation) {
