@@ -207,6 +207,8 @@ Route::middleware(['auth'])->group(function () {
     Route::put('events/{wedding}/events/{event}', [WeddingEventController::class, 'update'])->name('weddings.events.update');
     Route::delete('events/{wedding}/events/{event}', [WeddingEventController::class, 'destroy'])->name('weddings.events.destroy');
 
+    Route::post('events/{wedding}/own-card', [WeddingPhotoController::class, 'storeOwnCard'])->name('weddings.own-card.store');
+    Route::delete('events/{wedding}/own-card', [WeddingPhotoController::class, 'destroyOwnCard'])->name('weddings.own-card.destroy');
     Route::post('events/{wedding}/photos', [WeddingPhotoController::class, 'store'])->name('weddings.photos.store');
     Route::post('events/{wedding}/photos/order', [WeddingPhotoController::class, 'reorder'])->name('weddings.photos.order');
     Route::put('events/{wedding}/photos/{photo}', [WeddingPhotoController::class, 'update'])->name('weddings.photos.update');

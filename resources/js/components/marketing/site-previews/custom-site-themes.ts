@@ -57,7 +57,7 @@ const CARD_KEYS = CUSTOM_STYLE_KEYS.slice(0, 20);
 export function customHeroSrc(styleKey: string, device: 'mobile' | 'desktop'): string {
     const file = device === 'desktop' ? `${styleKey}-hero-desktop.jpg` : `${styleKey}-hero-mobile.jpg`;
 
-    return `/images/gallery/previews/custom/${file}?v=3`;
+    return `/images/gallery/previews/custom/${file}?v=5`;
 }
 
 export function customCardSrc(styleKey: string): string {

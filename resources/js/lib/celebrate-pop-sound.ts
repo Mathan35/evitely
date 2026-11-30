@@ -1,18 +1,14 @@
 /**
- * Instant celebrate / party-cracker “dup” when confetti bursts.
- * Uses a pre-decoded AudioBuffer so clicks never wait on network or decode.
+ * Soft colored-paper burst when the celebrate icon fires confetti.
+ * Synthesized in Web Audio so the click is instant and stays gentle.
  */
-
-const POP_SRC = '/sounds/celebrate-pop.wav';
 
 type WebAudioWindow = Window & {
     webkitAudioContext?: typeof AudioContext;
 };
 
 let ctx: AudioContext | null = null;
-let buffer: AudioBuffer | null = null;
-let loadPromise: Promise<AudioBuffer | null> | null = null;
-let htmlFallback: HTMLAudioElement | null = null;
+let noiseBuffer: AudioBuffer | null = null;
 
 function getAudioContext(): AudioContext | null {
     if (typeof window === 'undefined') {
@@ -29,113 +25,82 @@ function getAudioContext(): AudioContext | null {
     return ctx;
 }
 
-async function decodePop(): Promise<AudioBuffer | null> {
-    const audio = getAudioContext();
-    if (!audio) {
-        return null;
+function ensureNoise(audio: AudioContext): AudioBuffer {
+    if (noiseBuffer && noiseBuffer.sampleRate === audio.sampleRate) {
+        return noiseBuffer;
     }
-    try {
-        const res = await fetch(POP_SRC, { cache: 'force-cache' });
-        if (!res.ok) {
-            return null;
-        }
-        const raw = await res.arrayBuffer();
-        return await audio.decodeAudioData(raw.slice(0));
-    } catch {
-        return null;
+    const length = Math.floor(audio.sampleRate * 0.42);
+    const buffer = audio.createBuffer(1, length, audio.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i += 1) {
+        data[i] = Math.random() * 2 - 1;
     }
+    noiseBuffer = buffer;
+    return buffer;
 }
 
-function ensureLoaded(): Promise<AudioBuffer | null> {
-    if (buffer) {
-        return Promise.resolve(buffer);
-    }
-    if (!loadPromise) {
-        loadPromise = decodePop().then((decoded) => {
-            buffer = decoded;
-            return decoded;
-        });
-    }
-    return loadPromise;
-}
-
-function playHtmlFallback(): void {
-    try {
-        if (!htmlFallback) {
-            htmlFallback = new Audio(POP_SRC);
-            htmlFallback.preload = 'auto';
-            htmlFallback.volume = 0.85;
-        }
-        const node = htmlFallback.cloneNode(true) as HTMLAudioElement;
-        node.volume = 0.85;
-        void node.play().catch(() => undefined);
-    } catch {
-        // Autoplay / missing asset — ignore.
-    }
-}
-
-/** Warm decode + unlock AudioContext on first gesture (no delay on real click). */
-export function warmCelebratePopSound(): void {
-    if (typeof window === 'undefined') {
-        return;
-    }
-    void ensureLoaded();
-    const audio = getAudioContext();
-    if (audio && audio.state === 'suspended') {
+function resume(audio: AudioContext): void {
+    if (audio.state === 'suspended') {
         void audio.resume().catch(() => undefined);
     }
-    if (!htmlFallback) {
-        htmlFallback = new Audio(POP_SRC);
-        htmlFallback.preload = 'auto';
-        htmlFallback.volume = 0.85;
+}
+
+/** Unlock audio on the first pointer so the burst is not blocked. */
+export function warmCelebratePopSound(): void {
+    const audio = getAudioContext();
+    if (!audio) {
+        return;
     }
+    ensureNoise(audio);
+    resume(audio);
 }
 
 /**
- * Fire the pop immediately. Safe to call from a click handler;
- * overlapping bursts each get their own voice.
+ * Short, soft paper-cracker: filtered noise with a fast decay,
+ * plus a quiet low puff. Safe to overlap on repeated taps.
  */
 export function playCelebratePopSound(): void {
-    if (typeof window === 'undefined') {
-        return;
-    }
-
     const audio = getAudioContext();
     if (!audio) {
-        playHtmlFallback();
         return;
     }
+    resume(audio);
 
-    const start = (decoded: AudioBuffer) => {
-        if (audio.state === 'suspended') {
-            void audio.resume().then(() => start(decoded)).catch(() => playHtmlFallback());
-            return;
-        }
-        const source = audio.createBufferSource();
-        source.buffer = decoded;
-        const gain = audio.createGain();
-        // Slight lift without clipping — feels present next to confetti.
-        gain.gain.value = 0.92;
-        source.connect(gain);
-        gain.connect(audio.destination);
-        try {
-            source.start(0);
-        } catch {
-            playHtmlFallback();
-        }
-    };
+    const now = audio.currentTime;
+    const noise = audio.createBufferSource();
+    noise.buffer = ensureNoise(audio);
 
-    if (buffer) {
-        start(buffer);
-        return;
-    }
+    const band = audio.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 2400;
+    band.Q.value = 0.7;
 
-    // First tap before decode finished: kick HTMLAudio so the user never waits,
-    // then finish buffering for subsequent clicks.
-    playHtmlFallback();
-    void ensureLoaded().then((decoded) => {
-        if (decoded) {
-            buffer = decoded;
-        }
-    });
+    const high = audio.createBiquadFilter();
+    high.type = 'highpass';
+    high.frequency.value = 900;
+
+    const noiseGain = audio.createGain();
+    noiseGain.gain.setValueAtTime(0.0001, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.22, now + 0.012);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+
+    noise.connect(high);
+    high.connect(band);
+    band.connect(noiseGain);
+    noiseGain.connect(audio.destination);
+    noise.start(now);
+    noise.stop(now + 0.4);
+
+    const puff = audio.createOscillator();
+    puff.type = 'sine';
+    puff.frequency.setValueAtTime(180, now);
+    puff.frequency.exponentialRampToValueAtTime(70, now + 0.12);
+    const puffGain = audio.createGain();
+    puffGain.gain.setValueAtTime(0.0001, now);
+    puffGain.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
+    puffGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+    puff.connect(puffGain);
+    puffGain.connect(audio.destination);
+    puff.start(now);
+    puff.stop(now + 0.18);
 }

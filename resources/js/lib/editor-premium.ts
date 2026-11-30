@@ -83,6 +83,25 @@ export function isStyleOptionsLocked(
     return canUsePremium === false;
 }
 
+const TRIAL_FREE_COUNTDOWN_STYLES = new Set([
+    '',
+    'meetcute',
+    'churchaisle',
+    'balloonlift',
+    'boardroomdash',
+    'nurserdash',
+    'party-dash',
+    'bridal-dash',
+    'grad-dash',
+    'house-dash',
+    'custom-dash',
+]);
+
+/** True when a trial account may save this countdown id. Paid designs can still be previewed. */
+export function isCountdownStyleFreeOnTrial(style?: string | null): boolean {
+    return TRIAL_FREE_COUNTDOWN_STYLES.has((style || '').trim().toLowerCase());
+}
+
 export function featureLabel(key: string): string {
     return PREMIUM_FEATURE_LABELS[key] ?? key;
 }
@@ -131,7 +150,10 @@ export function applyTrialDefaultDetails(
         touch('gallery_style', defaults.gallery);
     }
     if (isStyleOptionsLocked('timer', features, canUsePremium)) {
-        touch('timer_style', defaults.timer);
+        const timer = next.timer_style || '';
+        if (timer !== defaults.timer && timer !== 'churchaisle') {
+            touch('timer_style', defaults.timer);
+        }
     }
 
     return next;

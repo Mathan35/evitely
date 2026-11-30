@@ -14,6 +14,8 @@ type CountdownCompleteProps = {
     hosts?: string | null;
     /** Show wedding couple cartoons (default true for wedding timer). */
     showCouple?: boolean;
+    leftSrc?: string;
+    rightSrc?: string;
     compact?: boolean;
     desktop?: boolean;
     className?: string;
@@ -30,6 +32,8 @@ export function CountdownComplete({
     year,
     hosts,
     showCouple = true,
+    leftSrc = COUNTDOWN_GROOM_SRC,
+    rightSrc = COUNTDOWN_BRIDE_SRC,
     compact = false,
     desktop = false,
     className,
@@ -75,7 +79,7 @@ export function CountdownComplete({
                         <span className="countdown-spark countdown-spark-a" />
                         <span className="countdown-spark countdown-spark-b" />
                         <img
-                            src={COUNTDOWN_GROOM_SRC}
+                            src={leftSrc}
                             alt=""
                             draggable={false}
                             className={cn(
@@ -90,7 +94,7 @@ export function CountdownComplete({
                     >
                         <span className="countdown-spark countdown-spark-c" />
                         <img
-                            src={COUNTDOWN_BRIDE_SRC}
+                            src={rightSrc}
                             alt=""
                             draggable={false}
                             className={cn(

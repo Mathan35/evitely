@@ -35,7 +35,7 @@ export const BRIDAL_SHOWER_STYLE_KEYS = [
 export function bridalShowerHeroSrc(styleKey: string, device: 'mobile' | 'desktop'): string {
     const file = device === 'desktop' ? `${styleKey}-hero-desktop.jpg` : `${styleKey}-hero-mobile.jpg`;
 
-    return `/images/gallery/previews/bridal-shower/${file}?v=1`;
+    return `/images/gallery/previews/bridal-shower/${file}?v=2`;
 }
 
 const BRIDAL_SHOWER_CARD_KEYS = [

@@ -9685,8 +9685,29 @@ html.dark #app-boot-skeleton {
     margin-top: calc(var(--site-header-h) * -1);
 }
 
-/* Live mobile: fill the first screen edge-to-edge under the transparent header. */
+/* Live mobile: overlay the header so the hero photo is flush with the viewport top. */
 @media (max-width: 767px) {
+    .site-header--mobile:has(~ .site-hero:not(.site-hero--framed)),
+    [data-live-site] .site-header.site-header--mobile {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        min-height: 0;
+        z-index: 30;
+    }
+
+    .site-header--mobile.site-header--scrolled:has(~ .site-hero:not(.site-hero--framed)),
+    [data-live-site] .site-header.site-header--mobile.site-header--scrolled {
+        position: fixed;
+    }
+
+    .site-hero:not(.site-hero--framed),
+    [data-live-site] .site-hero {
+        margin-top: 0;
+    }
+
     .site-hero:not(.site-hero--framed) .site-hero__media {
         min-height: 100svh;
         min-height: 100dvh;

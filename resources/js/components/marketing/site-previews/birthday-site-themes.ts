@@ -35,7 +35,7 @@ export const BIRTHDAY_STYLE_KEYS = [
 export function birthdayHeroSrc(styleKey: string, device: 'mobile' | 'desktop'): string {
     const file = device === 'desktop' ? `${styleKey}-hero-desktop.jpg` : `${styleKey}-hero-mobile.jpg`;
 
-    return `/images/gallery/previews/birthday/${file}?v=1`;
+    return `/images/gallery/previews/birthday/${file}?v=3`;
 }
 
 export function birthdayCardSrc(styleKey: string): string {

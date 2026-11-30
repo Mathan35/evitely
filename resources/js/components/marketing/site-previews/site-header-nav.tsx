@@ -1,5 +1,5 @@
 import { Menu } from 'lucide-react';
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { usePreviewLive } from '@/components/marketing/site-previews/preview-live';
 import { SiteHeaderLanguageMenu } from '@/components/marketing/site-previews/preview-locale-switch';
 import { resolveHeaderStyleId, type HeaderStyleId } from '@/lib/header-nav-styles';
@@ -148,6 +148,30 @@ export function SiteHeaderNav({
     const mid = Math.ceil(visibleItems.length / 2);
     const leftItems = visibleItems.slice(0, mid);
     const rightItems = visibleItems.slice(mid);
+    const headerRef = useRef<HTMLElement>(null);
+
+    useLayoutEffect(() => {
+        const el = headerRef.current;
+        if (!el || typeof ResizeObserver === 'undefined') {
+            return;
+        }
+
+        const sync = () => {
+            const height = Math.round(el.getBoundingClientRect().height);
+            if (height <= 0) {
+                return;
+            }
+            const value = `${height}px`;
+            el.style.setProperty('--site-header-h', value);
+            const root = el.closest('[data-live-site], [data-editor-preview]') as HTMLElement | null;
+            (root ?? document.documentElement).style.setProperty('--site-header-h', value);
+        };
+
+        sync();
+        const observer = new ResizeObserver(sync);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [desktop, style, scrolled, visibleItems.length]);
 
     const shell = cn(
         'site-header sticky top-0 z-30 transition-[background-color,border-color,box-shadow,backdrop-filter,color,padding] duration-300',

@@ -274,32 +274,72 @@ class GalleryMarketplace
                 ),
             ];
 
-            if ($kind === 'card' && in_array($occasion['slug'], ['wedding', 'housewarming'], true)) {
-                $cardDir = $occasion['slug'] === 'wedding' ? 'wedding/blank' : $occasion['slug'];
-                $design['image'] = '/images/gallery/'.$cardDir.'/card-'.$key.'.jpg'.$cache;
-                $design['image_mobile'] = '/images/gallery/'.$cardDir.'/card-'.$key.'-mobile.jpg'.$cache;
-                $design['image_desktop'] = '/images/gallery/'.$cardDir.'/card-'.$key.'-desktop.jpg'.$cache;
+            if ($kind === 'card') {
+                $blankDirRel = match ($occasion['slug']) {
+                    'wedding',
+                    'baby-shower',
+                    'graduation',
+                    'birthday',
+                    'party',
+                    'bridal-shower',
+                    'corporate',
+                    'housewarming' => $occasion['slug'].'/blank',
+                    default => null,
+                };
 
-                if ($occasion['slug'] === 'wedding') {
-                    // 4K blank JPEG (exported from Real-ESRGAN 8K masters) + optional 2x/8K srcset.
-                    $blankMobilePath = public_path('images/gallery/'.$cardDir.'/card-'.$key.'-mobile.jpg');
-                    $dimensions = getimagesize($blankMobilePath);
+                if ($blankDirRel !== null) {
+                    $blankMobileRel = 'images/gallery/'.$blankDirRel.'/card-'.$key.'-mobile.jpg';
+                    $blankMobilePath = public_path($blankMobileRel);
 
-                    if ($dimensions === false) {
-                        throw new \RuntimeException('Unable to read gallery card image dimensions: '.$blankMobilePath);
+                    if (is_file($blankMobilePath)) {
+                        $design['image'] = '/images/gallery/'.$blankDirRel.'/card-'.$key.'.jpg'.$cache;
+                        $design['image_mobile'] = '/'.$blankMobileRel.$cache;
+                        $design['image_desktop'] = '/images/gallery/'.$blankDirRel.'/card-'.$key.'-desktop.jpg'.$cache;
+
+                        $dimensions = getimagesize($blankMobilePath);
+                        if ($dimensions === false) {
+                            throw new \RuntimeException('Unable to read gallery card image dimensions: '.$blankMobilePath);
+                        }
+
+                        $design['image_width'] = $dimensions[0];
+                        $design['image_height'] = $dimensions[1];
+
+                        // Real-ESRGAN masters (2× / 8K) when present — same art, higher fidelity srcset.
+                        $superRel = 'images/gallery/'.$occasion['slug'].'/super-res';
+                        $twoXPath = public_path($superRel.'/card-'.$key.'-2x.webp');
+                        $eightKPath = public_path($superRel.'/card-'.$key.'-8k.webp');
+                        // Birthday historically used birthday-card-*-8k.webp naming.
+                        if (! is_file($eightKPath) && $occasion['slug'] === 'birthday') {
+                            $twoXPath = public_path($superRel.'/birthday-card-'.$key.'-2x.webp');
+                            $eightKPath = public_path($superRel.'/birthday-card-'.$key.'-8k.webp');
+                        }
+
+                        if (is_file($twoXPath)) {
+                            $twoX = getimagesize($twoXPath);
+                            $design['image_2x'] = '/images/gallery/'.$occasion['slug'].'/super-res/'.basename($twoXPath).$cache;
+                            $design['image_2x_width'] = $twoX !== false ? $twoX[0] : ($dimensions[0] * 2);
+                        }
+
+                        if (is_file($eightKPath)) {
+                            $eightK = getimagesize($eightKPath);
+                            $design['image_8k'] = '/images/gallery/'.$occasion['slug'].'/super-res/'.basename($eightKPath).$cache;
+                            $design['image_8k_width'] = $eightK !== false ? $eightK[0] : ($dimensions[0] * 8);
+                        }
                     }
-
-                    $design['image_width'] = $dimensions[0];
-                    $design['image_height'] = $dimensions[1];
-                    $design['image_2x'] = '/images/gallery/wedding/super-res/card-'.$key.'-2x.webp'.$cache;
-                    $design['image_8k'] = '/images/gallery/wedding/super-res/card-'.$key.'-8k.webp'.$cache;
-
-                    $twoXPath = public_path('images/gallery/wedding/super-res/card-'.$key.'-2x.webp');
-                    $eightKPath = public_path('images/gallery/wedding/super-res/card-'.$key.'-8k.webp');
-                    $twoX = is_file($twoXPath) ? getimagesize($twoXPath) : false;
-                    $eightK = is_file($eightKPath) ? getimagesize($eightKPath) : false;
-                    $design['image_2x_width'] = $twoX !== false ? $twoX[0] : ($dimensions[0] * 2);
-                    $design['image_8k_width'] = $eightK !== false ? $eightK[0] : ($dimensions[0] * 8);
+                } elseif ($occasion['slug'] === 'custom') {
+                    // Attach 8K srcset when Real-ESRGAN masters exist; keep the gallery face URL as-is.
+                    $twoXPath = public_path('images/gallery/custom/super-res/card-'.$key.'-2x.webp');
+                    $eightKPath = public_path('images/gallery/custom/super-res/card-'.$key.'-8k.webp');
+                    if (is_file($twoXPath)) {
+                        $twoX = getimagesize($twoXPath);
+                        $design['image_2x'] = '/images/gallery/custom/super-res/card-'.$key.'-2x.webp'.$cache;
+                        $design['image_2x_width'] = $twoX !== false ? $twoX[0] : null;
+                    }
+                    if (is_file($eightKPath)) {
+                        $eightK = getimagesize($eightKPath);
+                        $design['image_8k'] = '/images/gallery/custom/super-res/card-'.$key.'-8k.webp'.$cache;
+                        $design['image_8k_width'] = $eightK !== false ? $eightK[0] : null;
+                    }
                 }
             }
 
@@ -312,19 +352,27 @@ class GalleryMarketplace
     private static function imageCache(string $slug, string $kind): string
     {
         if ($slug === 'wedding') {
-            return $kind === 'link' ? '?v=13' : '?v=18';
+            return $kind === 'link' ? '?v=14' : '?v=19';
         }
 
-        if ($kind === 'link' && in_array($slug, ['corporate', 'baby-shower', 'party', 'bridal-shower', 'graduation', 'housewarming'], true)) {
-            return '?v=1';
+        if ($slug === 'party') {
+            return $kind === 'link' ? '?v=3' : '?v=3';
+        }
+
+        if ($kind === 'link' && in_array($slug, ['corporate', 'baby-shower', 'bridal-shower', 'graduation', 'housewarming'], true)) {
+            return '?v=2';
+        }
+
+        if ($kind === 'card' && in_array($slug, ['corporate', 'baby-shower', 'bridal-shower', 'graduation', 'birthday'], true)) {
+            return '?v=3';
         }
 
         if ($slug === 'custom') {
-            return $kind === 'link' ? '?v=3' : '?v=2';
+            return $kind === 'link' ? '?v=4' : '?v=5';
         }
 
         if ($slug === 'housewarming' && $kind === 'card') {
-            return '?v=5';
+            return '?v=6';
         }
 
         return '';

@@ -6,6 +6,7 @@ use App\Http\Requests\Weddings\StorePhotoRequest;
 use App\Models\Wedding;
 use App\Models\WeddingPhoto;
 use App\Services\ImageUploadService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -113,5 +114,115 @@ class WeddingPhotoController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Photo removed.']);
 
         return back();
+    }
+
+    public function storeOwnCard(Request $request, Wedding $wedding, ImageUploadService $images): RedirectResponse|JsonResponse
+    {
+        Gate::authorize('update', $wedding);
+
+        $request->validate([
+            'photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'photos' => ['nullable', 'array', 'max:4'],
+            'photos.*' => ['file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'photo.mimes' => 'Upload a JPEG, PNG, or WebP image. PDF and other files are not allowed.',
+            'photos.*.mimes' => 'Upload JPEG, PNG, or WebP images. PDF and other files are not allowed.',
+            'photo.max' => 'Each card image must be 5 MB or smaller.',
+            'photos.*.max' => 'Each card image must be 5 MB or smaller.',
+        ]);
+
+        $files = array_values(array_filter([
+            ...($request->file('photos') ?? []),
+            $request->file('photo'),
+        ]));
+
+        if ($files === []) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'photo' => 'Choose at least one image.',
+            ]);
+        }
+
+        $current = $this->ownCardImages($wedding);
+        $room = 4 - count($current);
+        if ($room <= 0) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'photo' => 'You can upload up to 4 card images.',
+            ]);
+        }
+
+        foreach (array_slice($files, 0, $room) as $file) {
+            $path = $images->store($file, 'weddings/'.$wedding->id.'/own-card');
+            $current[] = \Illuminate\Support\Facades\Storage::disk('public')->url($path);
+        }
+        $saved = $this->writeOwnCardImages($wedding, $current);
+
+        if ($request->expectsJson()) {
+            return response()->json(['images' => $saved]);
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Card image added.']);
+        Inertia::flash('own_card_images', $saved);
+
+        return back();
+    }
+
+    public function destroyOwnCard(Request $request, Wedding $wedding): RedirectResponse|JsonResponse
+    {
+        Gate::authorize('update', $wedding);
+
+        $data = $request->validate([
+            'index' => ['nullable', 'integer', 'min:0', 'max:3'],
+            'url' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $current = $this->ownCardImages($wedding);
+        $url = trim((string) ($data['url'] ?? ''));
+        if ($url !== '') {
+            $current = array_values(array_filter($current, fn (string $item) => $item !== $url));
+        } elseif (isset($data['index']) && array_key_exists((int) $data['index'], $current)) {
+            array_splice($current, (int) $data['index'], 1);
+        }
+        $saved = $this->writeOwnCardImages($wedding, $current);
+
+        if ($request->expectsJson()) {
+            return response()->json(['images' => $saved]);
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Card image removed.']);
+        Inertia::flash('own_card_images', $saved);
+
+        return back();
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function ownCardImages(Wedding $wedding): array
+    {
+        $wedding->loadMissing('setting');
+        $details = is_array($wedding->setting?->details) ? $wedding->setting->details : [];
+        $raw = $details['own_card_images'] ?? '[]';
+        $parsed = is_string($raw) ? json_decode($raw, true) : $raw;
+        if (! is_array($parsed)) {
+            return [];
+        }
+
+        return array_values(array_slice(array_filter($parsed, fn ($item) => is_string($item) && $item !== ''), 0, 4));
+    }
+
+    /**
+     * @param  list<string>  $images
+     * @return list<string>
+     */
+    private function writeOwnCardImages(Wedding $wedding, array $images): array
+    {
+        $images = array_values(array_slice($images, 0, 4));
+        $setting = $wedding->setting()->firstOrCreate([]);
+        $details = is_array($setting->details) ? $setting->details : [];
+        $details['own_card_images'] = json_encode($images);
+        $setting->details = $details;
+        $setting->save();
+
+        return $images;
     }
 }

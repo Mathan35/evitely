@@ -35,7 +35,7 @@ export const CORPORATE_STYLE_KEYS = [
 export function corporateHeroSrc(styleKey: string, device: 'mobile' | 'desktop'): string {
     const file = device === 'desktop' ? `${styleKey}-hero-desktop.jpg` : `${styleKey}-hero-mobile.jpg`;
 
-    return `/images/gallery/previews/corporate/${file}?v=1`;
+    return `/images/gallery/previews/corporate/${file}?v=2`;
 }
 
 /** Card-gallery keys (blank arts), paired to website templates by index. */

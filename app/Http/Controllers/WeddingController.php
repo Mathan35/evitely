@@ -431,6 +431,25 @@ class WeddingController extends Controller
 
         $data = $request->validated();
         $details = is_array($data['details'] ?? null) ? $data['details'] : [];
+        $timerStyle = strtolower(trim((string) ($details['timer_style'] ?? '')));
+        $freeCountdownStyles = [
+            '',
+            'meetcute',
+            'churchaisle',
+            'balloonlift',
+            'boardroomdash',
+            'nurserdash',
+            'party-dash',
+            'bridal-dash',
+            'grad-dash',
+            'house-dash',
+            'custom-dash',
+        ];
+        if ($timerStyle !== '' && ! $siteBilling->state($wedding)->canUsePremium && ! in_array($timerStyle, $freeCountdownStyles, true)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'details.timer_style' => 'This countdown design is included with a paid site plan. Preview it here, then upgrade to save it.',
+            ]);
+        }
         if (($details['invite_delivery_mode'] ?? null) === 'automated') {
             $billing->assertCanUseAutomated($request->user(), $wedding);
         }

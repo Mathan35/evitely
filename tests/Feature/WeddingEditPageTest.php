@@ -9,6 +9,8 @@ use App\Models\Wedding;
 use App\Support\CardLibrary;
 use App\Support\DesignGallery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -102,6 +104,77 @@ class WeddingEditPageTest extends TestCase
             );
     }
 
+    public function test_trial_can_save_free_church_countdown_but_not_a_paid_one(): void
+    {
+        $user = User::factory()->create();
+        $wedding = Wedding::factory()->create([
+            'user_id' => $user->id,
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('weddings.update', $wedding), [
+                'details' => [
+                    'timer_style' => 'churchaisle',
+                ],
+            ])
+            ->assertRedirect();
+
+        $wedding->refresh()->load('setting');
+        $this->assertSame('churchaisle', $wedding->setting->details['timer_style'] ?? null);
+
+        $this->actingAs($user)
+            ->from(route('weddings.edit', $wedding))
+            ->put(route('weddings.update', $wedding), [
+                'details' => [
+                    'timer_style' => 'churchvows',
+                ],
+            ])
+            ->assertSessionHasErrors('details.timer_style');
+
+        $wedding->refresh()->load('setting');
+        $this->assertSame('churchaisle', $wedding->setting->details['timer_style'] ?? null);
+    }
+
+    public function test_own_card_upload_accepts_images_only_and_stops_at_four(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create();
+        $wedding = Wedding::factory()->create(['user_id' => $user->id]);
+
+        $this->actingAs($user)
+            ->post(route('weddings.own-card.store', $wedding), [
+                'photo' => UploadedFile::fake()->create('card.pdf', 40, 'application/pdf'),
+            ])
+            ->assertSessionHasErrors('photo');
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->actingAs($user)
+                ->post(route('weddings.own-card.store', $wedding), [
+                    'photo' => UploadedFile::fake()->image("card-{$i}.jpg", 600, 800),
+                ])
+                ->assertRedirect();
+        }
+
+        $wedding->refresh()->load('setting');
+        $saved = json_decode((string) ($wedding->setting->details['own_card_images'] ?? '[]'), true);
+        $this->assertCount(4, $saved);
+
+        $this->actingAs($user)
+            ->post(route('weddings.own-card.store', $wedding), [
+                'photo' => UploadedFile::fake()->image('extra.jpg', 600, 800),
+            ])
+            ->assertSessionHasErrors('photo');
+
+        $this->actingAs($user)
+            ->deleteJson(route('weddings.own-card.destroy', $wedding), ['url' => $saved[0]])
+            ->assertOk()
+            ->assertJsonCount(3, 'images');
+
+        $wedding->refresh()->load('setting');
+        $saved = json_decode((string) ($wedding->setting->details['own_card_images'] ?? '[]'), true);
+        $this->assertCount(3, $saved);
+    }
+
     public function test_edit_page_autosave_fields_persist(): void
     {
         $user = User::factory()->create();
@@ -176,7 +249,7 @@ class WeddingEditPageTest extends TestCase
                 'city' => 'Vancouver',
                 'details' => [
                     'gallery_template' => 'wedding-link-glasshouse',
-                    'hero_image' => '/images/gallery/previews/wedding/glasshouse-hero-desktop.jpg?v=13',
+                    'hero_image' => '/images/gallery/previews/wedding/glasshouse-hero-desktop.jpg?v=14',
                     'hero_message' => 'Join us for an evening under glass.',
                     'story_heading' => "With Our\nFamilies",
                     'guests_json' => json_encode($guests),
@@ -202,7 +275,7 @@ class WeddingEditPageTest extends TestCase
 
         $details = $wedding->refresh()->setting?->details ?? [];
 
-        $this->assertSame('/images/gallery/previews/wedding/glasshouse-hero-desktop.jpg?v=13', $details['hero_image'] ?? null);
+        $this->assertSame('/images/gallery/previews/wedding/glasshouse-hero-desktop.jpg?v=14', $details['hero_image'] ?? null);
         $this->assertSame('Join us for an evening under glass.', $details['hero_message'] ?? null);
         $this->assertSame((string) $wedding->id, $details['user_card_event_id'] ?? null);
         $this->assertSame('blush', $details['site_bg_id'] ?? null);

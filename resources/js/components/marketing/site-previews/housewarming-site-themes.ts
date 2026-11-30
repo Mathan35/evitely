@@ -35,7 +35,7 @@ export const HOUSEWARMING_STYLE_KEYS = [
 export function housewarmingHeroSrc(styleKey: string, device: 'mobile' | 'desktop'): string {
     const file = device === 'desktop' ? `${styleKey}-hero-desktop.jpg` : `${styleKey}-hero-mobile.jpg`;
 
-    return `/images/gallery/previews/housewarming/${file}?v=1`;
+    return `/images/gallery/previews/housewarming/${file}?v=3`;
 }
 
 const HOUSEWARMING_CARD_KEYS = [

@@ -35,7 +35,7 @@ export const GRADUATION_STYLE_KEYS = [
 export function graduationHeroSrc(styleKey: string, device: 'mobile' | 'desktop'): string {
     const file = device === 'desktop' ? `${styleKey}-hero-desktop.jpg` : `${styleKey}-hero-mobile.jpg`;
 
-    return `/images/gallery/previews/graduation/${file}?v=1`;
+    return `/images/gallery/previews/graduation/${file}?v=2`;
 }
 
 const GRADUATION_CARD_KEYS = [

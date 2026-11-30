@@ -35,6 +35,7 @@ type OccasionPreviewProps = {
         document: unknown;
         width?: number;
         height?: number;
+        images?: string[];
     } | null;
     framed?: boolean;
     wedding?: WeddingPage | null;
@@ -169,6 +170,7 @@ export function GalleryWebsiteCanvas({
         document: unknown;
         width?: number;
         height?: number;
+        images?: string[];
     } | null;
     device: EditorDevice;
     live?: PreviewLiveContent | null;
@@ -344,6 +346,7 @@ export function GalleryWebsiteCanvas({
                 !showInvitationCard && '[&_[id$="-card"]]:hidden',
             )}
             data-editor-preview={framed ? '' : undefined}
+            data-live-site={framed ? undefined : ''}
             data-invitation-card={showInvitationCard ? 'on' : 'off'}
             data-locale={resolvedLocale}
             lang={resolvedLocale}

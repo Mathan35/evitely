@@ -51,12 +51,14 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { publishBlocking, publishChecks } from '@/lib/publish-readiness';
 import {
     applyTrialDefaultDetails,
+    isCountdownStyleFreeOnTrial,
     featureLabel,
     isSectionLocked,
     isStyleOptionsLocked,
     SECTION_PREMIUM_FEATURE,
     sectionRequiresPremium,
 } from '@/lib/editor-premium';
+import { ownCardImagesFromDetails } from '@/components/marketing/site-previews/preview-site-card';
 import { InvitationIntroGate, buildInvitationIntroContent } from '@/components/invitation/invitation-intro';
 import { formatIntroHosts } from '@/lib/invitation-intro-theme';
 import { DEFAULT_INTRO_STYLE, resolveIntroStyleId } from '@/lib/invitation-intro-styles';
@@ -382,6 +384,7 @@ export default function EditWedding({
     const [saving, setSaving] = useState(false);
     const [status, setStatus] = useState(wedding.status);
     const [leaveOpen, setLeaveOpen] = useState(false);
+    const [countdownPlanOpen, setCountdownPlanOpen] = useState(false);
     const [leaving, setLeaving] = useState(false);
     const [previewLocale, setPreviewLocale] = useState(() => wedding.language || 'en');
     const [listed, setListed] = useState(() => {
@@ -754,6 +757,15 @@ export default function EditWedding({
     }
 
     function saveChanges(then?: () => void, onFail?: () => void): void {
+        if (
+            timerOptionsLocked
+            && !isCountdownStyleFreeOnTrial(form.data.details.timer_style)
+        ) {
+            setCountdownPlanOpen(true);
+            setSavedAt('Unsaved changes');
+            onFail?.();
+            return;
+        }
         setSaving(true);
         setSavedAt('Saving…');
         router.put(`/events/${wedding.id}`, persistPayload(true), {
@@ -1139,12 +1151,13 @@ export default function EditWedding({
                                 design={galleryDesign}
                                 invitationCard={null}
                                 userCard={
-                                    activeUserCard?.document
+                                    activeUserCard?.document || ownCardImagesFromDetails(form.data.details).length
                                         ? {
-                                              event_id: activeUserCard.event_id,
-                                              document: activeUserCard.document,
-                                              width: activeUserCard.width,
-                                              height: activeUserCard.height,
+                                              event_id: activeUserCard?.event_id,
+                                              document: activeUserCard?.document ?? null,
+                                              width: activeUserCard?.width,
+                                              height: activeUserCard?.height,
+                                              images: ownCardImagesFromDetails(form.data.details),
                                           }
                                         : null
                                 }
@@ -1384,6 +1397,14 @@ export default function EditWedding({
 
                         {section === 'invitation' && (
                             <InvitationCardPanel
+                                weddingId={wedding.id}
+                                ownCardImages={ownCardImagesFromDetails(form.data.details)}
+                                onOwnCardImagesChange={(images) =>
+                                    change('details', {
+                                        ...form.data.details,
+                                        own_card_images: JSON.stringify(images),
+                                    })
+                                }
                                 userCards={userCards}
                                 selectedUserCardEventId={selectedUserCardEventId}
                                 createCardUrl={
@@ -1736,6 +1757,39 @@ export default function EditWedding({
                 growth={page.props.flash?.publish_growth?.growth || wedding.growth}
                 billingUrl={billingUpgradeUrl}
             />
+
+            <Dialog open={countdownPlanOpen} onOpenChange={setCountdownPlanOpen}>
+                <DialogContent className="gap-5 rounded-[1.35rem] border-zinc-200/80 p-6 shadow-2xl shadow-zinc-950/15 sm:max-w-md">
+                    <DialogHeader className="gap-2 text-left">
+                        <DialogTitle className="text-[17px] font-semibold tracking-tight text-zinc-900">
+                            This countdown is on a paid plan
+                        </DialogTitle>
+                        <DialogDescription className="text-[13px] leading-relaxed text-zinc-600">
+                            You can preview every countdown, including Church Vows and Church Bells. Saving a paid design
+                            needs a site pack. Church Aisle and the default countdown stay free.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter className="gap-2 sm:justify-end">
+                        <button
+                            type="button"
+                            onClick={() => setCountdownPlanOpen(false)}
+                            className="inline-flex items-center justify-center rounded-full border border-zinc-200 px-4 py-2 text-[13px] font-medium text-zinc-700"
+                        >
+                            Keep previewing
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setCountdownPlanOpen(false);
+                                window.location.assign(billingUpgradeUrl);
+                            }}
+                            className="inline-flex items-center justify-center rounded-full bg-zinc-950 px-4 py-2 text-[13px] font-semibold text-white"
+                        >
+                            View site plans
+                        </button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
 
             <ConfirmDialog
                 open={publishGateOpen}

@@ -35,7 +35,7 @@ export const BABY_SHOWER_STYLE_KEYS = [
 export function babyShowerHeroSrc(styleKey: string, device: 'mobile' | 'desktop'): string {
     const file = device === 'desktop' ? `${styleKey}-hero-desktop.jpg` : `${styleKey}-hero-mobile.jpg`;
 
-    return `/images/gallery/previews/baby-shower/${file}?v=1`;
+    return `/images/gallery/previews/baby-shower/${file}?v=2`;
 }
 
 export function babyShowerCardSrc(styleKey: string): string {

@@ -569,10 +569,10 @@ class DesignGallery
             [$key, $name, $style, $moods, $themeKey, $format, $kicker] = $row;
             $palette = self::palette('birthday', $themeKey, $index % 10);
             $stem = $key === 'gold-leaf-40' && $kind === 'link' ? 'gold-leaf' : $file[$key];
-            $cache = '?v=2';
+            $cache = '?v=3';
             $image = $kind === 'card'
                 ? "/images/gallery/birthday/blank/card-{$key}.jpg{$cache}"
-                : "/images/gallery/birthday/birthday-link-{$stem}.jpg?v=1";
+                : "/images/gallery/birthday/birthday-link-{$stem}.jpg?v=3";
 
             $design = [
                 'id' => 'birthday-'.$kind.'-'.$key,
@@ -606,6 +606,15 @@ class DesignGallery
                 $design['image_desktop'] = "/images/gallery/birthday/blank/card-{$key}-desktop.jpg{$cache}";
                 $design['image_width'] = $dimensions[0];
                 $design['image_height'] = $dimensions[1];
+                $design['image_2x'] = "/images/gallery/birthday/super-res/card-{$key}-2x.webp{$cache}";
+                $design['image_8k'] = "/images/gallery/birthday/super-res/card-{$key}-8k.webp{$cache}";
+
+                $twoXPath = public_path('images/gallery/birthday/super-res/card-'.$key.'-2x.webp');
+                $eightKPath = public_path('images/gallery/birthday/super-res/card-'.$key.'-8k.webp');
+                $twoX = is_file($twoXPath) ? getimagesize($twoXPath) : false;
+                $eightK = is_file($eightKPath) ? getimagesize($eightKPath) : false;
+                $design['image_2x_width'] = $twoX !== false ? $twoX[0] : ($dimensions[0] * 2);
+                $design['image_8k_width'] = $eightK !== false ? $eightK[0] : ($dimensions[0] * 8);
             }
 
             $designs[] = $design;
@@ -715,7 +724,7 @@ class DesignGallery
         ];
 
         $designs = [];
-        $cache = '?v=1';
+        $cache = '?v=3';
 
         foreach ($suites as $index => $row) {
             [$key, $name, $style, $moods, $themeKey] = $row;
@@ -726,6 +735,11 @@ class DesignGallery
             if ($dimensions === false) {
                 throw new \RuntimeException('Unable to read party card image dimensions: '.$imagePath);
             }
+
+            $twoXPath = public_path('images/gallery/party/super-res/card-'.$key.'-2x.webp');
+            $eightKPath = public_path('images/gallery/party/super-res/card-'.$key.'-8k.webp');
+            $twoX = is_file($twoXPath) ? getimagesize($twoXPath) : false;
+            $eightK = is_file($eightKPath) ? getimagesize($eightKPath) : false;
 
             $designs[] = [
                 'id' => 'party-card-'.$key,
@@ -744,6 +758,10 @@ class DesignGallery
                 'image_desktop' => "/images/gallery/party/blank/card-{$key}-desktop.jpg{$cache}",
                 'image_width' => $dimensions[0],
                 'image_height' => $dimensions[1],
+                'image_2x' => "/images/gallery/party/super-res/card-{$key}-2x.webp{$cache}",
+                'image_8k' => "/images/gallery/party/super-res/card-{$key}-8k.webp{$cache}",
+                'image_2x_width' => $twoX !== false ? $twoX[0] : ($dimensions[0] * 2),
+                'image_8k_width' => $eightK !== false ? $eightK[0] : ($dimensions[0] * 8),
                 'palette' => $palette,
                 'sample' => array_merge($occasion['sample'], InvitationCopy::forGallery('party')),
             ];

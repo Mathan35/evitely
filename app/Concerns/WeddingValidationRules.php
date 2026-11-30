@@ -63,6 +63,7 @@ trait WeddingValidationRules
             'details.gallery_intro' => ['nullable', 'string', 'max:280'],
             'details.guests_intro' => ['nullable', 'string', 'max:280'],
             'details.user_card_event_id' => ['nullable', 'string', 'max:40'],
+            'details.own_card_images' => ['nullable', 'string', 'max:4000'],
             'details.site_bg_id' => ['nullable', 'string', 'max:40'],
             'details.site_bg' => ['nullable', 'string', 'max:40'],
             'details.site_surface' => ['nullable', 'string', 'max:40'],

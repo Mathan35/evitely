@@ -35,7 +35,7 @@ export const PARTY_STYLE_KEYS = [
 export function partyHeroSrc(styleKey: string, device: 'mobile' | 'desktop'): string {
     const file = device === 'desktop' ? `${styleKey}-hero-desktop.jpg` : `${styleKey}-hero-mobile.jpg`;
 
-    return `/images/gallery/previews/party/${file}?v=1`;
+    return `/images/gallery/previews/party/${file}?v=3`;
 }
 
 /** Card-gallery keys (blank arts), paired to website templates by index. */
@@ -66,7 +66,7 @@ export function partyCardSrc(styleKey: string): string {
     const index = Math.max(0, PARTY_STYLE_KEYS.indexOf(styleKey as (typeof PARTY_STYLE_KEYS)[number]));
     const key = PARTY_CARD_KEYS[index % PARTY_CARD_KEYS.length];
 
-    return `/images/gallery/party/blank/card-${key}.jpg?v=1`;
+    return `/images/gallery/party/blank/card-${key}.jpg?v=2`;
 }
 
 const GALLERY_MOMENTS = [

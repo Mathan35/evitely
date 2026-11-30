@@ -9,7 +9,13 @@ export const COUNTDOWN_TIMER_STYLE_IDS = [
     'floatpods',
     'meadowdash',
     'celebration',
+    'churchaisle',
+    'churchvows',
+    'churchbells',
 ] as const;
+
+/** Church countdown included on the free trial. The other two church looks are paid. */
+export const FREE_CHURCH_COUNTDOWN_STYLE: CountdownTimerStyleId = 'churchaisle';
 
 export type CountdownTimerStyleId = (typeof COUNTDOWN_TIMER_STYLE_IDS)[number];
 
@@ -19,8 +25,23 @@ export type CountdownTimerStyleOption = {
     description: string;
 };
 
-/** Ten modern 2026 cartoon countdown designs for wedding sites. */
+/** Cartoon countdown designs for wedding sites. */
 export const COUNTDOWN_TIMER_STYLE_OPTIONS: CountdownTimerStyleOption[] = [
+    {
+        id: 'churchaisle',
+        label: 'Church Aisle',
+        description: 'White ball gown and black tuxedo walk the aisle — included on the free trial',
+    },
+    {
+        id: 'churchvows',
+        label: 'Church Vows',
+        description: 'Ivory lace gown and grey morning suit circle the day ring',
+    },
+    {
+        id: 'churchbells',
+        label: 'Church Bells',
+        description: 'Cathedral veil and navy suit stand under floating time pods',
+    },
     {
         id: 'meetcute',
         label: 'Meet Cute',
@@ -80,6 +101,12 @@ export const COUNTDOWN_APPROACH_HORIZON_DAYS = 100;
 
 export const COUNTDOWN_GROOM_SRC = '/images/countdown/groom-cut.png?v=4';
 export const COUNTDOWN_BRIDE_SRC = '/images/countdown/bride-cut.png?v=4';
+export const COUNTDOWN_CHURCH_AISLE_GROOM_SRC = '/images/countdown/church-aisle-groom.png?v=2';
+export const COUNTDOWN_CHURCH_AISLE_BRIDE_SRC = '/images/countdown/church-aisle-bride.png?v=2';
+export const COUNTDOWN_CHURCH_VOWS_GROOM_SRC = '/images/countdown/church-vows-groom.png?v=2';
+export const COUNTDOWN_CHURCH_VOWS_BRIDE_SRC = '/images/countdown/church-vows-bride.png?v=2';
+export const COUNTDOWN_CHURCH_BELLS_GROOM_SRC = '/images/countdown/church-bells-groom.png?v=2';
+export const COUNTDOWN_CHURCH_BELLS_BRIDE_SRC = '/images/countdown/church-bells-bride.png?v=2';
 
 /** Older saved style ids → nearest new design. */
 const LEGACY_TIMER_STYLE_MAP: Record<string, CountdownTimerStyleId> = {
@@ -89,6 +116,12 @@ const LEGACY_TIMER_STYLE_MAP: Record<string, CountdownTimerStyleId> = {
     heartbeat: 'loftglow',
     ribbon: 'petaldrift',
     constellation: 'softneon',
+    coupleshoot: 'churchaisle',
+    courtorbit: 'churchvows',
+    courtpods: 'churchbells',
+    matcheddress: 'churchaisle',
+    matchglow: 'churchvows',
+    matchrunway: 'churchbells',
 };
 
 export function resolveCountdownTimerStyleId(raw?: string | null): CountdownTimerStyleId {
@@ -111,4 +144,20 @@ export function countdownApproachProgress(remainingMs: number, past: boolean): n
 
     const horizon = COUNTDOWN_APPROACH_HORIZON_DAYS * 86_400_000;
     return 1 - Math.min(1, Math.max(0, remainingMs) / horizon);
+}
+
+/** Left and right cartoons for a wedding countdown style. */
+export function countdownCoupleArt(styleId?: string | null): { left: string; right: string } {
+    const style = resolveCountdownTimerStyleId(styleId);
+    if (style === 'churchaisle') {
+        return { left: COUNTDOWN_CHURCH_AISLE_GROOM_SRC, right: COUNTDOWN_CHURCH_AISLE_BRIDE_SRC };
+    }
+    if (style === 'churchvows') {
+        return { left: COUNTDOWN_CHURCH_VOWS_GROOM_SRC, right: COUNTDOWN_CHURCH_VOWS_BRIDE_SRC };
+    }
+    if (style === 'churchbells') {
+        return { left: COUNTDOWN_CHURCH_BELLS_GROOM_SRC, right: COUNTDOWN_CHURCH_BELLS_BRIDE_SRC };
+    }
+
+    return { left: COUNTDOWN_GROOM_SRC, right: COUNTDOWN_BRIDE_SRC };
 }

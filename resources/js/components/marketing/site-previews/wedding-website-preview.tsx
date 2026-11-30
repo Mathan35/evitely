@@ -133,6 +133,7 @@ export function WeddingWebsitePreview({
         document: CardDocument | null;
         width?: number;
         height?: number;
+        images?: string[];
     } | null;
     wedding?: WeddingPage | null;
     interactive?: boolean;
@@ -476,7 +477,7 @@ export function WeddingWebsitePreview({
                 </section>
                 </SiteSectionGate>
 
-                {userCard?.document || invitationCard ? (
+                {userCard?.images?.length || userCard?.document || invitationCard ? (
                     <PreviewSiteCard
                         title="Wedding Invitation"
                         invitationCard={invitationCard}

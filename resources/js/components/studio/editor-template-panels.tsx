@@ -23,6 +23,7 @@ import {
     type MouseEvent as ReactMouseEvent,
 } from 'react';
 import { CardCanvas } from '@/components/cards/card-canvas';
+import { OwnCardPhotos, ownCardImagesFromDetails } from '@/components/marketing/site-previews/preview-site-card';
 import {
     EditorCheckbox,
     EditorField,
@@ -89,6 +90,7 @@ import {
 import {
     COUNTDOWN_TIMER_STYLE_OPTIONS,
     DEFAULT_COUNTDOWN_TIMER_STYLE,
+    FREE_CHURCH_COUNTDOWN_STYLE,
     resolveCountdownTimerStyleId,
 } from '@/lib/countdown-timer-styles';
 import {
@@ -1459,23 +1461,120 @@ export function GuestsTemplatePanel({
 }
 
 export function InvitationCardPanel({
+    weddingId,
     userCards,
     selectedUserCardEventId,
     createCardUrl,
     cardVisible,
+    ownCardImages = [],
+    onOwnCardImagesChange,
     onSelectUserCard,
     onToggleVisible,
     onRefresh,
 }: {
+    weddingId: number;
     userCards: UserCardOption[];
     selectedUserCardEventId: string;
     createCardUrl: string;
     cardVisible: boolean;
+    ownCardImages?: string[];
+    onOwnCardImagesChange?: (images: string[]) => void;
     onSelectUserCard: (eventId: string) => void;
     onToggleVisible: (visible: boolean) => void;
     onRefresh?: () => void;
 }) {
     const [refreshing, setRefreshing] = useState(false);
+    const [uploadError, setUploadError] = useState<string | null>(null);
+    const [uploading, setUploading] = useState(false);
+    const ownInputRef = useRef<HTMLInputElement>(null);
+    const ownMultiRef = useRef<HTMLInputElement>(null);
+    const images = ownCardImages.slice(0, 4);
+
+    function applyOwnImages(next: string[]): void {
+        onOwnCardImagesChange?.(next.slice(0, 4));
+    }
+
+    function csrfToken(): string {
+        const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+        return match ? decodeURIComponent(match[1]) : '';
+    }
+
+    function uploadOwnCards(list: File[]): void {
+        setUploadError(null);
+        const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+        const room = 4 - images.length;
+        if (room <= 0) {
+            setUploadError('You can upload up to 4 card images.');
+            return;
+        }
+        const rejected = list.some((file) => !allowed.includes(file.type));
+        const picked = list.filter((file) => allowed.includes(file.type)).slice(0, room);
+        if (picked.length === 0) {
+            setUploadError('Only JPEG, PNG, or WebP images. PDF and other files are not allowed.');
+            return;
+        }
+        if (rejected || list.length > room) {
+            setUploadError(
+                rejected
+                    ? 'Some files were skipped. Only JPEG, PNG, or WebP images are allowed.'
+                    : `Only ${room} more image${room === 1 ? '' : 's'} can be added.`,
+            );
+        }
+        const previews = picked.map((file) => URL.createObjectURL(file));
+        const previous = images;
+        applyOwnImages([...images, ...previews]);
+        const body = new FormData();
+        picked.forEach((file) => body.append('photos[]', file));
+        setUploading(true);
+        void fetch(`/events/${weddingId}/own-card`, {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'X-XSRF-TOKEN': csrfToken(),
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body,
+        })
+            .then(async (response) => {
+                const payload = (await response.json().catch(() => null)) as { images?: string[]; message?: string; errors?: { photo?: string[] } } | null;
+                if (!response.ok || !payload?.images) {
+                    applyOwnImages(previous);
+                    setUploadError(payload?.errors?.photo?.[0] || payload?.message || 'Could not upload those images.');
+                    return;
+                }
+                applyOwnImages(payload.images);
+            })
+            .catch(() => {
+                applyOwnImages(previous);
+                setUploadError('Could not upload those images.');
+            })
+            .finally(() => {
+                previews.forEach((url) => URL.revokeObjectURL(url));
+                setUploading(false);
+            });
+    }
+
+    function removeOwnCard(index: number): void {
+        const removed = images[index];
+        if (!removed) {
+            return;
+        }
+        const next = images.filter((_, itemIndex) => itemIndex !== index);
+        applyOwnImages(next);
+        setUploadError(null);
+        void fetch(`/events/${weddingId}/own-card`, {
+            method: 'DELETE',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-XSRF-TOKEN': csrfToken(),
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({ url: removed }),
+        }).catch(() => {
+            applyOwnImages(images);
+        });
+    }
     const refreshingRef = useRef(false);
     const onRefreshRef = useRef(onRefresh);
     onRefreshRef.current = onRefresh;
@@ -1565,6 +1664,74 @@ export function InvitationCardPanel({
                         )}
                     />
                 </button>
+            </div>
+
+            <div className={cn('space-y-3', !cardVisible && 'pointer-events-none opacity-45')}>
+                <div className="flex items-center justify-between gap-2 px-0.5">
+                    <p className="text-[11px] font-semibold tracking-[0.14em] text-zinc-400 uppercase">Your card photos</p>
+                    <p className="text-[11px] text-zinc-500">{images.length}/4</p>
+                </div>
+                <EditorNotice>
+                    Free on the trial. Add one image, or select up to 4 at once. JPEG, PNG, or WebP only.
+                </EditorNotice>
+                <input
+                    ref={ownInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="sr-only"
+                    onChange={(event) => {
+                        uploadOwnCards(Array.from(event.target.files ?? []));
+                        event.target.value = '';
+                    }}
+                />
+                <input
+                    ref={ownMultiRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    className="sr-only"
+                    onChange={(event) => {
+                        uploadOwnCards(Array.from(event.target.files ?? []));
+                        event.target.value = '';
+                    }}
+                />
+                <div className="flex flex-wrap gap-2">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="h-10 rounded-full"
+                        disabled={!cardVisible || uploading || images.length >= 4}
+                        onClick={() => ownInputRef.current?.click()}
+                    >
+                        Add one image
+                    </Button>
+                    <Button
+                        type="button"
+                        className="h-10 rounded-full"
+                        disabled={!cardVisible || uploading || images.length >= 4}
+                        onClick={() => ownMultiRef.current?.click()}
+                    >
+                        {uploading ? 'Uploading…' : 'Select up to 4'}
+                    </Button>
+                </div>
+                {uploadError ? <p className="text-[12px] text-red-600">{uploadError}</p> : null}
+                {images.length > 0 ? (
+                    <div className="space-y-3">
+                        <OwnCardPhotos images={images} />
+                        <div className="flex flex-wrap justify-center gap-2">
+                            {images.map((src, index) => (
+                                <button
+                                    key={`remove-${src}-${index}`}
+                                    type="button"
+                                    onClick={() => removeOwnCard(index)}
+                                    className="rounded-full bg-zinc-950 px-3 py-1 text-[11px] font-semibold text-white"
+                                >
+                                    Remove {index + 1}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                ) : null}
             </div>
 
             <div className={cn('space-y-3 transition-opacity', !cardVisible && 'pointer-events-none opacity-45')}>
@@ -2963,15 +3130,6 @@ export function TimerStylePanel({
     const lockedDefault = allOptions.find((option) => option.id === defaultTimerId) ?? allOptions[0];
     const options = allOptions;
 
-    useEffect(() => {
-        if (!optionsLocked || !lockedDefault) {
-            return;
-        }
-        if (timerStyle !== lockedDefault.id) {
-            onChange(lockedDefault.id);
-        }
-    }, [optionsLocked, lockedDefault?.id, timerStyle, onChange]);
-
     const notice = babyShower
         ? 'Ten elevated baby-shower countdowns with unique pastel cartoons — parent, friend, and stork characters animate as the day gets closer.'
         : corporate
@@ -2980,7 +3138,7 @@ export function TimerStylePanel({
             ? 'Ten elevated birthday countdowns with unique party cartoons — they walk, bounce, and gather as the day gets closer. Pick one and the live preview updates instantly.'
             : eventPack
               ? eventPack.notice
-              : 'Ten modern cartoon countdowns. Pick one and the live preview updates instantly — couple characters move as the wedding day gets closer.';
+              : 'Church Aisle is included on the free trial. Church Vows and Church Bells unlock with a site pack. Each church look uses its own gown and suit cartoons.';
 
     const swatchBg = eventPack?.swatchBg
         || (babyShower ? 'bg-[#fff7fb]' : corporate ? 'bg-[#f3fafc]' : birthday ? 'bg-[#fff7fa]' : 'bg-[#faf7f3]');
@@ -3086,19 +3244,17 @@ export function TimerStylePanel({
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {options.map((option) => {
                     const selected = isOccasionOptionSelected(option.id);
-                    const locked = Boolean(optionsLocked && lockedDefault && option.id !== lockedDefault.id);
+                    const freeChurch =
+                        !eventPack && !birthday && !corporate && !babyShower && option.id === FREE_CHURCH_COUNTDOWN_STYLE;
+                    const locked = Boolean(
+                        optionsLocked && lockedDefault && option.id !== lockedDefault.id && !freeChurch,
+                    );
 
                     return (
                         <button
                             key={option.id}
                             type="button"
-                            onClick={() => {
-                                if (locked) {
-                                    goToUpgrade(upgradeUrl);
-                                    return;
-                                }
-                                onChange(option.id);
-                            }}
+                            onClick={() => onChange(option.id)}
                             className={cn(
                                 'relative rounded-2xl border p-3 text-left transition',
                                 selected
@@ -3130,10 +3286,12 @@ export function TimerStylePanel({
                             <span className="mt-2.5 block text-[13px] font-semibold text-zinc-900 dark:text-zinc-50">
                                 {lockedDefault && option.id === lockedDefault.id && optionsLocked
                                     ? `Default · ${option.label}`
-                                    : option.label}
+                                    : freeChurch && optionsLocked
+                                      ? `Free · ${option.label}`
+                                      : option.label}
                             </span>
                             <span className="mt-0.5 block text-[11px] leading-snug text-zinc-500">
-                                {locked ? 'Unlock with a site pack' : option.description}
+                                {locked ? 'Preview is free · saving this design needs a site pack' : option.description}
                             </span>
                         </button>
                     );
@@ -3145,14 +3303,8 @@ export function TimerStylePanel({
                     {optionsLocked ? <StyleOptionLockBadge /> : null}
                     <button
                         type="button"
-                        onClick={() => {
-                            if (optionsLocked) {
-                                goToUpgrade(upgradeUrl);
-                                return;
-                            }
-                            setCustomOpen((open) => !open);
-                        }}
-                        aria-expanded={optionsLocked ? false : customOpen}
+                        onClick={() => setCustomOpen((open) => !open)}
+                        aria-expanded={customOpen}
                         className="flex w-full items-center justify-between gap-3 bg-zinc-50/90 px-4 py-3 text-left transition hover:bg-zinc-100/90 dark:bg-zinc-900/50 dark:hover:bg-zinc-900/80"
                     >
                         <span>
@@ -3161,21 +3313,21 @@ export function TimerStylePanel({
                             </span>
                             <span className="mt-0.5 block text-[11px] text-zinc-500">
                                 {optionsLocked
-                                    ? 'Unlock with a site pack'
+                                    ? `Preview any design · saving a paid one needs a site pack`
                                     : `${customPack.options.length} unique cartoon countdowns — tap to ${customOpen ? 'close' : 'open'}`}
                             </span>
                         </span>
                         <ChevronDown
                             className={cn(
                                 'h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-300',
-                                !optionsLocked && customOpen && 'rotate-180',
+                                customOpen && 'rotate-180',
                             )}
                         />
                     </button>
                     <div
                         className={cn(
                             'grid transition-[grid-template-rows] duration-300 ease-out',
-                            customOpen && !optionsLocked ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+                            customOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
                         )}
                     >
                         <div className="min-h-0 overflow-hidden">
@@ -3188,13 +3340,7 @@ export function TimerStylePanel({
                                             <button
                                                 key={option.id}
                                                 type="button"
-                                                onClick={() => {
-                                                    if (optionsLocked) {
-                                                        goToUpgrade(upgradeUrl);
-                                                        return;
-                                                    }
-                                                    onChange(option.id);
-                                                }}
+                                                onClick={() => onChange(option.id)}
                                                 className={cn(
                                                     'relative rounded-2xl border p-3 text-left transition',
                                                     selected

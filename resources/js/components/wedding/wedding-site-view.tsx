@@ -9,6 +9,7 @@ import { GuestPhotoWall } from '@/components/wedding/guest-photo-wall';
 import { isPhotoWallEnabled } from '@/components/studio/preferences-panel';
 import { coreExtrasFromDetails } from '@/lib/core-site-sections';
 import { staysFromAccommodations, travelNotesFromRelational } from '@/lib/stays-from-accommodations';
+import { ownCardImagesFromDetails } from '@/components/marketing/site-previews/preview-site-card';
 import { GalleryWebsiteCanvas } from '@/components/studio/gallery-website-canvas';
 import { PlatformBrandBadge, shouldHidePlatformBrand } from '@/components/platform-brand-badge';
 import { NamedGuestRibbon } from '@/components/wedding/named-guest-ribbon';
@@ -332,11 +333,12 @@ export function WeddingSiteView({
                     design={galleryDesign}
                     invitationCard={null}
                     userCard={
-                        userCard?.document
+                        userCard?.document || ownCardImagesFromDetails(wedding.details).length
                             ? {
-                                  document: userCard.document,
-                                  width: userCard.width,
-                                  height: userCard.height,
+                                  document: userCard?.document ?? null,
+                                  width: userCard?.width,
+                                  height: userCard?.height,
+                                  images: ownCardImagesFromDetails(wedding.details),
                               }
                             : null
                     }

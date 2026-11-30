@@ -5,6 +5,7 @@ import { EventCountdownTimer } from '@/components/marketing/site-previews/event-
 import {
     COUNTDOWN_BRIDE_SRC,
     COUNTDOWN_GROOM_SRC,
+    countdownCoupleArt,
     countdownApproachProgress,
     resolveCountdownTimerStyleId,
     type CountdownTimerStyleId,
@@ -51,11 +52,13 @@ function useTickFlash(value: number): boolean {
 
 function CoupleImg({
     side,
+    src,
     walking,
     className,
     style,
 }: {
     side: 'groom' | 'bride';
+    src?: string;
     walking?: boolean;
     className?: string;
     style?: CSSProperties;
@@ -70,7 +73,7 @@ function CoupleImg({
             style={style}
         >
             <img
-                src={side === 'groom' ? COUNTDOWN_GROOM_SRC : COUNTDOWN_BRIDE_SRC}
+                src={src || (side === 'groom' ? COUNTDOWN_GROOM_SRC : COUNTDOWN_BRIDE_SRC)}
                 alt=""
                 className="countdown-cartoon-img h-full w-auto object-contain object-bottom select-none"
                 draggable={false}
@@ -235,10 +238,14 @@ function MeetCute({
     countdown,
     compact,
     desktop,
+    leftSrc,
+    rightSrc,
 }: {
     countdown: CountdownState;
     compact?: boolean;
     desktop?: boolean;
+    leftSrc?: string;
+    rightSrc?: string;
 }) {
     const progress = countdownApproachProgress(countdown.remainingMs, countdown.past);
     const flash = useTickFlash(countdown.seconds);
@@ -255,7 +262,7 @@ function MeetCute({
                     className="inline-flex w-fit max-w-none items-end justify-center bg-transparent transition-transform duration-1000 ease-out"
                     style={{ transform: `translateX(${shift}px)` }}
                 >
-                    <CoupleImg side="groom" walking={walking} className={size} />
+                    <CoupleImg side="groom" src={leftSrc} walking={walking} className={size} />
                 </div>
             }
             right={
@@ -263,7 +270,7 @@ function MeetCute({
                     className="inline-flex w-fit max-w-none items-end justify-center bg-transparent transition-transform duration-1000 ease-out"
                     style={{ transform: `translateX(-${shift}px)` }}
                 >
-                    <CoupleImg side="bride" walking={walking} className={size} />
+                    <CoupleImg side="bride" src={rightSrc} walking={walking} className={size} />
                 </div>
             }
             center={<ModernDigits units={useUnits(countdown)} compact={compact} flashSeconds={flash} variant="strip" />}
@@ -275,10 +282,14 @@ function SkyOrbit({
     countdown,
     compact,
     desktop,
+    leftSrc,
+    rightSrc,
 }: {
     countdown: CountdownState;
     compact?: boolean;
     desktop?: boolean;
+    leftSrc?: string;
+    rightSrc?: string;
 }) {
     const progress = countdownApproachProgress(countdown.remainingMs, countdown.past);
     const flash = useTickFlash(countdown.seconds);
@@ -301,13 +312,13 @@ function SkyOrbit({
                     className="absolute top-1/2 left-1/2"
                     style={{ transform: `rotate(${-140 + angle}deg) translateX(${compact ? 52 : desktop ? 96 : 58}px) rotate(${140 - angle}deg)` }}
                 >
-                    <CoupleImg side="groom" walking className={compact ? 'h-11 w-auto' : desktop ? 'h-16 w-auto' : 'h-12 w-auto'} />
+                    <CoupleImg side="groom" src={leftSrc} walking className={compact ? 'h-11 w-auto' : desktop ? 'h-16 w-auto' : 'h-12 w-auto'} />
                 </div>
                 <div
                     className="absolute top-1/2 left-1/2"
                     style={{ transform: `rotate(${40 - angle}deg) translateX(${compact ? 52 : desktop ? 96 : 58}px) rotate(${-40 + angle}deg)` }}
                 >
-                    <CoupleImg side="bride" walking className={compact ? 'h-11 w-auto' : desktop ? 'h-16 w-auto' : 'h-12 w-auto'} />
+                    <CoupleImg side="bride" src={rightSrc} walking className={compact ? 'h-11 w-auto' : desktop ? 'h-16 w-auto' : 'h-12 w-auto'} />
                 </div>
             </div>
             <div className={cn(compact ? 'mt-3' : 'mt-6')}>
@@ -321,10 +332,14 @@ function LoveRunway({
     countdown,
     compact,
     desktop,
+    leftSrc,
+    rightSrc,
 }: {
     countdown: CountdownState;
     compact?: boolean;
     desktop?: boolean;
+    leftSrc?: string;
+    rightSrc?: string;
 }) {
     const progress = countdownApproachProgress(countdown.remainingMs, countdown.past);
     const flash = useTickFlash(countdown.seconds);
@@ -344,13 +359,13 @@ function LoveRunway({
                     className="absolute bottom-0 transition-transform duration-1000 ease-out"
                     style={{ left: `${6 + progress * 12}%`, transform: `translateX(${shift * 0.15}px)` }}
                 >
-                    <CoupleImg side="groom" walking className={stageCharClass(compact, desktop)} />
+                    <CoupleImg side="groom" src={leftSrc} walking className={stageCharClass(compact, desktop)} />
                 </div>
                 <div
                     className="absolute bottom-0 transition-transform duration-1000 ease-out"
                     style={{ right: `${6 + progress * 12}%`, transform: `translateX(-${shift * 0.15}px)` }}
                 >
-                    <CoupleImg side="bride" walking className={stageCharClass(compact, desktop)} />
+                    <CoupleImg side="bride" src={rightSrc} walking className={stageCharClass(compact, desktop)} />
                 </div>
                 <div
                     className="countdown-altar absolute top-[48%] left-1/2 -translate-x-1/2"
@@ -365,10 +380,14 @@ function LoftGlow({
     countdown,
     compact,
     desktop,
+    leftSrc,
+    rightSrc,
 }: {
     countdown: CountdownState;
     compact?: boolean;
     desktop?: boolean;
+    leftSrc?: string;
+    rightSrc?: string;
 }) {
     const flash = useTickFlash(countdown.seconds);
 
@@ -379,8 +398,8 @@ function LoftGlow({
             <FlankLayout
                 compact={compact}
                 desktop={desktop}
-                left={<CoupleImg side="groom" className={flankCharClass(compact, desktop)} />}
-                right={<CoupleImg side="bride" className={flankCharClass(compact, desktop)} />}
+                left={<CoupleImg side="groom" src={leftSrc} className={flankCharClass(compact, desktop)} />}
+                right={<CoupleImg side="bride" src={rightSrc} className={flankCharClass(compact, desktop)} />}
                 center={<ModernDigits units={useUnits(countdown)} compact={compact} flashSeconds={flash} variant="editorial" tone="ink" />}
             />
         </div>
@@ -501,10 +520,14 @@ function FloatPods({
     countdown,
     compact,
     desktop,
+    leftSrc,
+    rightSrc,
 }: {
     countdown: CountdownState;
     compact?: boolean;
     desktop?: boolean;
+    leftSrc?: string;
+    rightSrc?: string;
 }) {
     const flash = useTickFlash(countdown.seconds);
 
@@ -512,8 +535,8 @@ function FloatPods({
         <div className={cn('relative mx-auto', compact ? 'max-w-none' : desktop ? 'max-w-3xl' : 'max-w-lg')}>
             <ModernDigits units={useUnits(countdown)} compact={compact} flashSeconds={flash} variant="pods" />
             <div className={cn('mx-auto flex items-end justify-center gap-10', compact ? 'mt-2' : desktop ? 'mt-5' : 'mt-3')}>
-                <CoupleImg side="groom" walking className={stageCharClass(compact, desktop)} />
-                <CoupleImg side="bride" walking className={stageCharClass(compact, desktop)} />
+                <CoupleImg side="groom" src={leftSrc} walking className={stageCharClass(compact, desktop)} />
+                <CoupleImg side="bride" src={rightSrc} walking className={stageCharClass(compact, desktop)} />
             </div>
         </div>
     );
@@ -646,6 +669,7 @@ export function CountdownTimer({
     }
 
     const style = resolveCountdownTimerStyleId(styleId);
+    const coupleArt = countdownCoupleArt(style);
     const heading = dateLabel?.replace(/ 20\d{2}$/, '') || 'Our day';
 
     if (live.ready && live.past) {
@@ -654,6 +678,8 @@ export function CountdownTimer({
                 dateLabel={dateLabel}
                 year={year}
                 showCouple
+                leftSrc={coupleArt.left}
+                rightSrc={coupleArt.right}
                 compact={compact}
                 desktop={desktop}
                 className={className}
@@ -681,6 +707,36 @@ export function CountdownTimer({
                 return <MeadowDash countdown={live} compact={compact} desktop={desktop} />;
             case 'celebration':
                 return <Celebration countdown={live} compact={compact} desktop={desktop} />;
+            case 'churchaisle':
+                return (
+                    <MeetCute
+                        countdown={live}
+                        compact={compact}
+                        desktop={desktop}
+                        leftSrc={coupleArt.left}
+                        rightSrc={coupleArt.right}
+                    />
+                );
+            case 'churchvows':
+                return (
+                    <SkyOrbit
+                        countdown={live}
+                        compact={compact}
+                        desktop={desktop}
+                        leftSrc={coupleArt.left}
+                        rightSrc={coupleArt.right}
+                    />
+                );
+            case 'churchbells':
+                return (
+                    <FloatPods
+                        countdown={live}
+                        compact={compact}
+                        desktop={desktop}
+                        leftSrc={coupleArt.left}
+                        rightSrc={coupleArt.right}
+                    />
+                );
             case 'meetcute':
             default:
                 return <MeetCute countdown={live} compact={compact} desktop={desktop} />;

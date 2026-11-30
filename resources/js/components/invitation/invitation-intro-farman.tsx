@@ -147,7 +147,6 @@ export function InvitationIntroFarmanFx({
                 <span className="invitation-intro-farman-cover-glow" aria-hidden />
                 <span className="invitation-intro-farman-cover-grain" aria-hidden />
                 <div className="invitation-intro-farman-cover-copy">
-                    <p className="invitation-intro-farman-blessing">॥ श्री गणेशाय नमः ॥</p>
                     <p className="invitation-intro-farman-kicker">Wedding invitation</p>
                     <div className="invitation-intro-farman-hosts">
                         <span className="invitation-intro-farman-host">{nameA}</span>
