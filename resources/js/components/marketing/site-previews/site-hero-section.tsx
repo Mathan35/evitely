@@ -340,7 +340,13 @@ export function SiteHeroSection({
         const holdEntrance = () => entrance?.pause(0);
         const ctx = gsap.context(() => {
             entrance = gsap.timeline({ paused: true });
-            entrance.fromTo(media, { scale: 1.28 }, { scale: 1, duration: 2.5, ease: 'power2.out' }, 0);
+            const reduced = window.matchMedia('(max-width: 767px)').matches && !desktop;
+            entrance.fromTo(
+                media,
+                { scale: reduced ? 1.04 : 1.12 },
+                { scale: 1, duration: 2.5, ease: 'power2.out' },
+                0,
+            );
             if (introItems.length > 0) {
                 entrance.fromTo(
                     introItems,
@@ -358,7 +364,7 @@ export function SiteHeroSection({
             window.addEventListener('invite-intro-started', holdEntrance);
             window.addEventListener('invite-intro-opened', playEntrance);
             gsap.to(media, {
-                y: () => section.offsetHeight * 0.5,
+                y: () => section.offsetHeight * (window.matchMedia('(max-width: 767px)').matches && !desktop ? 0.08 : 0.28),
                 ease: 'none',
                 scrollTrigger: {
                     trigger: section,
@@ -412,7 +418,7 @@ export function SiteHeroSection({
                         !framed && (desktop ? 'min-h-[min(72vh,42rem)]' : 'min-h-[100svh]'),
                     )}
                 />
-                <div className="absolute inset-x-0 -top-[12%] h-[124%]">
+                <div className={cn('absolute inset-x-0', desktop ? '-top-[8%] h-[116%]' : 'inset-y-0 h-full')}>
                     <img
                         ref={(node) => {
                             mediaRef.current = node;
@@ -426,7 +432,8 @@ export function SiteHeroSection({
                         src={heroSrc}
                         alt={alt}
                         draggable={false}
-                        className="site-hero__media h-full w-full origin-center object-cover select-none will-change-transform"
+                        decoding="sync"
+                        className="site-hero__media h-full w-full origin-center object-cover select-none"
                         style={mediaStyle}
                     />
                 </div>

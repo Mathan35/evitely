@@ -23,7 +23,7 @@ export function nameFieldsForEvent(occasionOrType: string | null | undefined): N
     if (['baby-shower', 'baby-naming', 'naming-ceremony', 'baby'].includes(key)) {
         return [
             { key: 'bride_name', label: 'Parent / host name', placeholder: 'Maya' },
-            { key: 'groom_name', label: 'Co-host / partner', placeholder: 'Jordan' },
+            { key: 'groom_name', label: 'Co-host / partner', placeholder: 'Arjun' },
             { key: 'bride_display_name', label: 'Baby name (optional)', placeholder: 'Aria' },
         ];
     }
@@ -60,7 +60,7 @@ export function nameFieldsForEvent(occasionOrType: string | null | undefined): N
 
     if (['party', 'anniversary', 'reunion', 'dinner', 'get-together', 'farewell', 'welcome-party', 'social'].includes(key)) {
         return [
-            { key: 'bride_name', label: 'Host name', placeholder: 'Jordan' },
+            { key: 'bride_name', label: 'Host name', placeholder: 'Arjun' },
             { key: 'groom_name', label: 'Co-host (optional)', placeholder: 'Sam' },
         ];
     }

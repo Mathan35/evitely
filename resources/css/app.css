@@ -2406,8 +2406,19 @@ html.dark #app-boot-skeleton {
         filter: saturate(0.92);
     }
 
+    .countdown-timer-root:has(.countdown-complete) {
+        overflow: visible;
+    }
+
     .countdown-complete-couple .countdown-cartoon-img {
         z-index: 0;
+        display: block;
+        height: auto !important;
+        width: auto !important;
+        max-width: min(46vw, 19rem) !important;
+        max-height: min(58vw, 22rem) !important;
+        object-fit: contain !important;
+        object-position: center bottom !important;
     }
 
     .countdown-complete-copy {
@@ -9744,7 +9755,9 @@ html.dark #app-boot-skeleton {
         min-height: 100svh;
         min-height: 100dvh;
         object-fit: cover;
-        object-position: center top;
+        object-position: center center;
+        filter: none;
+        transform: none;
     }
 }
 

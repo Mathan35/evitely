@@ -280,9 +280,9 @@ export function sampleCoreSiteExtras(occasion?: string | null): CoreSiteExtrasCo
             : 'Link opens 15 minutes before we start. Mute yourself and celebrate with us.',
         lineup: isCorp
             ? [
-                  { id: uid('p'), name: 'Alex Morgan', role: 'Keynote', blurb: 'Opening remarks' },
-                  { id: uid('p'), name: 'Jordan Lee', role: 'Host', blurb: 'Evening program' },
-                  { id: uid('p'), name: 'Riley Chen', role: 'Ops', blurb: 'Questions & logistics' },
+                  { id: uid('p'), name: 'Aditi Rao', role: 'Keynote', blurb: 'Opening remarks' },
+                  { id: uid('p'), name: 'Kabir Shah', role: 'Host', blurb: 'Evening program' },
+                  { id: uid('p'), name: 'Riya Menon', role: 'Ops', blurb: 'Questions & logistics' },
               ]
             : isBirthday
               ? [

@@ -1,6 +1,6 @@
 export const CUSTOM_SAMPLE = {
     kicker: 'You are invited',
-    name: 'Morgan',
+    name: 'Neel',
     eventName: 'The Gathering',
     message: 'Come as you are. Share a table, a toast, and an evening that belongs to everyone in the room.',
     eventLine: 'Evening · 14 November 2026',

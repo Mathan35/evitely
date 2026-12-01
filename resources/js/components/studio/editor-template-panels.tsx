@@ -2623,7 +2623,7 @@ function IntroStyleThumb({
             return buildInvitationIntroContent({
                 eventSlug: slug,
                 eventTitle,
-                hosts: initials.includes('&') ? initials.replace(/\s+/g, ' ') : 'Emma & Alexander',
+                hosts: initials.includes('&') ? initials.replace(/\s+/g, ' ') : 'Ananya & Arjun',
                 paper,
                 ink,
                 seal,
@@ -2932,7 +2932,7 @@ export function IntroStylePanel({
     const activeId = resolveIntroStyleId(introStyle);
     const [previewId, setPreviewId] = useState<IntroStyleId | null>(null);
     const initials = useMemo(() => {
-        const parts = (hosts || 'Emma & Alexander')
+        const parts = (hosts || 'Ananya & Arjun')
             .split(/\s*&\s*|\s+and\s+/i)
             .map((part) => part.trim())
             .filter(Boolean);

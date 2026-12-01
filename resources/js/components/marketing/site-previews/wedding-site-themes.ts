@@ -2,8 +2,8 @@ export type WeddingHeroMode = 'countdown' | 'schedule' | 'title' | 'rsvp';
 
 export const WEDDING_SAMPLE = {
     kicker: 'Together with their Families',
-    groom: 'Daniel',
-    bride: 'Sophia',
+    groom: 'Arjun',
+    bride: 'Ananya',
     message: 'Together with our families, we invite you to celebrate the beginning of our forever.',
     eventLine: 'Reception · 12 September 2026',
     date: '2026-09-12',

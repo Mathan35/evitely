@@ -193,7 +193,7 @@ export function liveContentFromGalleryDesign(design?: GalleryDesign | null): Pre
 export function mergeWeddingWithTemplateSeed<T extends Record<string, unknown>>(
     current: T,
     seed: TemplateSeed,
-    emptyValues: string[] = ['', 'Sophia', 'Daniel', 'Guest', 'Host', 'Partner'],
+    emptyValues: string[] = ['', 'Sophia', 'Daniel', 'Emma', 'Alexander', 'Ananya', 'Arjun', 'Guest', 'Host', 'Partner'],
 ): T {
     const next = { ...current };
 

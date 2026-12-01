@@ -147,6 +147,7 @@ export function WeddingSiteView({
 
         const base = buildPreviewLiveFromForm({
             locale: activeLocale,
+            country: wedding.country,
             bride_name: localized.bride_name,
             groom_name: localized.groom_name,
             bride_display_name: localized.bride_display_name,

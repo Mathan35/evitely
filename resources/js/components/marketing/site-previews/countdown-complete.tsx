@@ -45,8 +45,7 @@ export function CountdownComplete({
     return (
         <div
             className={cn(
-                'countdown-complete relative mx-auto w-full max-w-full text-center',
-                showCouple && (compact ? 'min-h-[11rem]' : desktop ? 'min-h-[14.5rem]' : 'min-h-[13rem]'),
+                'countdown-complete relative mx-auto w-full max-w-full overflow-visible text-center',
                 className,
             )}
             style={style}
@@ -68,13 +67,7 @@ export function CountdownComplete({
             </div>
 
             {showCouple ? (
-                <div
-                    className={cn(
-                        'pointer-events-none absolute inset-x-0 bottom-0 z-0 flex items-end justify-between px-1 sm:px-3',
-                        compact ? 'h-[7.5rem]' : desktop ? 'h-[11rem]' : 'h-[9.5rem]',
-                    )}
-                    aria-hidden
-                >
+                <div className="pointer-events-none relative z-0 flex items-end justify-between px-1 sm:px-3" aria-hidden>
                     <div className="countdown-cartoon countdown-complete-glow countdown-complete-couple relative -translate-x-1 opacity-[0.42] sm:opacity-[0.48]">
                         <span className="countdown-spark countdown-spark-a" />
                         <span className="countdown-spark countdown-spark-b" />
@@ -109,6 +102,9 @@ export function CountdownComplete({
             <div
                 className={cn(
                     'relative z-[2] mx-auto flex w-full max-w-lg flex-col items-center',
+                    showCouple && compact && '-mt-10',
+                    showCouple && !compact && !desktop && '-mt-16',
+                    showCouple && desktop && !compact && 'absolute top-1/2 left-1/2 w-[min(32rem,46%)] -translate-x-1/2 -translate-y-1/2',
                     compact ? 'px-2 pt-1 pb-2' : 'px-4 pt-1 pb-2',
                 )}
             >
@@ -202,12 +198,9 @@ export function CountdownComplete({
                     <div className={cn('relative mx-auto', compact ? 'mt-4' : 'mt-6')}>
                         <span className="countdown-complete-burst" aria-hidden />
                     </div>
-                ) : (
-                    <div
-                        className={cn('w-full', compact ? 'h-10' : desktop ? 'h-14' : 'h-12')}
-                        aria-hidden
-                    />
-                )}
+                ) : !desktop ? (
+                    <div className={cn('w-full', compact ? 'h-10' : 'h-12')} aria-hidden />
+                ) : null}
             </div>
         </div>
     );

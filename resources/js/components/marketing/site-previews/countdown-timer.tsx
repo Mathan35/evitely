@@ -743,8 +743,8 @@ export function CountdownTimer({
     })();
 
     return (
-        <div ref={rootRef} className={cn('countdown-timer-root w-full max-w-full overflow-x-clip text-center', className)}>
-            {!compact ? (
+        <div ref={rootRef} className={cn('countdown-timer-root w-full max-w-full text-center', live.ready && live.past ? 'overflow-visible' : 'overflow-x-clip', className)}>
+            {!compact && !(live.ready && live.past) ? (
                 <>
                     <p className="text-[10px] tracking-[0.34em] text-[#c9963a] uppercase">Counting down to</p>
                     <p className="mt-3 font-serif text-[1.45rem] leading-tight font-light text-[var(--w-ink,#2b241c)] sm:text-[1.7rem] md:text-[1.85rem]">

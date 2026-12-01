@@ -7,7 +7,7 @@ import { register } from '@/routes';
 
 const cards = [
     { label: 'A. Ethereal Floral', image: '/images/wedding/card-ethereal-floral.jpg', alt: 'Sage envelope and floral invitation for Olivia and Liam' },
-    { label: 'B. Modern Minimalist Luxe', image: '/images/wedding/card-modern-luxe.jpg', alt: 'Black envelope and gold invitation for Sophia and Daniel' },
+    { label: 'B. Modern Minimalist Luxe', image: '/images/wedding/card-modern-luxe.jpg', alt: 'Black envelope and gold invitation for Ananya and Arjun' },
     { label: 'C. Black Tie Gala', image: '/images/wedding/card-black-tie.jpg', alt: 'Navy envelope and save-the-date for Grace and Michael' },
 ];
 
@@ -69,7 +69,7 @@ export function WeddingTypeHero() {
             <div>
                 <p className="text-center text-[11px] tracking-[0.16em] text-[#8a7d6e] uppercase">1. Interactive wedding websites & links</p>
                 <Link href="/designs/weddings" className="mt-4 block">
-                    <img src="/images/wedding/hero-phones.jpg" alt="Sophia and Daniel countdown, wedding itinerary and map, and registry with guest wall" className="w-full" />
+                    <img src="/images/wedding/hero-phones.jpg" alt="Ananya and Arjun countdown, wedding itinerary and map, and registry with guest wall" className="w-full" />
                 </Link>
             </div>
             <div>
@@ -263,7 +263,7 @@ function RsvpPhone() {
 
     return (
         <Phone>
-            <p className="text-center font-serif text-sm leading-tight">The Wedding of Sophia & Daniel</p>
+            <p className="text-center font-serif text-sm leading-tight">The Wedding of Ananya & Arjun</p>
             <p className="mt-2 text-center text-[10px] tracking-wide text-[#8a7d6e] uppercase">Animated countdown</p>
             <p className="text-center font-serif text-2xl">54d : 12h</p>
             <Link href="/invite/arun-priya" className="mt-2 block rounded-full bg-[#c6a36a] py-1.5 text-center text-xs text-white">
@@ -314,7 +314,7 @@ function ItineraryPhone() {
 function TravelPhone() {
     return (
         <Phone>
-            <p className="font-serif text-sm leading-tight">The Wedding Sophia & Daniel</p>
+            <p className="font-serif text-sm leading-tight">The Wedding Ananya & Arjun</p>
             <p className="text-[10px] text-[#5e554c]">The Glasshouse, NY</p>
             <div className="mt-2 h-16 rounded-lg bg-[#e7efe4]" />
             <p className="mt-2 text-[11px] font-medium">Lodging codes</p>

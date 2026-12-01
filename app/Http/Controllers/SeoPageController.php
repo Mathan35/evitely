@@ -107,7 +107,7 @@ class SeoPageController extends Controller
                 ['Timezone on the wedding and on each event', 'Replay-safe RSVP', 'Add to Google Calendar or download an .ics file'],
                 'Online',
                 'modern',
-                self::preview('Maya', 'Elias', '21 Mar 2027', 'Singapore · Dubai · NYC', ['Countdown', 'RSVP'], 'Multi-city'),
+                self::preview('Meera', 'Arjun', '21 Mar 2027', 'Singapore · Dubai · NYC', ['Countdown', 'RSVP'], 'Multi-city'),
             ),
             'wedding-rsvp' => self::page(
                 'Wedding RSVP that stays attached to the guest',
@@ -116,7 +116,7 @@ class SeoPageController extends Controller
                 ['Yes, sorry, and maybe', 'Per-event attendance', 'Counts on the wedding, not in a separate tool'],
                 'Replies',
                 'modern',
-                self::preview('Chloe', 'Daniel', '14 Feb 2027', 'London · Berlin', ['Yes', 'Maybe', 'Sorry'], 'RSVP'),
+                self::preview('Ananya', 'Arjun', '14 Feb 2027', 'London · Berlin', ['Yes', 'Maybe', 'Sorry'], 'RSVP'),
             ),
             'telugu-wedding-invitation' => self::page(
                 'Telugu wedding invitations with the muhurtham intact',

@@ -1,6 +1,6 @@
 export const BIRTHDAY_SAMPLE = {
     kicker: "You're Invited",
-    name: 'Leo',
+    name: 'Aarav',
     ageLine: 'turns 30',
     message: 'Join us to celebrate a year of stories, cake, and the people who make it matter.',
     eventLine: 'Birthday Party · 8 May 2026',

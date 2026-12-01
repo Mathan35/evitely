@@ -90,8 +90,8 @@ export type TemplatePreviewModel = {
 export const DEFAULT_TEMPLATE_GUESTS: TemplateGuestItem[] = [
     { id: 'g1', name: 'Amira Shah', party: '2 guests', status: 'Attending' },
     { id: 'g2', name: 'Rohan Iyer', party: '1 guest', status: 'Attending' },
-    { id: 'g3', name: 'Elena & Mark', party: '2 guests', status: 'Attending' },
-    { id: 'g4', name: 'Claire Hale', party: '3 guests', status: 'Regrets' },
+    { id: 'g3', name: 'Kavya & Rohit', party: '2 guests', status: 'Attending' },
+    { id: 'g4', name: 'Priya Nair', party: '3 guests', status: 'Regrets' },
 ];
 
 export const MUSIC_LIBRARY = [

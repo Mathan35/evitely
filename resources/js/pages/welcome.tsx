@@ -56,7 +56,7 @@ const occasionHeroes: Record<Filter, OccasionHero> = {
         cardsLabel: '2. Classic digital cards & envelopes',
         phones: '/images/wedding/hero-phones.jpg',
         envelopes: '/images/wedding/hero-envelopes.jpg',
-        phonesAlt: 'Sophia and Daniel countdown, wedding itinerary and map, and registry with guest wall',
+        phonesAlt: 'Ananya and Arjun countdown, wedding itinerary and map, and registry with guest wall',
         envelopesAlt: 'Ethereal Floral, Modern Minimalist Luxe, and Black Tie Gala envelopes',
         step: 'Select between an interactive web link or a classic digital envelope and card template.',
     },
@@ -607,7 +607,7 @@ function WaxSealPreview() {
                 <circle cx="60" cy="34" r="8" fill="none" stroke="#f3d2b0" strokeWidth="1.2" />
             </svg>
             <div className="h-24 w-16 rounded-md bg-white p-2 shadow-sm">
-                <p className="font-serif text-[10px] leading-tight">Sophia & Daniel</p>
+                <p className="font-serif text-[10px] leading-tight">Ananya & Arjun</p>
                 <div className="mt-2 h-px bg-[#e7dcc8]" />
                 <div className="mt-2 space-y-1">
                     <span className="block h-1 w-10 rounded bg-[#e7dcc8]" />

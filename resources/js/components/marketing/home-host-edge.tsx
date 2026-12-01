@@ -138,9 +138,9 @@ function HostEdgeCard({ beat }: { beat: HostEdgeBeat }) {
 
 function PersonalLinksVisual() {
     const rows = [
-        { name: 'Maya Chen', state: 'Opened · RSVP yes', tone: 'ok' as const },
-        { name: 'Jordan Lee', state: 'Sent · waiting', tone: 'wait' as const },
-        { name: 'Sofia Rossi', state: 'Opened · maybe', tone: 'mid' as const },
+        { name: 'Meera Iyer', state: 'Opened · RSVP yes', tone: 'ok' as const },
+        { name: 'Kabir Shah', state: 'Sent · waiting', tone: 'wait' as const },
+        { name: 'Ananya Rao', state: 'Opened · maybe', tone: 'mid' as const },
     ];
 
     return (

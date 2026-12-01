@@ -1,5 +1,6 @@
 import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
 import type { CoreSiteExtrasContent } from '@/lib/core-site-sections';
+import { localizeSampleCouple } from '@/lib/sample-names';
 import type { SectionNote, ToggleableSiteSection } from '@/lib/site-section-visibility';
 import type {
     CustomSiteText,
@@ -212,12 +213,22 @@ export function resolveLiveHeroSrc(
 }
 
 export function liveHeroMediaStyle(live: PreviewLiveContent | null | undefined): CSSProperties {
-    return {
+    const zoom = Math.max(1, live?.heroZoom ?? 1);
+    const blur = Math.max(0, live?.heroBlur ?? 0);
+    const style: CSSProperties = {
         objectPosition: `${live?.heroPositionX ?? 50}% ${live?.heroPositionY ?? 50}%`,
-        transform: `scale(${Math.max(1, live?.heroZoom ?? 1)})`,
-        filter: `blur(${Math.max(0, live?.heroBlur ?? 0)}px)`,
         transformOrigin: `${live?.heroPositionX ?? 50}% ${live?.heroPositionY ?? 50}%`,
     };
+
+    // blur(0) and scale(1) still force a filtered, scaled layer on phones and look soft.
+    if (zoom > 1) {
+        style.transform = `scale(${zoom})`;
+    }
+    if (blur > 0) {
+        style.filter = `blur(${blur}px)`;
+    }
+
+    return style;
 }
 
 /** Crop/zoom for a gallery tile — shared by every occasion site mosaic. */
@@ -274,6 +285,7 @@ export function mergePreviewLive(
 
 export function buildPreviewLiveFromForm(input: {
     locale?: string | null;
+    country?: string | null;
     bride_name: string;
     groom_name: string;
     bride_display_name?: string | null;
@@ -347,7 +359,8 @@ export function buildPreviewLiveFromForm(input: {
     const groom = displayIsNotHost
         ? groomPrimary
         : (groomDisplay && groomDisplay !== groomPrimary ? groomDisplay : groomPrimary) || groomDisplay;
-    const host = bride || groom;
+    const localizedCouple = localizeSampleCouple(bride, groom, input.country);
+    const host = localizedCouple.bride || localizedCouple.groom;
     // Empty strings must win over gallery sample names in mergePreviewLive
     // (cleared partner / co-host should not reappear on the intro).
     const date = input.wedding_date?.trim() || undefined;
@@ -386,10 +399,10 @@ export function buildPreviewLiveFromForm(input: {
 
     return {
         locale: present(input.locale) || undefined,
-        bride,
-        groom,
+        bride: localizedCouple.bride,
+        groom: localizedCouple.groom,
         host,
-        company: groom || bride,
+        company: localizedCouple.groom || localizedCouple.bride,
         kicker: present(input.headline),
         message: sharedMessage || undefined,
         heroMessage: present(input.heroMessage),

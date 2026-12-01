@@ -1,6 +1,6 @@
 export const BABY_SHOWER_SAMPLE = {
     kicker: "You're Invited",
-    name: 'Maya',
+    name: 'Meera',
     eventName: 'Baby Shower',
     message: 'Join us to celebrate a new little life, brunch, and the people who will love this baby first.',
     eventLine: 'Brunch · 14 June 2026',

@@ -1,8 +1,8 @@
 export const GRADUATION_SAMPLE = {
     kicker: "You're Invited",
-    name: 'Alex',
+    name: 'Aditi',
     eventName: 'Class of 2026',
-    message: 'Join us to celebrate the walk, the cap, and the people who got Alex to this hour.',
+    message: 'Join us to celebrate the walk, the cap, and the people who got Aditi to this hour.',
     eventLine: 'Commencement · 6 June 2026',
     date: '2026-06-06',
     dateLabel: 'Saturday, 6 June 2026',

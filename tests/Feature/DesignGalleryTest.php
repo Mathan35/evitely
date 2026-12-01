@@ -29,7 +29,7 @@ class DesignGalleryTest extends TestCase
                 ->where('gallery.cards.0.image_height', 8192)
                 ->where('gallery.cards.0.image_2x', '/images/gallery/birthday/super-res/card-neon-glow-2x.webp?v=3')
                 ->where('gallery.cards.0.image_8k', '/images/gallery/birthday/super-res/card-neon-glow-8k.webp?v=3')
-                ->where('gallery.cards.0.sample.hosts', 'David')
+                ->where('gallery.cards.0.sample.hosts', 'Aarav')
                 ->where('gallery.cards.0.sample.headline', "You're Invited! 🎉"));
     }
 
@@ -88,7 +88,7 @@ class DesignGalleryTest extends TestCase
                 ->where('gallery.cards.0.name', 'Sweet Baby Woodland')
                 ->where('gallery.cards.0.image', '/images/gallery/baby-shower/blank/card-woodland.jpg?v=3')
                 ->where('gallery.cards.0.image_mobile', '/images/gallery/baby-shower/blank/card-woodland-mobile.jpg?v=3')
-                ->where('gallery.cards.0.sample.hosts', 'Chloe & Jordan')
+                ->where('gallery.cards.0.sample.hosts', 'Meera & Kabir')
                 ->where('gallery.cards.0.sample.headline', '✨ A New Adventure Begins!')
                 ->where('gallery.cards.19.name', 'Whimsical Watercolor Balloon')
                 ->where('gallery.links.19.name', 'Whimsical Watercolor Balloon')
@@ -124,9 +124,9 @@ class DesignGalleryTest extends TestCase
                 ->where('gallery.cards.0.sample.blessing', 'Together with their families')
                 ->where('gallery.cards.0.sample.request_line', "request the pleasure of your company\nat their wedding celebration")
                 ->where('gallery.cards.0.sample.ceremony_time', 'at 4:00 PM')
-                ->where('gallery.cards.0.sample.bride', 'Emma')
-                ->where('gallery.cards.0.sample.groom', 'Alexander')
-                ->where('gallery.cards.0.sample.contact', 'rsvp@emmaandalex.com')
+                ->where('gallery.cards.0.sample.bride', 'Ananya')
+                ->where('gallery.cards.0.sample.groom', 'Arjun')
+                ->where('gallery.cards.0.sample.contact', 'rsvp@ananyaandarjun.com')
                 ->where('gallery.cards.0.sample.venue_name', 'The Glasshouse Pavilion')
                 ->where('gallery.links.19.name', 'Whimsical Wonderland')
                 ->has('gallery.moods', 6));

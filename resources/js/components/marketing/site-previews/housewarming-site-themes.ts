@@ -1,6 +1,6 @@
 export const HOUSEWARMING_SAMPLE = {
     kicker: 'Our door is open',
-    name: 'Riley',
+    name: 'Riya',
     eventName: 'Open House',
     message: 'Come tour the new rooms, stay for dinner, and help us make this house feel like home.',
     eventLine: 'Tour · 18 October 2026',

@@ -1,6 +1,6 @@
 export const PARTY_SAMPLE = {
     kicker: "You're Invited",
-    name: 'Jordan',
+    name: 'Diya',
     eventName: 'Celebration',
     message: 'Join us for cocktails, music, and a night with the people who make this year worth marking.',
     eventLine: 'Cocktails · 21 November 2026',

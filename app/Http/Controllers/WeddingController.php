@@ -125,8 +125,9 @@ class WeddingController extends Controller
         $design = $found['design'] ?? null;
         $sample = is_array($design['sample'] ?? null) ? $design['sample'] : [];
         $hostsLabel = trim((string) ($sample['hosts'] ?? ''));
-        $brideName = 'Sophia';
-        $groomName = 'Daniel';
+        $sampleCouple = \App\Support\SampleNames::couple($request->string('country')->toString() ?: null);
+        $brideName = $sampleCouple['bride'];
+        $groomName = $sampleCouple['groom'];
         if ($hostsLabel !== '') {
             if (str_contains($hostsLabel, '&')) {
                 [$left, $right] = array_map('trim', explode('&', $hostsLabel, 2));

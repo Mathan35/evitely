@@ -1,8 +1,8 @@
 export const BRIDAL_SHOWER_SAMPLE = {
     kicker: "You're Invited",
-    name: 'Claire',
+    name: 'Ananya',
     eventName: 'Bridal Shower',
-    message: 'Join us for brunch, flowers, and a morning with the people who love Claire before the wedding day.',
+    message: 'Join us for brunch, flowers, and a morning with the people who love Ananya before the wedding day.',
     eventLine: 'Brunch · 12 September 2026',
     date: '2026-09-12',
     dateLabel: 'Saturday, 12 September 2026',
@@ -71,7 +71,7 @@ export function bridalShowerCardSrc(styleKey: string): string {
 const GALLERY_MOMENTS = [
     { title: 'The arch', note: 'Where guests arrive' },
     { title: 'Soft light', note: 'Details of the brunch' },
-    { title: 'In bloom', note: 'Flowers for Claire' },
+    { title: 'In bloom', note: 'Flowers for Ananya' },
     { title: 'Golden hour', note: 'A quiet table' },
     { title: 'Petal path', note: 'The aisle we chose' },
     { title: 'After brunch', note: 'When the toasts begin' },
