@@ -108,8 +108,16 @@ class SiteBillingService
         $canPremium = $paidActive || $awaiting || $legacy;
 
         $ownerAccount = $user !== null && app(BillingService::class)->isOwnerAccount($user);
-        if ($ownerAccount && $isSite && ! $isCard) {
+        // Platform admins get the full paid feature set with no site-pack / trial gates.
+        if ($ownerAccount) {
+            $features = (array) config('billing.paid.features', []);
+            $guestLimit = 100_000;
+            $coHostLimit = 1_000;
+            $canPremium = true;
+            $canAutomate = true;
+            $canEdit = true;
             $hasPaidPack = true;
+            $canSchedule = $isSite && ! $wedding->isPublic();
         }
 
         $trialUsage = $user
@@ -125,12 +133,12 @@ class SiteBillingService
             canAutomate: $isSite && $canAutomate,
             canSchedulePublish: $canSchedule || ($legacy && $isSite && ! $wedding->isPublic()),
             isPublicLive: $wedding->isGuestAccessible(),
-            isViewOnly: $expired || ($wedding->isPublic() && $status === 'expired'),
+            isViewOnly: $ownerAccount ? false : ($expired || ($wedding->isPublic() && $status === 'expired')),
             isScheduled: $status === 'awaiting_go_live' && $wedding->scheduled_publish_status === 'pending',
             hasPaidPack: $hasPaidPack,
             legacyAccountPro: $legacy,
-            guestLimit: $isCard ? 500 : $guestLimit,
-            coHostLimit: $isCard ? 5 : $coHostLimit,
+            guestLimit: $ownerAccount ? $guestLimit : ($isCard ? 500 : $guestLimit),
+            coHostLimit: $ownerAccount ? $coHostLimit : ($isCard ? 5 : $coHostLimit),
             packSku: $wedding->site_pack_sku,
             packDays: $wedding->site_pack_days !== null ? (int) $wedding->site_pack_days : null,
             trialEndsAt: $wedding->site_trial_ends_at,
@@ -620,6 +628,10 @@ class SiteBillingService
 
     public function assertCanAddGuests(Wedding $wedding, int $adding = 1): void
     {
+        if ($wedding->user && app(BillingService::class)->isOwnerAccount($wedding->user)) {
+            return;
+        }
+
         $state = $this->state($wedding);
         $used = $wedding->guests()->count();
         if ($used + $adding <= $state->guestLimit) {

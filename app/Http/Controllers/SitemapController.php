@@ -16,11 +16,13 @@ class SitemapController extends Controller
 
         foreach ($urls as $entry) {
             $loc = htmlspecialchars((string) $entry['loc'], ENT_XML1 | ENT_QUOTES, 'UTF-8');
+            $lastmod = htmlspecialchars((string) $entry['lastmod'], ENT_XML1 | ENT_QUOTES, 'UTF-8');
             $changefreq = htmlspecialchars((string) $entry['changefreq'], ENT_XML1 | ENT_QUOTES, 'UTF-8');
             $priority = htmlspecialchars((string) $entry['priority'], ENT_XML1 | ENT_QUOTES, 'UTF-8');
 
             $body .= "  <url>\n";
             $body .= "    <loc>{$loc}</loc>\n";
+            $body .= "    <lastmod>{$lastmod}</lastmod>\n";
             $body .= "    <changefreq>{$changefreq}</changefreq>\n";
             $body .= "    <priority>{$priority}</priority>\n";
             $body .= "  </url>\n";

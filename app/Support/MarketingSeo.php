@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\SeoPageController;
 
 class MarketingSeo
@@ -18,6 +19,7 @@ class MarketingSeo
      * @param  list<array{q: string, a: string}>|null  $faqs
      * @return array{
      *     title: string,
+     *     h1: string,
      *     description: string,
      *     canonical: string,
      *     image: string,
@@ -36,6 +38,7 @@ class MarketingSeo
         string $type = 'website',
         string $robots = 'index, follow',
         bool $includeOrganization = false,
+        ?string $h1 = null,
     ): array {
         $canonical = self::canonical($path);
         $imageUrl = $image ?: self::defaultImage();
@@ -46,14 +49,21 @@ class MarketingSeo
         if ($includeOrganization) {
             $jsonLd[] = self::organizationSchema();
             $jsonLd[] = self::websiteSchema($canonical, $description);
+            $jsonLd[] = self::webPageSchema($title, $canonical, $description);
+            $jsonLd[] = self::webApplicationSchema();
         }
 
         if ($faqList !== []) {
             $jsonLd[] = self::faqSchema($faqList);
         }
 
+        if ($path !== '/' && $path !== '') {
+            $jsonLd[] = self::breadcrumbSchema($title, $canonical);
+        }
+
         return [
             'title' => $title,
+            'h1' => $h1 !== null && trim($h1) !== '' ? trim($h1) : $title,
             'description' => $description,
             'canonical' => $canonical,
             'image' => $imageUrl,
@@ -80,6 +90,7 @@ class MarketingSeo
             'website',
             'index, follow',
             true,
+            'Digital invitation cards and guest websites for every celebration',
         );
     }
 
@@ -157,27 +168,44 @@ class MarketingSeo
             [],
             'website',
             'index, follow',
+            false,
+            $name,
         );
     }
 
     /**
-     * Absolute URLs for the public XML sitemap.
+     * Absolute URLs for the public XML sitemap, each with a real last-modified date.
      *
-     * @return list<array{loc: string, changefreq: string, priority: string}>
+     * @return list<array{loc: string, lastmod: string, changefreq: string, priority: string}>
      */
     public static function sitemapEntries(): array
     {
+        $home = self::lastmodFromFiles([
+            'app/Support/HomeMarketing.php',
+            'resources/js/pages/welcome.tsx',
+            'config/billing.php',
+        ]);
+        $gallery = self::lastmodFromFiles(['app/Support/DesignGallery.php']);
+        $landing = self::lastmodFromFiles(['app/Http/Controllers/SeoPageController.php']);
+        $support = self::lastmodFromFiles(['resources/js/pages/support.tsx', 'app/Http/Controllers/SupportController.php']);
+        $coupons = self::lastmodFromFiles(['app/Http/Controllers/CouponPageController.php']);
+        $about = self::lastmodFromFiles(['resources/js/pages/marketing/about.tsx']);
+        $contact = self::lastmodFromFiles(['resources/js/pages/marketing/contact.tsx']);
+        $legal = LegalController::UPDATED;
+
         $entries = [
-            ['loc' => url('/'), 'changefreq' => 'weekly', 'priority' => '1.0'],
-            ['loc' => url('/designs'), 'changefreq' => 'weekly', 'priority' => '0.9'],
-            ['loc' => url('/designs/weddings'), 'changefreq' => 'monthly', 'priority' => '0.8'],
-            ['loc' => url('/privacy'), 'changefreq' => 'yearly', 'priority' => '0.3'],
-            ['loc' => url('/terms'), 'changefreq' => 'yearly', 'priority' => '0.3'],
-            ['loc' => url('/cookies'), 'changefreq' => 'yearly', 'priority' => '0.3'],
-            ['loc' => url('/refund'), 'changefreq' => 'yearly', 'priority' => '0.3'],
-            ['loc' => url('/cancellation'), 'changefreq' => 'yearly', 'priority' => '0.3'],
-            ['loc' => url('/coupons'), 'changefreq' => 'weekly', 'priority' => '0.5'],
-            ['loc' => url('/support'), 'changefreq' => 'monthly', 'priority' => '0.5'],
+            ['loc' => url('/'), 'lastmod' => $home, 'changefreq' => 'weekly', 'priority' => '1.0'],
+            ['loc' => url('/designs'), 'lastmod' => $gallery, 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => url('/designs/weddings'), 'lastmod' => $gallery, 'changefreq' => 'monthly', 'priority' => '0.8'],
+            ['loc' => url('/about'), 'lastmod' => $about, 'changefreq' => 'monthly', 'priority' => '0.6'],
+            ['loc' => url('/contact'), 'lastmod' => $contact, 'changefreq' => 'monthly', 'priority' => '0.6'],
+            ['loc' => url('/privacy'), 'lastmod' => $legal['privacy'], 'changefreq' => 'yearly', 'priority' => '0.3'],
+            ['loc' => url('/terms'), 'lastmod' => $legal['terms'], 'changefreq' => 'yearly', 'priority' => '0.3'],
+            ['loc' => url('/cookies'), 'lastmod' => $legal['cookies'], 'changefreq' => 'yearly', 'priority' => '0.3'],
+            ['loc' => url('/refund'), 'lastmod' => $legal['refund'], 'changefreq' => 'yearly', 'priority' => '0.3'],
+            ['loc' => url('/cancellation'), 'lastmod' => $legal['cancellation'], 'changefreq' => 'yearly', 'priority' => '0.3'],
+            ['loc' => url('/coupons'), 'lastmod' => $coupons, 'changefreq' => 'weekly', 'priority' => '0.5'],
+            ['loc' => url('/support'), 'lastmod' => $support, 'changefreq' => 'monthly', 'priority' => '0.5'],
         ];
 
         foreach (DesignGallery::occasions() as $occasion) {
@@ -187,6 +215,7 @@ class MarketingSeo
             }
             $entries[] = [
                 'loc' => url('/designs/'.$slug),
+                'lastmod' => $gallery,
                 'changefreq' => 'weekly',
                 'priority' => '0.8',
             ];
@@ -195,12 +224,36 @@ class MarketingSeo
         foreach (array_keys(SeoPageController::pages()) as $page) {
             $entries[] = [
                 'loc' => url('/'.$page),
+                'lastmod' => $landing,
                 'changefreq' => 'monthly',
                 'priority' => '0.85',
             ];
         }
 
         return $entries;
+    }
+
+    /**
+     * Newest modification date (Y-m-d) among the source files that define a page's content.
+     *
+     * @param  list<string>  $relativePaths
+     */
+    public static function lastmodFromFiles(array $relativePaths): string
+    {
+        $newest = 0;
+
+        foreach ($relativePaths as $relative) {
+            $path = base_path($relative);
+            if (is_file($path)) {
+                $newest = max($newest, (int) filemtime($path));
+            }
+        }
+
+        if ($newest === 0) {
+            $newest = (int) filemtime(__FILE__);
+        }
+
+        return gmdate('Y-m-d', $newest);
     }
 
     public static function canonical(string $path): string
@@ -246,16 +299,38 @@ class MarketingSeo
      */
     private static function organizationSchema(): array
     {
-        $name = (string) config('app.name', 'Invidora');
+        $contact = SiteIdentity::contact();
+        $sameAs = SiteIdentity::sameAs();
 
-        return [
+        $contactPoint = array_filter([
+            '@type' => 'ContactPoint',
+            'contactType' => 'customer support',
+            'email' => $contact['email'],
+            'telephone' => $contact['phone'],
+            'url' => url('/contact'),
+            'availableLanguage' => ['English', 'Hindi', 'Tamil'],
+        ], static fn ($value): bool => $value !== null && $value !== '');
+
+        return array_filter([
             '@context' => 'https://schema.org',
             '@type' => 'Organization',
-            'name' => $name,
+            '@id' => url('/').'#organization',
+            'name' => SiteIdentity::name(),
             'url' => url('/'),
-            'logo' => url('/favicon.svg'),
-            'description' => 'Digital invitation cards and guest websites for weddings and celebrations worldwide.',
-        ];
+            'logo' => [
+                '@type' => 'ImageObject',
+                'url' => url('/icons/icon-512.png'),
+                'width' => 512,
+                'height' => 512,
+            ],
+            'image' => self::defaultImage(),
+            'description' => SiteIdentity::tagline().' Cards are free; guest websites include a free trial.',
+            'email' => $contact['email'],
+            'telephone' => $contact['phone'],
+            'areaServed' => 'Worldwide',
+            'contactPoint' => [$contactPoint],
+            'sameAs' => $sameAs !== [] ? $sameAs : null,
+        ], static fn ($value): bool => $value !== null && $value !== '');
     }
 
     /**
@@ -263,14 +338,71 @@ class MarketingSeo
      */
     private static function websiteSchema(string $canonical, string $description): array
     {
-        $name = (string) config('app.name', 'Invidora');
-
         return [
             '@context' => 'https://schema.org',
             '@type' => 'WebSite',
-            'name' => $name,
+            '@id' => url('/').'#website',
+            'name' => SiteIdentity::name(),
             'url' => $canonical,
             'description' => $description,
+            'inLanguage' => 'en',
+            'publisher' => ['@id' => url('/').'#organization'],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function webPageSchema(string $title, string $canonical, string $description): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebPage',
+            '@id' => $canonical.'#webpage',
+            'name' => $title,
+            'url' => $canonical,
+            'description' => $description,
+            'isPartOf' => ['@id' => url('/').'#website'],
+            'about' => ['@id' => url('/').'#organization'],
+            'primaryImageOfPage' => self::defaultImage(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function webApplicationSchema(): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebApplication',
+            'name' => SiteIdentity::name(),
+            'url' => url('/'),
+            'applicationCategory' => 'LifestyleApplication',
+            'operatingSystem' => 'Any (web browser, installable PWA)',
+            'description' => 'Design digital invitation cards and guest websites with RSVP, schedule, map, gallery and WhatsApp-ready sharing.',
+            'offers' => [
+                '@type' => 'Offer',
+                'price' => '0',
+                'priceCurrency' => strtoupper((string) config('billing.currency', 'inr')),
+                'description' => 'Invitation cards are free forever. Guest websites include a free trial; paid day packs extend them.',
+            ],
+            'publisher' => ['@id' => url('/').'#organization'],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function breadcrumbSchema(string $title, string $canonical): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => SiteIdentity::name(), 'item' => url('/')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $title, 'item' => $canonical],
+            ],
         ];
     }
 

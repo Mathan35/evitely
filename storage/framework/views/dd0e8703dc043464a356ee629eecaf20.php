@@ -8,6 +8,16 @@
         || str_ends_with($requestHost, '.localhost');
     // Keep Google Analytics / GTM off for local + non-production traffic.
     $enableGoogleAnalytics = app()->isProduction() && ! $isLocalAnalyticsHost && ! $isAdminPage;
+
+    // Server-rendered SEO: crawlers and AI agents read the raw HTML, so head tags,
+    // JSON-LD, the h1 and core links must not depend on client-side hydration.
+    $seo = (! $isAdminPage && is_array($page['props']['seo'] ?? null) && isset($page['props']['seo']['title']))
+        ? $page['props']['seo']
+        : null;
+    $siteName = \App\Support\SiteIdentity::name();
+    $siteEmail = \App\Support\SiteIdentity::email();
+    $sitePhone = \App\Support\SiteIdentity::phone();
+    $ldFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP;
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo e(str_replace('_', '-', app()->getLocale())); ?>" class="<?php echo \Illuminate\Support\Arr::toCssClasses(['dark' => ($appearance ?? 'system') == 'dark', 'boot-skeleton-active' => ! $isAdminPage]); ?>">
@@ -188,6 +198,22 @@
             </script>
         <?php endif; ?>
 
+        <link rel="alternate" type="text/markdown" href="<?php echo e(url('/llms.txt')); ?>" title="<?php echo e($siteName); ?> agent guide (llms.txt)">
+        <style>
+            /* Visually hidden but still in the document for crawlers and agents. */
+            #seo-static {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                margin: -1px;
+                padding: 0;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                clip-path: inset(50%);
+                border: 0;
+            }
+        </style>
+
         <?php echo app('Illuminate\Foundation\Vite')->fonts(); ?>
 
         <?php echo app('Illuminate\Foundation\Vite')->reactRefresh(); ?>
@@ -202,7 +228,30 @@
 <?php $attributes = $attributes->except(\Inertia\View\Components\Head::ignoredParameterNames()); ?>
 <?php endif; ?>
 <?php $component->withAttributes([]); ?>
-            <title><?php echo e(config('app.name', 'Invidora')); ?></title>
+            <?php if($seo): ?>
+                <title><?php echo e($seo['title']); ?></title>
+                <meta data-inertia="description" name="description" content="<?php echo e($seo['description'] ?? ''); ?>">
+                <meta data-inertia="robots" name="robots" content="<?php echo e($seo['robots'] ?? 'index, follow'); ?>">
+                <link data-inertia="canonical" rel="canonical" href="<?php echo e($seo['canonical'] ?? url()->current()); ?>">
+
+                <meta data-inertia="og:type" property="og:type" content="<?php echo e($seo['type'] ?? 'website'); ?>">
+                <meta data-inertia="og:site_name" property="og:site_name" content="<?php echo e($siteName); ?>">
+                <meta data-inertia="og:title" property="og:title" content="<?php echo e($seo['title']); ?>">
+                <meta data-inertia="og:description" property="og:description" content="<?php echo e($seo['description'] ?? ''); ?>">
+                <meta data-inertia="og:url" property="og:url" content="<?php echo e($seo['canonical'] ?? url()->current()); ?>">
+                <meta data-inertia="og:image" property="og:image" content="<?php echo e($seo['image'] ?? ''); ?>">
+
+                <meta data-inertia="twitter:card" name="twitter:card" content="summary_large_image">
+                <meta data-inertia="twitter:title" name="twitter:title" content="<?php echo e($seo['title']); ?>">
+                <meta data-inertia="twitter:description" name="twitter:description" content="<?php echo e($seo['description'] ?? ''); ?>">
+                <meta data-inertia="twitter:image" name="twitter:image" content="<?php echo e($seo['image'] ?? ''); ?>">
+
+                <?php $__currentLoopData = ($seo['json_ld'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $ldIndex => $schema): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <script data-inertia="ld-json-<?php echo e($ldIndex); ?>" type="application/ld+json"><?php echo json_encode($schema, $ldFlags); ?></script>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+            <?php else: ?>
+                <title><?php echo e($siteName); ?></title>
+            <?php endif; ?>
          <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal56673881198e3a2924721e242dee6899)): ?>
@@ -226,6 +275,38 @@
                     title="Google Tag Manager"
                 ></iframe>
             </noscript>
+        <?php endif; ?>
+        <?php if($seo): ?>
+            
+            <div id="seo-static" data-seo-static>
+                <header>
+                    <h1><?php echo e($seo['h1'] ?? $seo['title']); ?></h1>
+                    <p><?php echo e($seo['description'] ?? ''); ?></p>
+                </header>
+                <nav aria-label="Site">
+                    <a href="<?php echo e(url('/')); ?>"><?php echo e($siteName); ?> home</a>
+                    <a href="<?php echo e(url('/designs')); ?>">Invitation designs</a>
+                    <?php $__currentLoopData = \App\Support\SiteIdentity::trustLinks(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $trustLink): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <a href="<?php echo e(url($trustLink['path'])); ?>"><?php echo e($trustLink['label']); ?></a>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </nav>
+                <?php if(! empty($seo['faqs'])): ?>
+                    <section aria-label="Frequently asked questions">
+                        <?php $__currentLoopData = $seo['faqs']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $faq): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <h2><?php echo e($faq['q']); ?></h2>
+                            <p><?php echo e($faq['a']); ?></p>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    </section>
+                <?php endif; ?>
+                <address>
+                    <?php if($siteEmail): ?>
+                        <a href="mailto:<?php echo e($siteEmail); ?>"><?php echo e($siteEmail); ?></a>
+                    <?php endif; ?>
+                    <?php if($sitePhone): ?>
+                        <a href="tel:<?php echo e(preg_replace('/[^+\d]/', '', $sitePhone)); ?>"><?php echo e($sitePhone); ?></a>
+                    <?php endif; ?>
+                </address>
+            </div>
         <?php endif; ?>
         <?php if (! ($isAdminPage)): ?>
             

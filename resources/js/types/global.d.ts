@@ -48,6 +48,7 @@ declare module '@inertiajs/core' {
                 label: string;
                 url: string;
             }>;
+            siteContact?: { email: string | null; phone: string | null };
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

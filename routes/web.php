@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AgentController;
 use App\Http\Controllers\Auth\SocialAuthController;
+use App\Http\Controllers\MarketingPageController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DesignGalleryController;
 use App\Http\Controllers\EventCardController;
@@ -43,6 +45,14 @@ use Laravel\Fortify\Features;
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
 
+// Agent-readiness: llms.txt, MCP server card and a read-only MCP endpoint.
+Route::get('/llms.txt', [AgentController::class, 'llms'])->name('agent.llms');
+Route::get('/.well-known/mcp/server-card.json', [AgentController::class, 'serverCard'])->name('agent.server-card');
+Route::get('/.well-known/mcp.json', [AgentController::class, 'serverCard']);
+Route::options('/mcp', [AgentController::class, 'options']);
+Route::get('/mcp', [AgentController::class, 'mcpInfo']);
+Route::post('/mcp', [AgentController::class, 'mcp'])->middleware('throttle:60,1')->name('agent.mcp');
+
 Route::get('/', function () {
     return Inertia::render('welcome', [
         'canRegister' => Features::enabled(Features::registration()),
@@ -76,6 +86,9 @@ foreach (array_keys(SeoPageController::pages()) as $page) {
         ->defaults('page', $page)
         ->name('seo.'.$page);
 }
+
+Route::get('about', [MarketingPageController::class, 'about'])->name('about');
+Route::get('contact', [MarketingPageController::class, 'contact'])->name('contact');
 
 Route::get('privacy', [LegalController::class, 'privacy'])->name('legal.privacy');
 Route::get('terms', [LegalController::class, 'terms'])->name('legal.terms');

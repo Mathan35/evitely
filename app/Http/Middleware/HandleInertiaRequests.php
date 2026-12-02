@@ -104,6 +104,7 @@ class HandleInertiaRequests extends Middleware
             'canRegister' => Features::enabled(Features::registration()),
             'socialProviders' => app(SocialAuthService::class)->enabledProviders(),
             'footerSocial' => app(SiteSettingsService::class)->footerSocialPublic(),
+            'siteContact' => \App\Support\SiteIdentity::contact(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

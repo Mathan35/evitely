@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AgentReadiness;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'stripe/*',
             'razorpay/*',
+            'mcp',
         ]);
 
         $middleware->alias([
@@ -49,6 +51,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // "upstream sent too big header" (500/502 on *.test).
         $middleware->web(append: [
             HandleAppearance::class,
+            // Outside HandleInertiaRequests so it sees the final response (Vary, etc.).
+            AgentReadiness::class,
             HandleInertiaRequests::class,
         ]);
     })

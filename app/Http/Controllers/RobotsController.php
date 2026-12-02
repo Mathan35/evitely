@@ -12,6 +12,7 @@ class RobotsController extends Controller
 
         $body = implode("\n", [
             'User-agent: *',
+            'Content-Signal: '.config('seo.content_signal'),
             'Allow: /',
             'Disallow: /admin',
             'Disallow: /settings',

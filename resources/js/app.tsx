@@ -6,6 +6,7 @@ import { initializeTheme } from '@/hooks/use-appearance';
 import { capturePwaInstallPrompt } from '@/hooks/use-pwa-install';
 import AuthGateLayout from '@/layouts/auth-gate-layout';
 import { clearStaleDocumentScrollLocks } from '@/lib/document-scroll-lock';
+import { registerWebMcpTools } from '@/lib/web-mcp';
 import { installUiRipple } from '@/lib/ui-ripple';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Invidora';
@@ -31,6 +32,8 @@ function clearBootSkeleton(): void {
 
     document.documentElement.classList.remove('boot-skeleton-active', 'festive-loader-active');
     document.getElementById('app-boot-skeleton')?.remove();
+    // Server-rendered crawler summary — React renders the real h1 and nav.
+    document.getElementById('seo-static')?.remove();
     clearStaleDocumentScrollLocks();
 }
 
@@ -97,6 +100,9 @@ if (typeof window !== 'undefined') {
 const onAdmin = isAdminPath();
 
 if (! onAdmin) {
+    // WebMCP: expose read-only tools to in-browser agents as soon as the page loads.
+    registerWebMcpTools();
+
     // Studio-only: theme + ripple + PWA. Admin stays lean for fast loads.
     initializeTheme();
     installUiRipple();

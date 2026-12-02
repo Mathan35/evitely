@@ -44,6 +44,10 @@ class BillingService
 
     public function effectivePlan(User $user): string
     {
+        if ($this->isOwnerAccount($user)) {
+            return 'pro';
+        }
+
         $plan = strtolower(trim((string) ($user->plan ?: 'free')));
 
         if ($plan === 'pro' && $user->plan_ends_at && $user->plan_ends_at->isPast()) {
@@ -70,11 +74,15 @@ class BillingService
 
     public function isPro(User $user): bool
     {
-        return $this->effectivePlan($user) === 'pro';
+        return $this->isOwnerAccount($user) || $this->effectivePlan($user) === 'pro';
     }
 
     public function canUseAutomatedMessaging(User $user, ?Wedding $wedding = null): bool
     {
+        if ($this->isOwnerAccount($user)) {
+            return true;
+        }
+
         if ($wedding !== null) {
             return app(SiteBillingService::class)->state($wedding)->canAutomate;
         }
@@ -224,6 +232,10 @@ class BillingService
 
     public function assertCanInviteCoHost(User $user, Wedding $wedding): void
     {
+        if ($this->isOwnerAccount($user)) {
+            return;
+        }
+
         $limit = $this->coHostLimit($user, $wedding);
         $used = $wedding->collaborators()->count();
         if ($used < $limit) {
@@ -241,6 +253,10 @@ class BillingService
 
     public function assertCanUseAutomated(User $user, ?Wedding $wedding = null): void
     {
+        if ($this->isOwnerAccount($user)) {
+            return;
+        }
+
         if ($wedding !== null) {
             app(SiteBillingService::class)->assertCanAutomate($wedding);
 
@@ -258,7 +274,7 @@ class BillingService
 
     public function assertHasCredits(User $user, int $needed = 1): void
     {
-        if ($this->messageCredits($user) >= $needed) {
+        if ($this->isOwnerAccount($user) || $this->messageCredits($user) >= $needed) {
             return;
         }
 
@@ -330,7 +346,7 @@ class BillingService
 
     public function consumeCredits(User $user, int $amount = 1): bool
     {
-        if ($amount < 1) {
+        if ($amount < 1 || $this->isOwnerAccount($user)) {
             return true;
         }
 

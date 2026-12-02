@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { BrandMark } from '@/components/brand-mark';
+import { ContactLines, type SiteContact } from '@/components/marketing/contact-lines';
 import { MarketingHeader } from '@/components/marketing/marketing-header';
 
 type FooterSocial = {
@@ -14,7 +15,10 @@ export function SiteFrame({
     children: React.ReactNode;
     canRegister?: boolean;
 }) {
-    const { footerSocial = [] } = usePage().props as { footerSocial?: FooterSocial[] };
+    const { footerSocial = [], siteContact } = usePage().props as {
+        footerSocial?: FooterSocial[];
+        siteContact?: SiteContact;
+    };
 
     return (
         <div className="min-h-screen bg-background text-foreground">
@@ -27,6 +31,7 @@ export function SiteFrame({
                         <p className="mt-4 max-w-xs text-sm leading-6 text-[#1c1712]/70">
                             One platform. Every celebration. Beautifully invited.
                         </p>
+                        <ContactLines contact={siteContact} className="text-[#1c1712]/75" />
                         {footerSocial.length > 0 ? (
                             <div className="mt-5 flex flex-wrap gap-2.5">
                                 {footerSocial.map((item) => (
@@ -71,6 +76,8 @@ export function SiteFrame({
                     <FooterColumn
                         title="Help & legal"
                         links={[
+                            ['/about', 'About'],
+                            ['/contact', 'Contact'],
                             ['/support', 'Support'],
                             ['/coupons', 'Coupons'],
                             ['/privacy', 'Privacy'],

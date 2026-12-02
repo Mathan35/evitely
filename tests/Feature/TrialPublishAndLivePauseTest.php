@@ -112,6 +112,63 @@ class TrialPublishAndLivePauseTest extends TestCase
         $this->assertTrue(app(SiteBillingService::class)->state($second)->ownerUnlimited);
     }
 
+    public function test_owner_admin_gets_full_pro_features_on_draft_sites(): void
+    {
+        config(['platform.admin_emails' => ['owner@example.com']]);
+
+        $owner = User::factory()->create([
+            'plan' => 'free',
+            'email' => 'owner@example.com',
+            'message_credits' => 0,
+        ]);
+        $draft = Wedding::factory()->create([
+            'user_id' => $owner->id,
+            'invitation_mode' => 'link',
+            'status' => WeddingStatus::Draft,
+            'site_billing_status' => 'draft_ready',
+        ]);
+
+        $state = app(SiteBillingService::class)->state($draft);
+        $billing = app(\App\Services\Billing\BillingService::class);
+
+        $this->assertTrue($state->ownerUnlimited);
+        $this->assertTrue($state->canUsePremium);
+        $this->assertTrue($state->canAutomate);
+        $this->assertTrue($state->canEdit);
+        $this->assertTrue($state->hasPaidPack);
+        $this->assertTrue($state->features['countdown_timer'] ?? false);
+        $this->assertTrue($state->features['remove_branding'] ?? false);
+        $this->assertTrue($state->features['seo'] ?? false);
+        $this->assertTrue($state->features['seating'] ?? false);
+        $this->assertTrue($state->features['automated_messaging'] ?? false);
+        $this->assertTrue($billing->isPro($owner));
+        $this->assertTrue($billing->canUseAutomatedMessaging($owner, $draft));
+
+        $billing->assertHasCredits($owner, 50);
+        $this->assertTrue($billing->consumeCredits($owner, 25));
+        $this->assertSame(0, $billing->messageCredits($owner));
+    }
+
+    public function test_non_admin_draft_site_stays_on_trial_features(): void
+    {
+        $user = User::factory()->create(['plan' => 'free']);
+        $draft = Wedding::factory()->create([
+            'user_id' => $user->id,
+            'invitation_mode' => 'link',
+            'status' => WeddingStatus::Draft,
+            'site_billing_status' => 'draft_ready',
+        ]);
+
+        $state = app(SiteBillingService::class)->state($draft);
+
+        $this->assertFalse($state->ownerUnlimited);
+        $this->assertFalse($state->canUsePremium);
+        $this->assertFalse($state->canAutomate);
+        $this->assertFalse($state->features['countdown_timer'] ?? true);
+        $this->assertFalse($state->features['remove_branding'] ?? true);
+        $this->assertFalse(app(\App\Services\Billing\BillingService::class)->isPro($user));
+    }
+
     public function test_stop_live_hides_from_guests_without_unpublishing(): void
     {
         $user = User::factory()->create();

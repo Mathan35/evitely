@@ -8,48 +8,50 @@ use Inertia\Response;
 
 class LegalController extends Controller
 {
+    /**
+     * "Last updated" date per policy; also used as <lastmod> in the sitemap.
+     *
+     * @var array<string, string>
+     */
+    public const UPDATED = [
+        'privacy' => '2026-11-21',
+        'terms' => '2026-11-21',
+        'cookies' => '2026-11-21',
+        'refund' => '2026-11-27',
+        'cancellation' => '2026-11-27',
+    ];
+
     public function privacy(): Response
     {
-        return Inertia::render('legal/privacy', [
-            'appName' => config('app.name', 'Invidora'),
-            'updatedAt' => '2026-11-21',
-            'seo' => MarketingSeo::legal('Privacy Policy', '/privacy'),
-        ]);
+        return $this->policy('privacy', 'Privacy Policy', '/privacy');
     }
 
     public function terms(): Response
     {
-        return Inertia::render('legal/terms', [
-            'appName' => config('app.name', 'Invidora'),
-            'updatedAt' => '2026-11-21',
-            'seo' => MarketingSeo::legal('Terms of Service', '/terms'),
-        ]);
+        return $this->policy('terms', 'Terms of Service', '/terms');
     }
 
     public function cookies(): Response
     {
-        return Inertia::render('legal/cookies', [
-            'appName' => config('app.name', 'Invidora'),
-            'updatedAt' => '2026-11-21',
-            'seo' => MarketingSeo::legal('Cookie Policy', '/cookies'),
-        ]);
+        return $this->policy('cookies', 'Cookie Policy', '/cookies');
     }
 
     public function refund(): Response
     {
-        return Inertia::render('legal/refund', [
-            'appName' => config('app.name', 'Invidora'),
-            'updatedAt' => '2026-11-27',
-            'seo' => MarketingSeo::legal('Refund Policy', '/refund'),
-        ]);
+        return $this->policy('refund', 'Refund Policy', '/refund');
     }
 
     public function cancellation(): Response
     {
-        return Inertia::render('legal/cancellation', [
+        return $this->policy('cancellation', 'Cancellation Policy', '/cancellation');
+    }
+
+    private function policy(string $key, string $name, string $path): Response
+    {
+        return Inertia::render('legal/'.$key, [
             'appName' => config('app.name', 'Invidora'),
-            'updatedAt' => '2026-11-27',
-            'seo' => MarketingSeo::legal('Cancellation Policy', '/cancellation'),
+            'updatedAt' => self::UPDATED[$key],
+            'seo' => MarketingSeo::legal($name, $path),
         ]);
     }
 }

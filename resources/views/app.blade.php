@@ -8,6 +8,16 @@
         || str_ends_with($requestHost, '.localhost');
     // Keep Google Analytics / GTM off for local + non-production traffic.
     $enableGoogleAnalytics = app()->isProduction() && ! $isLocalAnalyticsHost && ! $isAdminPage;
+
+    // Server-rendered SEO: crawlers and AI agents read the raw HTML, so head tags,
+    // JSON-LD, the h1 and core links must not depend on client-side hydration.
+    $seo = (! $isAdminPage && is_array($page['props']['seo'] ?? null) && isset($page['props']['seo']['title']))
+        ? $page['props']['seo']
+        : null;
+    $siteName = \App\Support\SiteIdentity::name();
+    $siteEmail = \App\Support\SiteIdentity::email();
+    $sitePhone = \App\Support\SiteIdentity::phone();
+    $ldFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark', 'boot-skeleton-active' => ! $isAdminPage])>
@@ -188,12 +198,51 @@
             </script>
         @endif
 
+        <link rel="alternate" type="text/markdown" href="{{ url('/llms.txt') }}" title="{{ $siteName }} agent guide (llms.txt)">
+        <style>
+            /* Visually hidden but still in the document for crawlers and agents. */
+            #seo-static {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                margin: -1px;
+                padding: 0;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                clip-path: inset(50%);
+                border: 0;
+            }
+        </style>
+
         @fonts
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>
-            <title>{{ config('app.name', 'Invidora') }}</title>
+            @if ($seo)
+                <title>{{ $seo['title'] }}</title>
+                <meta data-inertia="description" name="description" content="{{ $seo['description'] ?? '' }}">
+                <meta data-inertia="robots" name="robots" content="{{ $seo['robots'] ?? 'index, follow' }}">
+                <link data-inertia="canonical" rel="canonical" href="{{ $seo['canonical'] ?? url()->current() }}">
+
+                <meta data-inertia="og:type" property="og:type" content="{{ $seo['type'] ?? 'website' }}">
+                <meta data-inertia="og:site_name" property="og:site_name" content="{{ $siteName }}">
+                <meta data-inertia="og:title" property="og:title" content="{{ $seo['title'] }}">
+                <meta data-inertia="og:description" property="og:description" content="{{ $seo['description'] ?? '' }}">
+                <meta data-inertia="og:url" property="og:url" content="{{ $seo['canonical'] ?? url()->current() }}">
+                <meta data-inertia="og:image" property="og:image" content="{{ $seo['image'] ?? '' }}">
+
+                <meta data-inertia="twitter:card" name="twitter:card" content="summary_large_image">
+                <meta data-inertia="twitter:title" name="twitter:title" content="{{ $seo['title'] }}">
+                <meta data-inertia="twitter:description" name="twitter:description" content="{{ $seo['description'] ?? '' }}">
+                <meta data-inertia="twitter:image" name="twitter:image" content="{{ $seo['image'] ?? '' }}">
+
+                @foreach (($seo['json_ld'] ?? []) as $ldIndex => $schema)
+                    <script data-inertia="ld-json-{{ $ldIndex }}" type="application/ld+json">{!! json_encode($schema, $ldFlags) !!}</script>
+                @endforeach
+            @else
+                <title>{{ $siteName }}</title>
+            @endif
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">
@@ -208,6 +257,38 @@
                     title="Google Tag Manager"
                 ></iframe>
             </noscript>
+        @endif
+        @if ($seo)
+            {{-- Crawler / agent-readable summary. Visually hidden, removed when React mounts. --}}
+            <div id="seo-static" data-seo-static>
+                <header>
+                    <h1>{{ $seo['h1'] ?? $seo['title'] }}</h1>
+                    <p>{{ $seo['description'] ?? '' }}</p>
+                </header>
+                <nav aria-label="Site">
+                    <a href="{{ url('/') }}">{{ $siteName }} home</a>
+                    <a href="{{ url('/designs') }}">Invitation designs</a>
+                    @foreach (\App\Support\SiteIdentity::trustLinks() as $trustLink)
+                        <a href="{{ url($trustLink['path']) }}">{{ $trustLink['label'] }}</a>
+                    @endforeach
+                </nav>
+                @if (! empty($seo['faqs']))
+                    <section aria-label="Frequently asked questions">
+                        @foreach ($seo['faqs'] as $faq)
+                            <h2>{{ $faq['q'] }}</h2>
+                            <p>{{ $faq['a'] }}</p>
+                        @endforeach
+                    </section>
+                @endif
+                <address>
+                    @if ($siteEmail)
+                        <a href="mailto:{{ $siteEmail }}">{{ $siteEmail }}</a>
+                    @endif
+                    @if ($sitePhone)
+                        <a href="tel:{{ preg_replace('/[^+\d]/', '', $sitePhone) }}">{{ $sitePhone }}</a>
+                    @endif
+                </address>
+            </div>
         @endif
         @unless ($isAdminPage)
             {{-- Page-specific first paint — mirrors destination UI, removed when React mounts. --}}

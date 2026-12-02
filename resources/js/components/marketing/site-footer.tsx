@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { BrandMark } from '@/components/brand-mark';
 import { InstallAppButton } from '@/components/install-app-button';
+import { ContactLines, type SiteContact } from '@/components/marketing/contact-lines';
 
 const eventTypes: Array<[string, string]> = [
     ['/designs/wedding', 'Wedding'],
@@ -22,7 +23,10 @@ type FooterSocial = {
 };
 
 export function SiteFooter() {
-    const { footerSocial = [] } = usePage().props as { footerSocial?: FooterSocial[] };
+    const { footerSocial = [], siteContact } = usePage().props as {
+        footerSocial?: FooterSocial[];
+        siteContact?: SiteContact;
+    };
 
     return (
         <footer className="bg-[#1c1916] text-[#f6f1e8]">
@@ -32,6 +36,7 @@ export function SiteFooter() {
                     <p className="mt-3 max-w-[16rem] text-sm leading-6 text-[#f6f1e8]/70">
                         Craft premium digital invites for every celebration — cards, websites, and RSVP in one place.
                     </p>
+                    <ContactLines contact={siteContact} className="text-[#f6f1e8]/70" />
                 </div>
                 <FooterColumn
                     title="Quick Links"
@@ -42,6 +47,8 @@ export function SiteFooter() {
                         ['/#get-app', 'Install app'],
                         ['/#planning', 'Planning Tools'],
                         ['/#pricing', 'Pricing'],
+                        ['/about', 'About'],
+                        ['/contact', 'Contact'],
                         ['/support', 'Support'],
                         ['/coupons', 'Coupons'],
                     ]}

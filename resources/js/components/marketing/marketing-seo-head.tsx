@@ -4,6 +4,7 @@ export type MarketingFaq = { q: string; a: string };
 
 export type MarketingSeoPayload = {
     title: string;
+    h1?: string;
     description: string;
     canonical: string;
     image: string;
