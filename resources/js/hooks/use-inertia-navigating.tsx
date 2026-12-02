@@ -4,7 +4,7 @@ import {
     acquireDocumentScrollLock,
     clearStaleDocumentScrollLocks,
 } from '@/lib/document-scroll-lock';
-import { resolveSkeletonKind, type PageSkeletonKind } from '@/lib/page-skeleton';
+import { resolveSkeletonKind, shouldSkipPageLoader, type PageSkeletonKind } from '@/lib/page-skeleton';
 
 export type { PageSkeletonKind };
 
@@ -143,6 +143,11 @@ export function InertiaNavigatingProvider({ children }: { children: ReactNode })
             const normalizedNext = nextPath.replace(/\/$/, '') || '/';
             // Same path, query-only (e.g. /events → /events?create=1) — no skeleton flash.
             if (normalizedNext === currentPath) {
+                return;
+            }
+
+            // Live invite / card pages already greet with InvitationIntro.
+            if (shouldSkipPageLoader(nextPath)) {
                 return;
             }
 

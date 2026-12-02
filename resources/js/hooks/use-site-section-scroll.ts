@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
 
 type Options = {
     /** Section id prefix — e.g. `gh-`, `hw-`, `cu-`. */
@@ -10,9 +10,8 @@ type Options = {
 
 /**
  * Live site section navigation.
- * - Normal sections: smooth scroll
- * - Returning to Home from another section: brief skeleton flag for the caller to render
- * Editor/framed canvases never flip the home-return skeleton flag.
+ * Smooth-scrolls between sections. No festive home-return loader — the live
+ * invite already opens with InvitationIntro as the first impression.
  */
 export function useSiteSectionScroll(
     rootRef: RefObject<HTMLElement | null>,
@@ -21,7 +20,6 @@ export function useSiteSectionScroll(
     scrollTo: (id: string) => void;
     showHomeSkeleton: boolean;
 } {
-    const [showHomeSkeleton, setShowHomeSkeleton] = useState(false);
     const timersRef = useRef<number[]>([]);
 
     const clearTimers = useCallback(() => {
@@ -42,6 +40,7 @@ export function useSiteSectionScroll(
                 return;
             }
 
+            // Live: jump home instantly when deep in the page; otherwise smooth-scroll.
             const live = !framed;
             const awayFromHome =
                 live &&
@@ -51,22 +50,15 @@ export function useSiteSectionScroll(
                     : false);
 
             if (awayFromHome) {
-                setShowHomeSkeleton(true);
-                const jump = window.setTimeout(() => {
-                    target.scrollIntoView({ behavior: 'auto', block: 'start' });
-                    window.scrollTo({ top: 0, behavior: 'auto' });
-                    const hide = window.setTimeout(() => setShowHomeSkeleton(false), 420);
-                    timersRef.current.push(hide);
-                }, 260);
-                timersRef.current.push(jump);
+                target.scrollIntoView({ behavior: 'auto', block: 'start' });
+                window.scrollTo({ top: 0, behavior: 'auto' });
                 return;
             }
 
-            setShowHomeSkeleton(false);
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         },
         [clearTimers, framed, onBeforeScroll, prefix, rootRef],
     );
 
-    return { scrollTo, showHomeSkeleton };
+    return { scrollTo, showHomeSkeleton: false };
 }

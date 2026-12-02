@@ -1,5 +1,8 @@
 @php
-    $isAdminPage = str_starts_with((string) ($page['component'] ?? ''), 'admin/');
+    $pageComponent = (string) ($page['component'] ?? '');
+    $isAdminPage = str_starts_with($pageComponent, 'admin/');
+    // Live guest invites already open with an intro — skip the festive boot loader.
+    $isPublicLivePage = str_starts_with($pageComponent, 'public/');
     $requestHost = strtolower((string) request()->getHost());
     $isLocalAnalyticsHost =
         in_array($requestHost, ['localhost', '127.0.0.1', '::1'], true)
@@ -20,7 +23,7 @@
     $ldFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP;
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark', 'boot-skeleton-active' => ! $isAdminPage])>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark', 'boot-skeleton-active' => ! $isAdminPage && ! $isPublicLivePage])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -290,8 +293,9 @@
                 </address>
             </div>
         @endif
-        @unless ($isAdminPage)
-            {{-- Page-specific first paint — mirrors destination UI, removed when React mounts. --}}
+        @unless ($isAdminPage || $isPublicLivePage)
+            {{-- Page-specific first paint — mirrors destination UI, removed when React mounts.
+                 Live invites (public/*) skip this: InvitationIntro is the first impression. --}}
             @include('partials.boot-skeleton')
         @endunless
         <x-inertia::app />

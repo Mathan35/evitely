@@ -42,6 +42,12 @@ export function skeletonShell(kind: PageSkeletonKind): SkeletonShell {
     }
 }
 
+/** Live guest invites open with InvitationIntro — never cover them with a festive loader. */
+export function shouldSkipPageLoader(pathOrComponent: string | null | undefined): boolean {
+    const kind = resolveSkeletonKind(pathOrComponent);
+    return kind === 'public-site' || kind === 'public-card';
+}
+
 function normalize(input: string | null | undefined): string {
     return (input || '').trim().replace(/^\//, '').split('?')[0].replace(/\/$/, '');
 }

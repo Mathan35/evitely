@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import { PageSkeleton } from '@/components/page-skeletons';
 import { useInertiaNavigating } from '@/hooks/use-inertia-navigating';
-import type { PageSkeletonKind } from '@/lib/page-skeleton';
+import { shouldSkipPageLoader, type PageSkeletonKind } from '@/lib/page-skeleton';
 import { cn } from '@/lib/utils';
 
 /**
  * Keeps the current page mounted and layers a festive cartoon loader while
  * Inertia navigates. Layout chrome outside this frame stays put.
  * Cast / copy always follow the destination page (`navigating.kind` + path).
+ * Live invite destinations are never covered — they open with InvitationIntro.
  */
 export function PageLoadingFrame({
     children,
@@ -26,8 +27,12 @@ export function PageLoadingFrame({
 }) {
     void _fullscreen;
     const navigating = useInertiaNavigating();
-    const active = navigating.navigating;
     const skeletonKind = kind ?? navigating.kind;
+    const skipLiveInvite =
+        shouldSkipPageLoader(navigating.to) ||
+        skeletonKind === 'public-site' ||
+        skeletonKind === 'public-card';
+    const active = navigating.navigating && !skipLiveInvite;
 
     return (
         <div className={cn('relative min-w-0', className)} data-page-loading={active ? '' : undefined} aria-busy={active || undefined}>
