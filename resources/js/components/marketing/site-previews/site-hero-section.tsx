@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useInvitationCopy } from '@/hooks/use-invitation-copy';
@@ -269,6 +269,39 @@ function HeroCopy({
         );
     }
 
+    if (style === 'royal') {
+        const royalTitle = desktop
+            ? 'text-[clamp(3.4rem,7.5vw,6.25rem)]'
+            : 'text-[clamp(2.6rem,12vw,3.6rem)]';
+        return (
+            <div className="site-hero__copy site-hero__copy--royal site-hero__copy--center absolute inset-0 z-[12] flex flex-col items-center justify-center text-center text-[#faf6f0]">
+                <p className="site-hero__kicker text-[11px] font-medium tracking-[0.34em] text-[#d4af37] uppercase sm:text-xs">
+                    {kicker}
+                </p>
+                <h1
+                    className={cn(
+                        'site-hero__title site-hero__royal-title mt-4 font-serif font-semibold tracking-wide italic leading-[1.02] sm:mt-5',
+                        royalTitle,
+                    )}
+                >
+                    {title}
+                </h1>
+                <p
+                    className={cn(
+                        'site-hero__royal-message mt-5 max-w-xl font-serif text-[17px] leading-relaxed text-[#d6d3cd] sm:mt-6 sm:text-2xl',
+                    )}
+                >
+                    {message}
+                </p>
+                <p className="site-hero__royal-event mt-6 inline-flex items-center gap-3 text-[11px] tracking-[0.22em] text-[#faf6f0] uppercase sm:mt-7 sm:gap-5 sm:text-sm">
+                    <span>{eventLine}</span>
+                </p>
+                {extras}
+                <HeroCtas allowRsvp={allowRsvp} onRsvp={onRsvp} onGuests={onGuests} desktop={desktop} variant={style} />
+            </div>
+        );
+    }
+
     // cinema
     return (
         <div className="site-hero__copy site-hero__copy--cinema site-hero__copy--center absolute inset-0 z-[12] flex flex-col items-center justify-center text-center text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)]">
@@ -294,6 +327,360 @@ function scrollParent(node: HTMLElement): HTMLElement | null {
     return null;
 }
 
+type HeroEntranceParts = {
+    style: HeroStyleId;
+    section: HTMLElement;
+    media: HTMLElement;
+    stage: HTMLElement | null;
+    copy: HTMLElement | null;
+    compact: boolean;
+};
+
+/** Style-aware entrance — GPU props only (transform / opacity / clip-path). */
+function buildHeroEntrance(tl: gsap.core.Timeline, parts: HeroEntranceParts): void {
+    const { style, section, media, stage, copy, compact } = parts;
+    const kickerEl = section.querySelector<HTMLElement>('.site-hero__kicker');
+    const titleEl = section.querySelector<HTMLElement>('.site-hero__title');
+    const ctaEl = section.querySelector<HTMLElement>('.site-hero__ctas');
+    const support = Array.from(
+        section.querySelectorAll<HTMLElement>('.site-hero__copy p:not(.site-hero__kicker)'),
+    );
+    const fx = section.querySelector<HTMLElement>('.site-hero__fx');
+    const wash = section.querySelector<HTMLElement>('.site-hero__wash');
+    const mediaScale = compact ? 1.06 : 1.14;
+
+    const riseCopy = (nodes: Array<HTMLElement | null>, at = 0.2, y = 56) => {
+        const list = nodes.filter((node): node is HTMLElement => node !== null);
+        if (list.length === 0) {
+            return;
+        }
+        tl.fromTo(
+            list,
+            { y, opacity: 0 },
+            { y: 0, opacity: 1, duration: 1.05, ease: 'power3.out', stagger: 0.12 },
+            at,
+        );
+    };
+
+    switch (style) {
+        case 'veil': {
+            const band = section.querySelector<HTMLElement>('.site-hero__veil-band');
+            tl.fromTo(
+                media,
+                { scale: mediaScale, opacity: 0.72 },
+                { scale: 1, opacity: 1, duration: 2.2, ease: 'power2.out' },
+                0,
+            );
+            if (band) {
+                tl.fromTo(
+                    band,
+                    { clipPath: 'inset(42% 0 42% 0)', opacity: 0 },
+                    { clipPath: 'inset(0% 0 0% 0)', opacity: 1, duration: 1.25, ease: 'power3.inOut' },
+                    0.12,
+                );
+            }
+            riseCopy([kickerEl, titleEl, ...support, ctaEl], 0.35, 36);
+            break;
+        }
+        case 'cascade': {
+            const lines = section.querySelectorAll<HTMLElement>('.site-hero__cascade-line');
+            tl.fromTo(
+                media,
+                { scale: mediaScale },
+                { scale: 1, duration: 2.4, ease: 'power2.out' },
+                0,
+            );
+            if (wash) {
+                tl.fromTo(wash, { opacity: 0.35 }, { opacity: 1, duration: 1.4, ease: 'power1.out' }, 0);
+            }
+            if (lines.length > 0) {
+                tl.fromTo(
+                    lines,
+                    { y: 48, opacity: 0, clipPath: 'inset(100% 0 0 0)' },
+                    {
+                        y: 0,
+                        opacity: 1,
+                        clipPath: 'inset(0% 0 0 0)',
+                        duration: 0.95,
+                        ease: 'power3.out',
+                        stagger: 0.11,
+                    },
+                    0.18,
+                );
+            }
+            break;
+        }
+        case 'atelier': {
+            const frame = section.querySelector<HTMLElement>('.site-hero__atelier-frame');
+            const corners = section.querySelectorAll<HTMLElement>('.site-hero__atelier-corner');
+            tl.fromTo(
+                media,
+                { scale: compact ? 1.08 : 1.18 },
+                { scale: 1, duration: 2.35, ease: 'power2.out' },
+                0,
+            );
+            if (frame) {
+                tl.fromTo(
+                    frame,
+                    { scale: 0.92, opacity: 0 },
+                    { scale: 1, opacity: 1, duration: 1.15, ease: 'power3.out' },
+                    0.1,
+                );
+            }
+            if (corners.length > 0) {
+                tl.fromTo(
+                    corners,
+                    { scale: 0, opacity: 0 },
+                    { scale: 1, opacity: 1, duration: 0.7, ease: 'power2.out', stagger: 0.06 },
+                    0.28,
+                );
+            }
+            riseCopy([kickerEl, titleEl, ...support, ctaEl], 0.32, 40);
+            break;
+        }
+        case 'prism': {
+            // Keep media full-bleed — never clip it away (that flashed section black).
+            tl.fromTo(
+                media,
+                { scale: mediaScale },
+                { scale: 1, duration: 2.2, ease: 'power2.out' },
+                0,
+            );
+            if (fx) {
+                tl.fromTo(
+                    fx,
+                    { opacity: 0, clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)' },
+                    {
+                        opacity: 1,
+                        clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
+                        duration: 1.35,
+                        ease: 'power3.inOut',
+                    },
+                    0.08,
+                );
+            }
+            const stack = section.querySelector<HTMLElement>('.site-hero__prism-stack');
+            if (stack) {
+                tl.fromTo(
+                    stack,
+                    { x: compact ? 0 : -36, y: 40, opacity: 0 },
+                    { x: 0, y: 0, opacity: 1, duration: 1.1, ease: 'power3.out' },
+                    0.28,
+                );
+            } else {
+                riseCopy([kickerEl, titleEl, ...support, ctaEl], 0.3);
+            }
+            break;
+        }
+        case 'ember': {
+            const glow = section.querySelector<HTMLElement>('.site-hero__ember-glow');
+            const embers = section.querySelectorAll<HTMLElement>('.site-hero__embers span');
+            tl.fromTo(
+                media,
+                { scale: mediaScale, opacity: 0.65 },
+                { scale: 1, opacity: 1, duration: 2.3, ease: 'power2.out' },
+                0,
+            );
+            if (glow) {
+                tl.fromTo(
+                    glow,
+                    { scale: 0.6, opacity: 0 },
+                    { scale: 1, opacity: 1, duration: 1.4, ease: 'power2.out' },
+                    0.05,
+                );
+            }
+            if (embers.length > 0) {
+                tl.fromTo(
+                    embers,
+                    { scale: 0, opacity: 0 },
+                    { scale: 1, opacity: 1, duration: 0.8, ease: 'power2.out', stagger: 0.07 },
+                    0.25,
+                );
+            }
+            riseCopy([kickerEl, titleEl, ...support, ctaEl], 0.3, 44);
+            break;
+        }
+        case 'horizon': {
+            const rule = section.querySelector<HTMLElement>('.site-hero__horizon-rule');
+            const stack = section.querySelector<HTMLElement>('.site-hero__horizon-stack');
+            tl.fromTo(
+                media,
+                { scale: mediaScale, yPercent: compact ? 4 : 8 },
+                { scale: 1, yPercent: 0, duration: 2.2, ease: 'power2.out' },
+                0,
+            );
+            if (stack) {
+                tl.fromTo(
+                    stack,
+                    { y: 64, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 1.15, ease: 'power3.out' },
+                    0.18,
+                );
+            } else {
+                riseCopy([kickerEl, titleEl, ...support, ctaEl], 0.2);
+            }
+            if (rule) {
+                tl.fromTo(
+                    rule,
+                    { scaleX: 0, opacity: 0 },
+                    { scaleX: 1, opacity: 1, duration: 0.9, ease: 'power2.out' },
+                    0.42,
+                );
+            }
+            break;
+        }
+        case 'sonnet': {
+            const ribbon = section.querySelector<HTMLElement>('.site-hero__side-ribbon');
+            const rule = section.querySelector<HTMLElement>('.site-hero__sonnet-rule');
+            tl.fromTo(
+                media,
+                { scale: mediaScale },
+                { scale: 1, duration: 2.35, ease: 'power2.out' },
+                0,
+            );
+            if (ribbon) {
+                // Opacity only — CSS keeps translateY(-50%) rotate(180deg) for vertical ribbon.
+                tl.fromTo(
+                    ribbon,
+                    { opacity: 0 },
+                    { opacity: 0.8, duration: 1.1, ease: 'power3.out' },
+                    0.15,
+                );
+            }
+            riseCopy([kickerEl, titleEl], 0.22, 48);
+            if (rule) {
+                tl.fromTo(
+                    rule,
+                    { scaleX: 0, opacity: 0 },
+                    { scaleX: 1, opacity: 1, duration: 0.75, ease: 'power2.out' },
+                    0.48,
+                );
+            }
+            riseCopy([...support, ctaEl], 0.52, 36);
+            break;
+        }
+        case 'folio': {
+            const panel = section.querySelector<HTMLElement>('.site-hero__folio-panel');
+            tl.fromTo(
+                media,
+                { scale: compact ? 1.05 : 1.12 },
+                { scale: 1, duration: 2.2, ease: 'power2.out' },
+                0,
+            );
+            if (titleEl) {
+                tl.fromTo(
+                    titleEl,
+                    { y: 80, opacity: 0, clipPath: 'inset(0 0 100% 0)' },
+                    { y: 0, opacity: 1, clipPath: 'inset(0 0 0% 0)', duration: 1.2, ease: 'power3.out' },
+                    0.12,
+                );
+            }
+            if (panel) {
+                tl.fromTo(
+                    panel,
+                    { y: 48, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 1, ease: 'power3.out' },
+                    0.4,
+                );
+            }
+            break;
+        }
+        case 'mirage': {
+            const cols = copy ? Array.from(copy.children) as HTMLElement[] : [];
+            tl.fromTo(
+                media,
+                { scale: mediaScale, xPercent: compact ? 0 : -3 },
+                { scale: 1, xPercent: 0, duration: 2.25, ease: 'power2.out' },
+                0,
+            );
+            if (cols[0]) {
+                tl.fromTo(
+                    cols[0],
+                    { x: compact ? 0 : -48, opacity: 0 },
+                    { x: 0, opacity: 1, duration: 1.1, ease: 'power3.out' },
+                    0.2,
+                );
+            }
+            if (cols[1]) {
+                tl.fromTo(
+                    cols[1],
+                    { x: compact ? 0 : 48, y: compact ? 36 : 0, opacity: 0 },
+                    { x: 0, y: 0, opacity: 1, duration: 1.1, ease: 'power3.out' },
+                    0.32,
+                );
+            }
+            break;
+        }
+        case 'royal': {
+            void stage;
+            tl.fromTo(
+                media,
+                { scale: compact ? 1.08 : 1.14, opacity: 0.55 },
+                { scale: 1, opacity: 1, duration: 2.6, ease: 'power2.out' },
+                0,
+            );
+            if (wash) {
+                tl.fromTo(wash, { opacity: 0.4 }, { opacity: 1, duration: 1.4, ease: 'power1.out' }, 0);
+            }
+            const filigree = section.querySelectorAll<HTMLElement>('.site-hero__filigree');
+            if (filigree.length > 0) {
+                tl.fromTo(
+                    filigree,
+                    { opacity: 0, scale: 0.92 },
+                    { opacity: 1, scale: 1, duration: 1.1, ease: 'power2.out', stagger: 0.08 },
+                    0.2,
+                );
+            }
+            riseCopy([kickerEl, titleEl], 0.28, 40);
+            const royalMsg = section.querySelector<HTMLElement>('.site-hero__royal-message');
+            const royalEvent = section.querySelector<HTMLElement>('.site-hero__royal-event');
+            riseCopy([royalMsg, royalEvent, ctaEl], 0.48, 28);
+            break;
+        }
+        case 'cinema':
+        default: {
+            // Full-bleed photo only — never clip the stage (that flashed empty black
+            // above/below the image while the intro held the entrance at progress 0).
+            void stage;
+            tl.fromTo(
+                media,
+                { scale: compact ? 1.1 : 1.18 },
+                { scale: 1, duration: 2.55, ease: 'power2.out' },
+                0,
+            );
+            if (wash) {
+                tl.fromTo(wash, { opacity: 0.55 }, { opacity: 1, duration: 1.35, ease: 'power1.out' }, 0);
+            }
+            if (fx) {
+                tl.fromTo(
+                    fx,
+                    { opacity: 0, scale: 1.1 },
+                    { opacity: 1, scale: 1, duration: 1.55, ease: 'power2.out' },
+                    0.12,
+                );
+            }
+            if (kickerEl) {
+                tl.fromTo(
+                    kickerEl,
+                    { y: 28, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.85, ease: 'power3.out' },
+                    0.22,
+                );
+            }
+            if (titleEl) {
+                tl.fromTo(
+                    titleEl,
+                    { y: 52, opacity: 0, clipPath: 'inset(0 0 100% 0)' },
+                    { y: 0, opacity: 1, clipPath: 'inset(0 0 0% 0)', duration: 1.2, ease: 'power3.out' },
+                    0.34,
+                );
+            }
+            riseCopy([...support, ctaEl], 0.52, 40);
+            break;
+        }
+    }
+}
+
 export function SiteHeroSection({
     styleId,
     sectionId = 'gh-home',
@@ -316,6 +703,90 @@ export function SiteHeroSection({
     const style = resolveHeroStyleId(styleId);
     const sectionRef = useRef<HTMLElement>(null);
     const mediaRef = useRef<HTMLImageElement>(null);
+    const particlesRef = useRef<HTMLCanvasElement>(null);
+
+    useEffect(() => {
+        if (style !== 'royal') {
+            return;
+        }
+        const canvas = particlesRef.current;
+        if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+            return;
+        }
+
+        type Spark = {
+            x: number;
+            y: number;
+            radius: number;
+            speedY: number;
+            speedX: number;
+            alpha: number;
+            pulse: number;
+        };
+
+        let sparks: Spark[] = [];
+        let frame = 0;
+        let alive = true;
+
+        const resize = () => {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        };
+        resize();
+        window.addEventListener('resize', resize);
+
+        sparks = Array.from({ length: 32 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            radius: Math.random() * 2.2 + 0.7,
+            speedY: -(Math.random() * 0.42 + 0.14),
+            speedX: (Math.random() - 0.5) * 0.38,
+            alpha: Math.random() * 0.65 + 0.25,
+            pulse: Math.random() * Math.PI * 2,
+        }));
+
+        const draw = () => {
+            if (!alive) {
+                return;
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            sparks.forEach((p) => {
+                p.x += p.speedX + Math.sin(p.pulse) * 0.18;
+                p.y += p.speedY;
+                p.pulse += 0.025;
+                if (p.y < -12) {
+                    p.y = canvas.height + 12;
+                }
+                if (p.x < -12) {
+                    p.x = canvas.width + 12;
+                }
+                if (p.x > canvas.width + 12) {
+                    p.x = -12;
+                }
+                const a = Math.max(0.12, Math.min(0.92, p.alpha + Math.sin(p.pulse) * 0.22));
+                const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 3);
+                grad.addColorStop(0, `rgba(255, 240, 184, ${a})`);
+                grad.addColorStop(0.5, `rgba(212, 175, 55, ${a * 0.5})`);
+                grad.addColorStop(1, 'rgba(212, 175, 55, 0)');
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius * 3, 0, Math.PI * 2);
+                ctx.fillStyle = grad;
+                ctx.fill();
+            });
+            frame = window.requestAnimationFrame(draw);
+        };
+        frame = window.requestAnimationFrame(draw);
+
+        return () => {
+            alive = false;
+            window.cancelAnimationFrame(frame);
+            window.removeEventListener('resize', resize);
+        };
+    }, [style]);
 
     useLayoutEffect(() => {
         const section = sectionRef.current;
@@ -328,33 +799,36 @@ export function SiteHeroSection({
         }
 
         gsap.registerPlugin(ScrollTrigger);
+        section.classList.add('site-hero--choreographed');
         const copy = section.querySelector<HTMLElement>('.site-hero__copy');
-        const names = section.querySelector<HTMLElement>('.site-hero__title');
-        const kicker = section.querySelector<HTMLElement>('.site-hero__kicker');
-        const cta = section.querySelector<HTMLElement>('.site-hero__ctas');
+        const stage = section.querySelector<HTMLElement>('.site-hero__stage');
         const scroller = scrollParent(section);
+        const compact = window.matchMedia('(max-width: 767px)').matches && !desktop;
 
-        const introItems = [kicker, names, cta].filter((node): node is HTMLElement => node !== null);
         let entrance: gsap.core.Timeline | null = null;
-        const playEntrance = () => entrance?.restart();
-        const holdEntrance = () => entrance?.pause(0);
+        let handoffTimer = 0;
+        const playEntrance = () => {
+            window.clearTimeout(handoffTimer);
+            // Sync with intro zoom-out settle (~invite-site-reveal 0.92s) — start mid-handoff.
+            const delay = document.querySelector('.invitation-intro, .invite-site-reveal') ? 280 : 0;
+            handoffTimer = window.setTimeout(() => {
+                entrance?.restart();
+            }, delay);
+        };
+        const holdEntrance = () => {
+            window.clearTimeout(handoffTimer);
+            entrance?.pause(0);
+        };
+
         const ctx = gsap.context(() => {
-            entrance = gsap.timeline({ paused: true });
-            const reduced = window.matchMedia('(max-width: 767px)').matches && !desktop;
-            entrance.fromTo(
-                media,
-                { scale: reduced ? 1.04 : 1.12 },
-                { scale: 1, duration: 2.5, ease: 'power2.out' },
-                0,
-            );
-            if (introItems.length > 0) {
-                entrance.fromTo(
-                    introItems,
-                    { y: 72, opacity: 0 },
-                    { y: 0, opacity: 1, duration: 1.15, ease: 'power2.out', stagger: 0.18 },
-                    0.15,
-                );
+            // Guaranteed full-bleed frame — kills HMR / prior clip-path letterbox leftovers.
+            if (stage) {
+                gsap.set(stage, { clearProps: 'clipPath' });
             }
+            gsap.set(media, { clearProps: 'clipPath' });
+
+            entrance = gsap.timeline({ paused: true });
+            buildHeroEntrance(entrance, { style, section, media, stage, copy, compact });
 
             if (document.querySelector('.invitation-intro')) {
                 holdEntrance();
@@ -363,8 +837,9 @@ export function SiteHeroSection({
             }
             window.addEventListener('invite-intro-started', holdEntrance);
             window.addEventListener('invite-intro-opened', playEntrance);
+
             gsap.to(media, {
-                y: () => section.offsetHeight * (window.matchMedia('(max-width: 767px)').matches && !desktop ? 0.08 : 0.28),
+                y: () => section.offsetHeight * (compact ? 0.08 : 0.28),
                 ease: 'none',
                 scrollTrigger: {
                     trigger: section,
@@ -374,9 +849,10 @@ export function SiteHeroSection({
                     scrub: true,
                 },
             });
+
             if (copy) {
                 gsap.to(copy, {
-                    y: -90,
+                    y: compact ? -48 : -90,
                     opacity: 0,
                     ease: 'none',
                     scrollTrigger: {
@@ -388,21 +864,28 @@ export function SiteHeroSection({
                     },
                 });
             }
+
+            // Hard-clear any leftover stage clip from older builds / HMR.
+            if (stage) {
+                gsap.set(stage, { clearProps: 'clipPath' });
+            }
         }, section);
 
         return () => {
+            window.clearTimeout(handoffTimer);
             window.removeEventListener('invite-intro-started', holdEntrance);
             window.removeEventListener('invite-intro-opened', playEntrance);
+            section.classList.remove('site-hero--choreographed');
             ctx.revert();
         };
-    }, [heroSrc, style, framed]);
+    }, [heroSrc, style, framed, desktop]);
 
     return (
         <section
             ref={sectionRef}
             id={sectionId}
             className={cn(
-                'site-hero relative z-[2] w-full bg-black',
+                'site-hero relative z-[2] w-full bg-[#0c0a09]',
                 `site-hero--${style}`,
                 desktop && 'site-hero--desktop',
                 framed && 'site-hero--framed',
@@ -418,7 +901,12 @@ export function SiteHeroSection({
                         !framed && (desktop ? 'min-h-[min(72vh,42rem)]' : 'min-h-[100svh]'),
                     )}
                 />
-                <div className={cn('absolute inset-x-0', desktop ? '-top-[8%] h-[116%]' : 'inset-y-0 h-full')}>
+                <div
+                    className={cn(
+                        'site-hero__media-frame absolute inset-x-0 overflow-hidden',
+                        desktop ? '-top-[8%] h-[116%]' : 'inset-y-0 h-full',
+                    )}
+                >
                     <img
                         ref={(node) => {
                             mediaRef.current = node;
@@ -433,12 +921,42 @@ export function SiteHeroSection({
                         alt={alt}
                         draggable={false}
                         decoding="sync"
-                        className="site-hero__media h-full w-full origin-center object-cover select-none"
+                        className={cn(
+                            'site-hero__media h-full w-full origin-center object-cover select-none',
+                            style === 'royal' && 'site-hero__media--ken',
+                        )}
                         style={mediaStyle}
                     />
                 </div>
                 <div className="site-hero__wash pointer-events-none absolute inset-0" aria-hidden />
                 <div className="site-hero__fx pointer-events-none absolute inset-0" aria-hidden />
+                {style === 'royal' ? (
+                    <>
+                        <canvas
+                            ref={particlesRef}
+                            className="site-hero__royal-particles pointer-events-none absolute inset-0 z-[1] h-full w-full"
+                            aria-hidden
+                        />
+                        <svg
+                            className="site-hero__filigree site-hero__filigree--tl pointer-events-none absolute top-16 left-6 z-[2] hidden h-20 w-20 text-[#d4af37]/40 sm:block"
+                            viewBox="0 0 100 100"
+                            fill="none"
+                            aria-hidden
+                        >
+                            <path d="M4 96 V24 C4 12 12 4 24 4 H96" stroke="currentColor" strokeWidth="1" />
+                            <circle cx="20" cy="20" r="2.5" fill="currentColor" />
+                        </svg>
+                        <svg
+                            className="site-hero__filigree site-hero__filigree--tr pointer-events-none absolute top-16 right-6 z-[2] hidden h-20 w-20 rotate-90 text-[#d4af37]/40 sm:block"
+                            viewBox="0 0 100 100"
+                            fill="none"
+                            aria-hidden
+                        >
+                            <path d="M4 96 V24 C4 12 12 4 24 4 H96" stroke="currentColor" strokeWidth="1" />
+                            <circle cx="20" cy="20" r="2.5" fill="currentColor" />
+                        </svg>
+                    </>
+                ) : null}
                 {style === 'ember' ? (
                     <div className="site-hero__embers pointer-events-none absolute inset-0" aria-hidden>
                         <span /><span /><span /><span /><span /><span />
@@ -480,6 +998,13 @@ export function HeroStyleThumb({ styleId, active }: { styleId: HeroStyleId; acti
             {styleId === 'prism' || styleId === 'mirage' ? <div className="site-hero-thumb__beam absolute inset-0" /> : null}
             {styleId === 'sonnet' ? <div className="site-hero-thumb__side absolute top-3 bottom-3 left-2 w-px bg-white/50" /> : null}
             {styleId === 'folio' ? <div className="site-hero-thumb__folio absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent" /> : null}
+            {styleId === 'royal' ? (
+                <>
+                    <div className="site-hero-thumb__royal-vignette absolute inset-0" />
+                    <span className="site-hero-thumb__royal-corner absolute top-2 left-2 h-4 w-4 border-t border-l border-[#d4af37]/55" />
+                    <span className="site-hero-thumb__royal-corner absolute top-2 right-2 h-4 w-4 border-t border-r border-[#d4af37]/55" />
+                </>
+            ) : null}
             <div
                 className={cn(
                     'site-hero-thumb__type absolute inset-x-0 flex flex-col px-3',

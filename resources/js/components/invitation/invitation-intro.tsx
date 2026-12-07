@@ -23,6 +23,16 @@ import {
     FARMAN_REVEAL_MS,
 } from '@/components/invitation/invitation-intro-farman';
 import {
+    InvitationIntroPeacockFx,
+    PEACOCK_OPEN_MS,
+    PEACOCK_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-peacock';
+import {
+    InvitationIntroRoyalFx,
+    ROYAL_OPEN_MS,
+    ROYAL_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-royal';
+import {
     InvitationIntroOliveFx,
     OLIVE_OPEN_MS,
     OLIVE_REVEAL_MS,
@@ -593,6 +603,8 @@ function IntroCoverCopy({
         styleId === 'lilac' ||
         styleId === 'saree' ||
         styleId === 'farman' ||
+        styleId === 'peacock' ||
+        styleId === 'royal' ||
         styleId === 'olive' ||
         styleId === 'garnet' ||
         styleId === 'ivory'
@@ -896,6 +908,8 @@ function IntroCta({
         styleId === 'lilac' ||
         styleId === 'saree' ||
         styleId === 'farman' ||
+        styleId === 'peacock' ||
+        styleId === 'royal' ||
         styleId === 'olive' ||
         styleId === 'garnet' ||
         styleId === 'ivory'
@@ -1005,11 +1019,21 @@ export function InvitationIntro({
     const isLilac = styleId === 'lilac';
     const isSaree = styleId === 'saree';
     const isFarman = styleId === 'farman';
+    const isPeacock = styleId === 'peacock';
+    const isRoyal = styleId === 'royal';
     const isOlive = styleId === 'olive';
     const isGarnet = styleId === 'garnet';
     const isIvory = styleId === 'ivory';
     const isSpecialtyFx =
-        isTemple || isLilac || isSaree || isFarman || isOlive || isGarnet || isIvory;
+        isTemple ||
+        isLilac ||
+        isSaree ||
+        isFarman ||
+        isPeacock ||
+        isRoyal ||
+        isOlive ||
+        isGarnet ||
+        isIvory;
     const [phase, setPhase] = useState<InvitationIntroPhase>(
         active ? (showPreparing ? 'preparing' : 'cover') : 'done',
     );
@@ -1073,15 +1097,19 @@ export function InvitationIntro({
                 ? SAREE_OPEN_MS
                 : isFarman
                   ? FARMAN_OPEN_MS
-                  : isOlive
-                    ? OLIVE_OPEN_MS
-                    : isGarnet
-                      ? GARNET_OPEN_MS
-                      : isIvory
-                        ? IVORY_OPEN_MS
-                        : compact
-                          ? 950
-                          : 1350;
+                  : isPeacock
+                    ? PEACOCK_OPEN_MS
+                    : isRoyal
+                      ? ROYAL_OPEN_MS
+                      : isOlive
+                        ? OLIVE_OPEN_MS
+                        : isGarnet
+                          ? GARNET_OPEN_MS
+                          : isIvory
+                            ? IVORY_OPEN_MS
+                            : compact
+                              ? 950
+                              : 1350;
         const revealDelay = isTemple
             ? TEMPLE_REVEAL_MS
             : isLilac
@@ -1090,13 +1118,17 @@ export function InvitationIntro({
                 ? SAREE_REVEAL_MS
                 : isFarman
                   ? FARMAN_REVEAL_MS
-                  : isOlive
-                    ? OLIVE_REVEAL_MS
-                    : isGarnet
-                      ? GARNET_REVEAL_MS
-                      : isIvory
-                        ? IVORY_REVEAL_MS
-                        : undefined;
+                  : isPeacock
+                    ? PEACOCK_REVEAL_MS
+                    : isRoyal
+                      ? ROYAL_REVEAL_MS
+                      : isOlive
+                        ? OLIVE_REVEAL_MS
+                        : isGarnet
+                          ? GARNET_REVEAL_MS
+                          : isIvory
+                            ? IVORY_REVEAL_MS
+                            : undefined;
         const revealTimer =
             revealDelay !== undefined && onReveal
                 ? window.setTimeout(() => {
@@ -1130,6 +1162,8 @@ export function InvitationIntro({
         isLilac,
         isSaree,
         isFarman,
+        isPeacock,
+        isRoyal,
         isOlive,
         isGarnet,
         isIvory,
@@ -1233,6 +1267,8 @@ export function InvitationIntro({
                             styleId === 'lilac' ||
                             styleId === 'saree' ||
                             styleId === 'farman' ||
+                            styleId === 'peacock' ||
+                            styleId === 'royal' ||
                             styleId === 'olive' ||
                             styleId === 'garnet' ||
                             styleId === 'ivory'
@@ -1243,6 +1279,8 @@ export function InvitationIntro({
                             (styleId === 'lilac' ||
                                 styleId === 'saree' ||
                                 styleId === 'farman' ||
+                                styleId === 'peacock' ||
+                                styleId === 'royal' ||
                                 styleId === 'olive' ||
                                 styleId === 'garnet' ||
                                 styleId === 'ivory') &&
@@ -1344,6 +1382,24 @@ export function InvitationIntro({
 
                         {styleId === 'farman' ? (
                             <InvitationIntroFarmanFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'peacock' ? (
+                            <InvitationIntroPeacockFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'royal' ? (
+                            <InvitationIntroRoyalFx
                                 content={content}
                                 opening={opening}
                                 compact={compact}
@@ -1566,7 +1622,14 @@ export function InvitationIntro({
                                     : 'px-6'
                                 : pad,
                             isTemple && !compact && !opening && 'cursor-pointer',
-                            (isLilac || isSaree || isFarman || isOlive || isGarnet || isIvory) &&
+                            (isLilac ||
+                                isSaree ||
+                                isFarman ||
+                                isPeacock ||
+                                isRoyal ||
+                                isOlive ||
+                                isGarnet ||
+                                isIvory) &&
                                 !compact &&
                                 'invitation-intro-panel--lilac',
                             opening && 'invitation-intro-panel--opening',
@@ -1799,6 +1862,8 @@ export function InvitationIntroGate({
                         styleId === 'lilac' ||
                         styleId === 'saree' ||
                         styleId === 'farman' ||
+                        styleId === 'peacock' ||
+                        styleId === 'royal' ||
                         styleId === 'olive' ||
                         styleId === 'garnet' ||
                         styleId === 'ivory'

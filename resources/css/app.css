@@ -272,6 +272,12 @@ html.popup-scroll-lock body {
     overscroll-behavior: none;
 }
 
+/* Live invite Lenis — keep native overflow when a modal/intro lock is held. */
+html.lenis-live.doc-scroll-lock,
+html.lenis-live.festive-loader-active {
+    scroll-behavior: auto;
+}
+
 /* Framed site preview scroller — freeze behind RSVP / modal sheets only.
    Do not set touch-action:none — it intermittently eats taps on buttons/icons
    inside the preview after a lightbox/sheet unlock race on some browsers. */
@@ -2930,14 +2936,22 @@ html.dark #app-boot-skeleton {
         }
     }
 
-    .site-gallery__stage {
+    .site-gallery__stage:not(.site-gallery--choreographed) {
         animation: site-gallery-stage-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    .site-gallery__stage > * > button,
-    .site-gallery__stage > * > div > button,
-    .site-gallery__stage .site-gallery-carousel > button {
+    .site-gallery__stage:not(.site-gallery--choreographed) > * > button,
+    .site-gallery__stage:not(.site-gallery--choreographed) > * > div > button,
+    .site-gallery__stage:not(.site-gallery--choreographed) .site-gallery-carousel > button {
         animation: site-gallery-tile-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .site-gallery--choreographed > * > button,
+    .site-gallery--choreographed > * > div > button,
+    .site-gallery--choreographed .site-gallery-carousel > button,
+    .site-gallery--choreographed a {
+        overflow: hidden;
+        will-change: transform, opacity, clip-path;
     }
 
     .site-gallery__stage > * > button:nth-child(1),
@@ -6640,6 +6654,1151 @@ html.dark #app-boot-skeleton {
     }
 }
 
+/* Royal Curtain intro */
+.invitation-intro--royal {
+    --intro-copy: #faf6f0;
+    --intro-copy-soft: rgba(243, 217, 153, 0.88);
+    --intro-copy-body: #faf6f0;
+    --intro-copy-faint: rgba(250, 246, 240, 0.72);
+    --intro-plate: transparent;
+    --intro-plate-edge: transparent;
+    background: radial-gradient(circle at 50% 45%, #3b0b18 0%, #1a060d 58%, #090307 100%);
+}
+.invitation-intro--royal .invitation-intro-panel::before {
+    display: none;
+}
+.invitation-intro--royal .invitation-intro-panel--opening {
+    opacity: 0;
+    pointer-events: none;
+    transform: none;
+    transition: opacity 0.4s ease;
+}
+.invitation-intro--royal .invitation-intro-preparing {
+    background:
+        radial-gradient(ellipse 70% 55% at 50% 42%, rgba(92, 19, 38, 0.55), transparent 70%),
+        #1a060d;
+    color: #faf6f0;
+}
+.invitation-intro--royal.invitation-intro--opening {
+    animation: invitation-intro-royal-exit 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    pointer-events: none;
+}
+
+.invitation-intro-royal {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    perspective: 1400px;
+    background: radial-gradient(circle at 50% 45%, #3b0b18 0%, #1a060d 58%, #090307 100%);
+    color: #faf6f0;
+    -webkit-tap-highlight-color: transparent;
+}
+.invitation-intro-royal--compact {
+    pointer-events: none;
+}
+.invitation-intro-royal--opening {
+    pointer-events: none;
+}
+
+.invitation-intro-royal-rod {
+    position: absolute;
+    top: 0.55rem;
+    left: 4%;
+    right: 4%;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+}
+.invitation-intro-royal-rod-bar {
+    flex: 1 1 auto;
+    height: 7px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f3e0a1 0%, #c49a2e 45%, #7a5a12 100%);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+.invitation-intro-royal-rod-finial {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: radial-gradient(circle at 35% 30%, #fff4c8, #d4af37 55%, #7a5a12);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    flex: 0 0 auto;
+}
+.invitation-intro-royal-rod-finial--left { margin-right: -2px; }
+.invitation-intro-royal-rod-finial--right { margin-left: -2px; }
+
+.invitation-intro-royal-curtain {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 52%;
+    z-index: 2;
+    background:
+        repeating-linear-gradient(
+            90deg,
+            rgba(0, 0, 0, 0.28) 0px,
+            rgba(255, 215, 130, 0.045) 14px,
+            rgba(0, 0, 0, 0.34) 28px,
+            rgba(120, 24, 48, 0.2) 42px
+        ),
+        linear-gradient(160deg, #4a0c1c 0%, #6e142c 38%, #2a0712 100%);
+    box-shadow:
+        inset 0 0 90px rgba(0, 0, 0, 0.72),
+        inset 0 -40px 60px rgba(90, 18, 36, 0.45);
+    transition: transform 1.85s cubic-bezier(0.65, 0, 0.35, 1);
+    will-change: transform;
+}
+.invitation-intro-royal-curtain--left {
+    left: 0;
+    border-right: 3px solid rgba(232, 199, 106, 0.55);
+    clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
+}
+.invitation-intro-royal-curtain--right {
+    right: 0;
+    border-left: 3px solid rgba(232, 199, 106, 0.55);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 4% 100%);
+}
+.invitation-intro-royal-swag {
+    position: absolute;
+    top: 0;
+    left: 8%;
+    right: 8%;
+    height: 18%;
+    background:
+        radial-gradient(ellipse 70% 100% at 50% 0%, rgba(232, 199, 106, 0.22), transparent 70%),
+        linear-gradient(180deg, rgba(20, 4, 10, 0.35), transparent);
+    pointer-events: none;
+}
+.invitation-intro-royal-fringe {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 3;
+    width: 18px;
+    height: 42%;
+    transform: translateX(-50%);
+    background:
+        repeating-linear-gradient(
+            180deg,
+            #e8c76a 0 10px,
+            transparent 10px 16px
+        );
+    opacity: 0.55;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+}
+.invitation-intro-royal--opening .invitation-intro-royal-fringe {
+    opacity: 0;
+}
+.invitation-intro-royal--opening .invitation-intro-royal-curtain--left {
+    transform: translateX(-108%) rotateY(18deg) skewY(1.5deg);
+}
+.invitation-intro-royal--opening .invitation-intro-royal-curtain--right {
+    transform: translateX(108%) rotateY(-18deg) skewY(-1.5deg);
+}
+
+.invitation-intro-royal-particles {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.invitation-intro-royal-top {
+    position: absolute;
+    top: 1.1rem;
+    right: 0;
+    left: 0;
+    z-index: 4;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 0 1.75rem;
+    pointer-events: none;
+}
+
+.invitation-intro-royal-tassel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 1.75rem;
+    transform-origin: top center;
+    animation: invitation-intro-royal-bell 3.4s ease-in-out infinite;
+}
+.invitation-intro-royal-tassel--delay {
+    animation-duration: 4.1s;
+    animation-delay: 0.55s;
+}
+.invitation-intro-royal-tassel-cord {
+    width: 2px;
+    height: 2.4rem;
+    background: linear-gradient(180deg, #f3e0a1, #c49a2e);
+}
+.invitation-intro-royal-tassel-knot {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 999px;
+    background: radial-gradient(circle at 35% 30%, #fff4c8, #d4af37 60%, #8a6412);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.invitation-intro-royal-tassel-fringe {
+    width: 1.15rem;
+    height: 2.1rem;
+    margin-top: -2px;
+    background:
+        repeating-linear-gradient(
+            90deg,
+            #e8c76a 0 2px,
+            transparent 2px 4px
+        ),
+        linear-gradient(180deg, #d4af37, rgba(139, 100, 18, 0.15));
+    clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+    opacity: 0.92;
+}
+
+.invitation-intro-royal-toran {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.85rem 0.35rem 0;
+    text-align: center;
+}
+.invitation-intro-royal-toran-line {
+    margin: 0;
+    font-family: Cinzel, "Cormorant Garamond", Georgia, serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: rgba(243, 217, 153, 0.92);
+}
+
+.invitation-intro-royal-stage {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 36rem;
+    padding: 0 1.5rem;
+    text-align: center;
+    transition:
+        transform 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.9s ease;
+}
+.invitation-intro-royal--opening .invitation-intro-royal-stage {
+    transform: scale(1.18) translateY(-16px);
+    opacity: 0;
+}
+
+.invitation-intro-royal-mandala {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 10rem;
+    height: 10rem;
+    margin-bottom: 0.75rem;
+}
+.invitation-intro-royal-mandala-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.invitation-intro-royal-spin {
+    transform-box: view-box;
+    transform-origin: center;
+    animation: invitation-intro-royal-spin 48s linear infinite;
+}
+.invitation-intro-royal-spin--reverse {
+    animation-name: invitation-intro-royal-spin-reverse;
+    animation-duration: 36s;
+}
+.invitation-intro-royal-crest {
+    stroke-dasharray: 720;
+    stroke-dashoffset: 720;
+    animation: invitation-intro-royal-crest 2.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+.invitation-intro-royal-crest--delay {
+    stroke-dasharray: 520;
+    stroke-dashoffset: 520;
+    animation-duration: 2.4s;
+    animation-delay: 0.45s;
+}
+
+.invitation-intro-royal-kicker {
+    margin: 0 0 0.5rem;
+    font-family: Cinzel, "Cormorant Garamond", serif;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: rgba(249, 231, 178, 0.86);
+}
+.invitation-intro-royal-names {
+    margin: 0 0 0.5rem;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 3rem;
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    background: linear-gradient(
+        110deg,
+        #b88924 8%,
+        #fae6a8 32%,
+        #d4af37 52%,
+        #fff5d1 74%,
+        #b88924 96%
+    );
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: invitation-intro-royal-shimmer 5.5s linear infinite;
+}
+.invitation-intro-royal-rule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 0.5rem 0;
+}
+.invitation-intro-royal-rule-line {
+    width: 4rem;
+    height: 1px;
+}
+.invitation-intro-royal-rule-line--left {
+    background: linear-gradient(90deg, transparent, #e5c16c);
+}
+.invitation-intro-royal-rule-line--right {
+    background: linear-gradient(270deg, transparent, #e5c16c);
+}
+.invitation-intro-royal-rule-gem {
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1px solid #f3d999;
+    background: rgba(229, 193, 108, 0.5);
+    transform: rotate(45deg);
+}
+.invitation-intro-royal-meta {
+    margin: 0.25rem 0 2rem;
+    font-family: Cinzel, "Cormorant Garamond", serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: rgba(250, 246, 240, 0.9);
+}
+.invitation-intro-royal-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.875rem;
+}
+.invitation-intro-royal-wax {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 6.5rem;
+    height: 6.5rem;
+    border: 0;
+    border-radius: 999px;
+    background:
+        radial-gradient(circle at 32% 28%, #7a1f34 0%, #4a0f1e 52%, #2a0812 100%);
+    box-shadow:
+        0 0 0 3px rgba(232, 199, 106, 0.55),
+        0 0 0 7px rgba(74, 15, 30, 0.85),
+        0 14px 36px rgba(0, 0, 0, 0.45),
+        inset 0 0 18px rgba(255, 210, 140, 0.12);
+    color: #faf6f0;
+    cursor: pointer;
+    transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.invitation-intro-royal-wax:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow:
+        0 0 0 3px rgba(243, 224, 161, 0.75),
+        0 0 0 8px rgba(74, 15, 30, 0.9),
+        0 18px 42px rgba(0, 0, 0, 0.5),
+        inset 0 0 22px rgba(255, 210, 140, 0.2);
+}
+.invitation-intro-royal-wax:disabled {
+    cursor: default;
+}
+.invitation-intro-royal-wax-ring {
+    position: absolute;
+    inset: 0.55rem;
+    border: 1px dashed rgba(243, 217, 153, 0.55);
+    border-radius: 999px;
+    pointer-events: none;
+}
+.invitation-intro-royal-wax-mark {
+    position: relative;
+    z-index: 1;
+    font-family: Cinzel, "Cormorant Garamond", serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #f3e0a1;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+.invitation-intro-royal-wax-label {
+    position: relative;
+    z-index: 1;
+    margin-top: 0.2rem;
+    font-family: Cinzel, "Cormorant Garamond", serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(250, 246, 240, 0.88);
+}
+.invitation-intro-royal-hint {
+    font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(243, 217, 153, 0.65);
+}
+
+.invitation-intro-royal-fade {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: invitation-intro-royal-fade 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.invitation-intro-royal-fade--1 { animation-delay: 0.4s; }
+.invitation-intro-royal-fade--2 { animation-delay: 0.85s; }
+.invitation-intro-royal-fade--3 { animation-delay: 1.25s; }
+.invitation-intro-royal-fade--4 { animation-delay: 1.65s; }
+/* Names carry both the entrance and the gold foil sweep. */
+.invitation-intro-royal-names.invitation-intro-royal-fade {
+    animation:
+        invitation-intro-royal-shimmer 5.5s linear infinite,
+        invitation-intro-royal-fade 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.invitation-intro-royal-names.invitation-intro-royal-fade--2 {
+    animation-delay: 0s, 0.85s;
+}
+
+@keyframes invitation-intro-royal-shimmer {
+    0% { background-position: 0% center; }
+    100% { background-position: 220% center; }
+}
+@keyframes invitation-intro-royal-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes invitation-intro-royal-spin-reverse {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+@keyframes invitation-intro-royal-bell {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+}
+@keyframes invitation-intro-royal-crest {
+    to { stroke-dashoffset: 0; }
+}
+@keyframes invitation-intro-royal-fade {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+@keyframes invitation-intro-royal-sheen {
+    0%, 55% { transform: translateX(-160%) rotate(25deg); }
+    100% { transform: translateX(420%) rotate(25deg); }
+}
+@keyframes invitation-intro-royal-exit {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+@media (min-width: 640px) {
+    .invitation-intro-royal-top {
+        padding-inline: 5rem;
+    }
+    .invitation-intro-royal-tassel-cord {
+        height: 3rem;
+    }
+    .invitation-intro-royal-tassel-fringe {
+        height: 2.6rem;
+    }
+    .invitation-intro-royal-toran {
+        padding-top: 1.1rem;
+    }
+    .invitation-intro-royal-toran-line {
+        font-size: 0.85rem;
+    }
+    .invitation-intro-royal-mandala {
+        width: 12rem;
+        height: 12rem;
+    }
+    .invitation-intro-royal-kicker {
+        font-size: 0.72rem;
+    }
+    .invitation-intro-royal-names {
+        font-size: 3.75rem;
+    }
+    .invitation-intro-royal-meta {
+        font-size: 0.875rem;
+    }
+    .invitation-intro-royal-wax {
+        width: 7.25rem;
+        height: 7.25rem;
+    }
+}
+@media (min-width: 768px) {
+    .invitation-intro-royal-names {
+        font-size: 4.5rem;
+    }
+}
+
+.invitation-intro-royal--compact .invitation-intro-royal-rod {
+    top: 0.15rem;
+    left: 6%;
+    right: 6%;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-rod-bar {
+    height: 3px;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-rod-finial {
+    width: 6px;
+    height: 6px;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-fringe {
+    width: 6px;
+    height: 30%;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-top {
+    top: 0.35rem;
+    padding-inline: 0.35rem;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-tassel {
+    width: 0.55rem;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-tassel-cord {
+    height: 0.7rem;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-tassel-knot {
+    width: 0.35rem;
+    height: 0.35rem;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-tassel-fringe {
+    width: 0.45rem;
+    height: 0.7rem;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-toran {
+    padding-top: 0.2rem;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-toran-line {
+    font-size: 0.38rem;
+    letter-spacing: 0.08em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-stage {
+    padding-inline: 0.35rem;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-mandala {
+    width: 2.35rem;
+    height: 2.35rem;
+    margin-bottom: 0.1rem;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-kicker,
+.invitation-intro-royal--compact .invitation-intro-royal-names,
+.invitation-intro-royal--compact .invitation-intro-royal-meta {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-kicker {
+    margin-bottom: 0.05rem;
+    font-size: 0.38rem;
+    letter-spacing: 0.08em;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-names {
+    margin-bottom: 0;
+    font-size: 0.95rem;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-rule {
+    gap: 0.3rem;
+    margin: 0.08rem 0;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-rule-line {
+    width: 1.1rem;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-meta {
+    margin: 0.05rem 0 0.2rem;
+    font-size: 0.38rem;
+    letter-spacing: 0.08em;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-cta {
+    gap: 0.15rem;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-wax {
+    width: 1.7rem;
+    height: 1.7rem;
+    box-shadow:
+        0 0 0 1px rgba(232, 199, 106, 0.55),
+        0 0 0 2px rgba(74, 15, 30, 0.85);
+}
+.invitation-intro-royal--compact .invitation-intro-royal-wax-ring {
+    inset: 0.18rem;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-wax-mark {
+    font-size: 0.4rem;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-wax-label {
+    display: none;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-hint {
+    display: none;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-fade {
+    animation-duration: 0.45s;
+    animation-delay: 0s;
+}
+.invitation-intro-royal--compact .invitation-intro-royal-names.invitation-intro-royal-fade {
+    animation-duration: 5.5s, 0.45s;
+    animation-delay: 0s, 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .invitation-intro-royal-names,
+    .invitation-intro-royal-spin,
+    .invitation-intro-royal-tassel,
+    .invitation-intro-royal-crest,
+    .invitation-intro-royal-fade {
+        animation: none !important;
+    }
+    .invitation-intro-royal-fade {
+        opacity: 1;
+        transform: none;
+    }
+    .invitation-intro-royal-crest {
+        stroke-dashoffset: 0;
+    }
+    .invitation-intro-royal-curtain {
+        transition-duration: 0.2s;
+    }
+    .invitation-intro-royal--opening .invitation-intro-royal-stage {
+        transform: none;
+        transition-duration: 0.2s;
+    }
+    .invitation-intro--royal.invitation-intro--opening {
+        animation-duration: 0.2s;
+    }
+}
+
+/* ========== 0d2. Peacock Courtyard — emerald 3D doors + rose-copper crest ========== */
+.invitation-intro--peacock {
+    --intro-copy: #FBF7F2;
+    --intro-copy-soft: rgba(248, 215, 196, 0.88);
+    --intro-copy-body: #FBF7F2;
+    --intro-copy-faint: rgba(251, 247, 242, 0.72);
+    --intro-plate: transparent;
+    --intro-plate-edge: transparent;
+    background: radial-gradient(circle at 50% 45%, rgba(12, 46, 52, 0.94) 0%, rgba(4, 15, 18, 0.99) 100%);
+}
+.invitation-intro--peacock .invitation-intro-panel::before { display: none; }
+.invitation-intro--peacock .invitation-intro-panel--opening {
+    opacity: 0;
+    pointer-events: none;
+    transform: none;
+    transition: opacity 0.4s ease;
+}
+.invitation-intro--peacock .invitation-intro-preparing {
+    background:
+        radial-gradient(ellipse 70% 55% at 50% 42%, rgba(19, 66, 75, 0.55), transparent 70%),
+        #061518;
+    color: #FBF7F2;
+}
+.invitation-intro--peacock.invitation-intro--opening {
+    animation: invitation-intro-peacock-exit 1.1s ease 1.15s forwards;
+    pointer-events: none;
+}
+
+.invitation-intro-peacock {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    perspective: 2200px;
+    transform-style: preserve-3d;
+    background: radial-gradient(circle at 50% 45%, rgba(12, 46, 52, 0.94) 0%, rgba(4, 15, 18, 0.99) 100%);
+    color: #FBF7F2;
+    -webkit-tap-highlight-color: transparent;
+}
+.invitation-intro-peacock--compact { pointer-events: none; }
+.invitation-intro-peacock--opening { pointer-events: none; }
+
+.invitation-intro-peacock-spill {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(248, 215, 196, 0.38) 0%, rgba(217, 147, 114, 0.12) 45%, transparent 75%);
+    transition: opacity 0.9s ease;
+}
+.invitation-intro-peacock--opening .invitation-intro-peacock-spill { opacity: 1; }
+
+.invitation-intro-peacock-door {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    z-index: 2;
+    backface-visibility: hidden;
+    will-change: transform, box-shadow;
+    transition:
+        transform 1.85s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 1.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.invitation-intro-peacock-door--left {
+    left: 0;
+    transform-origin: left center;
+    background:
+        radial-gradient(circle at 88% 48%, rgba(248, 215, 196, 0.15) 0%, transparent 55%),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0px, rgba(217, 147, 114, 0.03) 22px, rgba(0, 0, 0, 0.24) 44px),
+        linear-gradient(115deg, #051619 0%, #0C2E35 56%, #13424B 100%);
+    border-right: 2px solid rgba(224, 157, 124, 0.72);
+    box-shadow:
+        inset -28px 0 55px rgba(0, 0, 0, 0.75),
+        inset 12px 0 30px rgba(248, 215, 196, 0.06),
+        14px 0 42px rgba(0, 0, 0, 0.88);
+}
+.invitation-intro-peacock-door--right {
+    right: 0;
+    transform-origin: right center;
+    background:
+        radial-gradient(circle at 12% 48%, rgba(248, 215, 196, 0.15) 0%, transparent 55%),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0px, rgba(217, 147, 114, 0.03) 22px, rgba(0, 0, 0, 0.24) 44px),
+        linear-gradient(245deg, #051619 0%, #0C2E35 56%, #13424B 100%);
+    border-left: 2px solid rgba(224, 157, 124, 0.72);
+    box-shadow:
+        inset 28px 0 55px rgba(0, 0, 0, 0.75),
+        inset -12px 0 30px rgba(248, 215, 196, 0.06),
+        -14px 0 42px rgba(0, 0, 0, 0.88);
+}
+.invitation-intro-peacock-door--left::before,
+.invitation-intro-peacock-door--right::before {
+    content: '';
+    position: absolute;
+    top: 5%;
+    bottom: 5%;
+    width: 76%;
+    border: 1px solid rgba(217, 147, 114, 0.34);
+    box-shadow:
+        inset 0 0 28px rgba(0, 0, 0, 0.55),
+        0 0 0 6px rgba(4, 16, 19, 0.5),
+        0 0 0 7px rgba(217, 147, 114, 0.2);
+    border-radius: 1.5rem;
+    pointer-events: none;
+}
+.invitation-intro-peacock-door--left::before { right: 6%; }
+.invitation-intro-peacock-door--right::before { left: 6%; }
+.invitation-intro-peacock--opening .invitation-intro-peacock-door--left {
+    transform: rotateY(-106deg);
+    box-shadow: 45px 0 90px rgba(0, 0, 0, 0.95);
+}
+.invitation-intro-peacock--opening .invitation-intro-peacock-door--right {
+    transform: rotateY(106deg);
+    box-shadow: -45px 0 90px rgba(0, 0, 0, 0.95);
+}
+
+.invitation-intro-peacock-seam {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 3px;
+    z-index: 3;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, transparent 0%, rgba(248, 215, 196, 0.45) 25%, rgba(255, 241, 232, 0.92) 50%, rgba(248, 215, 196, 0.45) 75%, transparent 100%);
+    box-shadow: 0 0 28px 6px rgba(217, 147, 114, 0.35);
+    transition: opacity 0.5s ease;
+}
+.invitation-intro-peacock--opening .invitation-intro-peacock-seam { opacity: 0; }
+
+.invitation-intro-peacock-particles {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.invitation-intro-peacock-top {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 4;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    pointer-events: none;
+}
+.invitation-intro-peacock-bell {
+    width: 3rem;
+    height: 6rem;
+    flex: 0 0 auto;
+    filter: drop-shadow(0 6px 14px rgba(217, 147, 114, 0.45));
+    transform-origin: top center;
+    animation: invitation-intro-peacock-bell 3.8s ease-in-out infinite;
+}
+.invitation-intro-peacock-bell--delay {
+    animation-duration: 4.3s;
+    animation-delay: 0.6s;
+}
+.invitation-intro-peacock-toran {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 1.25rem 0.35rem 0;
+    text-align: center;
+}
+.invitation-intro-peacock-toran-line {
+    margin: 0;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: rgba(235, 182, 154, 0.95);
+}
+
+.invitation-intro-peacock-stage {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 36rem;
+    padding: 0 1.5rem;
+    text-align: center;
+    transition:
+        transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.7s ease,
+        filter 0.7s ease;
+    will-change: transform, opacity;
+}
+.invitation-intro-peacock--opening .invitation-intro-peacock-stage {
+    transform: scale(1.14);
+    opacity: 0;
+    filter: blur(5px);
+}
+
+.invitation-intro-peacock-mandala {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 10rem;
+    height: 10rem;
+    margin-bottom: 0.75rem;
+}
+.invitation-intro-peacock-mandala-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.invitation-intro-peacock-spin {
+    transform-box: view-box;
+    transform-origin: center;
+    animation: invitation-intro-peacock-spin 48s linear infinite;
+}
+.invitation-intro-peacock-spin--reverse {
+    animation-name: invitation-intro-peacock-spin-reverse;
+    animation-duration: 36s;
+}
+.invitation-intro-peacock-crest {
+    stroke-dasharray: 720;
+    stroke-dashoffset: 720;
+    animation: invitation-intro-peacock-crest 2.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+.invitation-intro-peacock-crest--delay {
+    stroke-dasharray: 520;
+    stroke-dashoffset: 520;
+    animation-duration: 2.4s;
+    animation-delay: 0.45s;
+}
+
+.invitation-intro-peacock-kicker {
+    margin: 0 0 0.5rem;
+    font-family: "Plus Jakarta Sans", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: rgba(248, 215, 196, 0.9);
+}
+.invitation-intro-peacock-names {
+    margin: 0 0 0.5rem;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 3rem;
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    background: linear-gradient(110deg, #b86a47 8%, #f8d7c4 32%, #e09d7c 52%, #fff1e8 74%, #b86a47 96%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: invitation-intro-peacock-shimmer 5.5s linear infinite;
+}
+.invitation-intro-peacock-rule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 0.5rem 0;
+}
+.invitation-intro-peacock-rule-line { width: 4rem; height: 1px; }
+.invitation-intro-peacock-rule-line--left { background: linear-gradient(90deg, transparent, #D99372); }
+.invitation-intro-peacock-rule-line--right { background: linear-gradient(270deg, transparent, #D99372); }
+.invitation-intro-peacock-rule-gem {
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1px solid #EBB69A;
+    background: rgba(217, 147, 114, 0.5);
+    transform: rotate(45deg);
+}
+.invitation-intro-peacock-meta {
+    margin: 0.25rem 0 2rem;
+    font-family: Cinzel, "Cormorant Garamond", serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: rgba(251, 247, 242, 0.9);
+}
+.invitation-intro-peacock-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.875rem;
+}
+.invitation-intro-peacock-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+    overflow: hidden;
+    padding: 1rem 2rem;
+    border: 1px solid rgba(235, 182, 154, 0.9);
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(10, 40, 46, 0.95), rgba(19, 63, 70, 0.95), rgba(10, 40, 46, 0.95));
+    box-shadow: 0 0 32px rgba(212, 175, 55, 0.32), inset 0 0 16px rgba(212, 175, 55, 0.18);
+    color: #FBF7F2;
+    font-family: Cinzel, "Cormorant Garamond", serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.invitation-intro-peacock-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 0 48px rgba(212, 175, 55, 0.6), inset 0 0 22px rgba(212, 175, 55, 0.35);
+}
+.invitation-intro-peacock-btn:hover .invitation-intro-peacock-btn-seal { transform: scale(1.1); }
+.invitation-intro-peacock-btn:disabled { cursor: default; }
+.invitation-intro-peacock-btn::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: 0;
+    width: 45%;
+    height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255, 245, 200, 0.55), transparent);
+    transform: translateX(-160%) rotate(25deg);
+    animation: invitation-intro-peacock-sheen 3.8s infinite;
+    pointer-events: none;
+}
+.invitation-intro-peacock-btn-seal,
+.invitation-intro-peacock-btn-label { position: relative; z-index: 1; }
+.invitation-intro-peacock-btn-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    background: #D99372;
+    color: #0A282E;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.18);
+    transition: transform 0.3s ease;
+}
+.invitation-intro-peacock-btn-seal svg { width: 0.875rem; height: 0.875rem; }
+.invitation-intro-peacock-hint {
+    font-family: "Plus Jakarta Sans", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(235, 182, 154, 0.75);
+}
+
+.invitation-intro-peacock-fade {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: invitation-intro-peacock-fade 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.invitation-intro-peacock-fade--1 { animation-delay: 0.4s; }
+.invitation-intro-peacock-fade--2 { animation-delay: 0.85s; }
+.invitation-intro-peacock-fade--3 { animation-delay: 1.25s; }
+.invitation-intro-peacock-fade--4 { animation-delay: 1.65s; }
+.invitation-intro-peacock-names.invitation-intro-peacock-fade {
+    animation:
+        invitation-intro-peacock-shimmer 5.5s linear infinite,
+        invitation-intro-peacock-fade 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.invitation-intro-peacock-names.invitation-intro-peacock-fade--2 { animation-delay: 0s, 0.85s; }
+
+@keyframes invitation-intro-peacock-shimmer {
+    0% { background-position: 0% center; }
+    100% { background-position: 220% center; }
+}
+@keyframes invitation-intro-peacock-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes invitation-intro-peacock-spin-reverse {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+@keyframes invitation-intro-peacock-bell {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+}
+@keyframes invitation-intro-peacock-crest { to { stroke-dashoffset: 0; } }
+@keyframes invitation-intro-peacock-fade {
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes invitation-intro-peacock-sheen {
+    0%, 55% { transform: translateX(-160%) rotate(25deg); }
+    100% { transform: translateX(420%) rotate(25deg); }
+}
+@keyframes invitation-intro-peacock-exit {
+    to { opacity: 0; visibility: hidden; }
+}
+
+@media (min-width: 640px) {
+    .invitation-intro-peacock-top { padding-inline: 5rem; }
+    .invitation-intro-peacock-bell { width: 4rem; height: 8rem; }
+    .invitation-intro-peacock-toran { padding-top: 1.75rem; }
+    .invitation-intro-peacock-toran-line { font-size: 0.875rem; }
+    .invitation-intro-peacock-mandala { width: 12rem; height: 12rem; }
+    .invitation-intro-peacock-kicker { font-size: 0.75rem; }
+    .invitation-intro-peacock-names { font-size: 3.75rem; }
+    .invitation-intro-peacock-meta,
+    .invitation-intro-peacock-btn { font-size: 0.875rem; }
+}
+@media (min-width: 768px) {
+    .invitation-intro-peacock-names { font-size: 4.5rem; }
+}
+
+.invitation-intro-peacock--compact .invitation-intro-peacock-top { padding-inline: 0.35rem; }
+.invitation-intro-peacock--compact .invitation-intro-peacock-bell { width: 1.15rem; height: 2.3rem; }
+.invitation-intro-peacock--compact .invitation-intro-peacock-toran { padding-top: 0.28rem; }
+.invitation-intro-peacock--compact .invitation-intro-peacock-toran-line {
+    font-size: 0.38rem;
+    letter-spacing: 0.08em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.invitation-intro-peacock--compact .invitation-intro-peacock-stage { padding-inline: 0.35rem; }
+.invitation-intro-peacock--compact .invitation-intro-peacock-mandala {
+    width: 2.35rem;
+    height: 2.35rem;
+    margin-bottom: 0.1rem;
+}
+.invitation-intro-peacock--compact .invitation-intro-peacock-kicker,
+.invitation-intro-peacock--compact .invitation-intro-peacock-names,
+.invitation-intro-peacock--compact .invitation-intro-peacock-meta {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.invitation-intro-peacock--compact .invitation-intro-peacock-kicker {
+    margin-bottom: 0.05rem;
+    font-size: 0.38rem;
+    letter-spacing: 0.12em;
+}
+.invitation-intro-peacock--compact .invitation-intro-peacock-names {
+    margin-bottom: 0;
+    font-size: 0.95rem;
+}
+.invitation-intro-peacock--compact .invitation-intro-peacock-rule { gap: 0.3rem; margin: 0.08rem 0; }
+.invitation-intro-peacock--compact .invitation-intro-peacock-rule-line { width: 1.1rem; }
+.invitation-intro-peacock--compact .invitation-intro-peacock-meta {
+    margin: 0.05rem 0 0.2rem;
+    font-size: 0.38rem;
+    letter-spacing: 0.08em;
+}
+.invitation-intro-peacock--compact .invitation-intro-peacock-cta { gap: 0.15rem; }
+.invitation-intro-peacock--compact .invitation-intro-peacock-btn {
+    gap: 0.25rem;
+    padding: 0.2rem 0.45rem;
+    font-size: 0.38rem;
+    letter-spacing: 0.08em;
+    box-shadow: none;
+}
+.invitation-intro-peacock--compact .invitation-intro-peacock-btn::after { animation: none; }
+.invitation-intro-peacock--compact .invitation-intro-peacock-btn-seal { width: 0.7rem; height: 0.7rem; }
+.invitation-intro-peacock--compact .invitation-intro-peacock-btn-seal svg { width: 0.4rem; height: 0.4rem; }
+.invitation-intro-peacock--compact .invitation-intro-peacock-hint { display: none; }
+.invitation-intro-peacock--compact .invitation-intro-peacock-fade {
+    animation-duration: 0.45s;
+    animation-delay: 0s;
+}
+.invitation-intro-peacock--compact .invitation-intro-peacock-names.invitation-intro-peacock-fade {
+    animation-duration: 5.5s, 0.45s;
+    animation-delay: 0s, 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .invitation-intro-peacock-names,
+    .invitation-intro-peacock-spin,
+    .invitation-intro-peacock-bell,
+    .invitation-intro-peacock-btn::after,
+    .invitation-intro-peacock-crest,
+    .invitation-intro-peacock-fade {
+        animation: none !important;
+    }
+    .invitation-intro-peacock-fade { opacity: 1; transform: none; }
+    .invitation-intro-peacock-crest { stroke-dashoffset: 0; }
+    .invitation-intro-peacock-door { transition-duration: 0.2s; }
+    .invitation-intro-peacock--opening .invitation-intro-peacock-stage {
+        transform: none;
+        filter: none;
+        transition-duration: 0.2s;
+    }
+    .invitation-intro--peacock.invitation-intro--opening { animation-duration: 0.2s; animation-delay: 0s; }
+}
+
 /* ========== 0e. Olive Garden Seal — sage emboss peel → cream curtains → live event ========== */
 .invitation-intro--olive {
     --intro-copy: #3d3226;
@@ -9202,17 +10361,24 @@ html.dark #app-boot-skeleton {
 .site-hero__wash {
     background: linear-gradient(to bottom, rgba(0,0,0,0.4), rgba(0,0,0,0.25), rgba(0,0,0,0.7));
 }
-.site-hero__copy .site-hero__kicker {
+/* CSS entrances only when GSAP choreography is off (reduced-motion / no JS path). */
+.site-hero:not(.site-hero--choreographed) .site-hero__copy .site-hero__kicker {
     animation: site-hero-kicker-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.site-hero__copy .site-hero__title,
-.site-hero__copy p:not(.site-hero__kicker),
-.site-hero__ctas {
+.site-hero:not(.site-hero--choreographed) .site-hero__copy .site-hero__title,
+.site-hero:not(.site-hero--choreographed) .site-hero__copy p:not(.site-hero__kicker),
+.site-hero:not(.site-hero--choreographed) .site-hero__ctas {
     animation: site-hero-copy-in 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.site-hero__copy .site-hero__title { animation-delay: 0.12s; }
-.site-hero__copy p:not(.site-hero__kicker) { animation-delay: 0.22s; }
-.site-hero__ctas { animation-delay: 0.34s; }
+.site-hero:not(.site-hero--choreographed) .site-hero__copy .site-hero__title { animation-delay: 0.12s; }
+.site-hero:not(.site-hero--choreographed) .site-hero__copy p:not(.site-hero__kicker) { animation-delay: 0.22s; }
+.site-hero:not(.site-hero--choreographed) .site-hero__ctas { animation-delay: 0.34s; }
+
+.site-hero--choreographed .site-hero__media,
+.site-hero--choreographed .site-hero__copy,
+.site-hero--choreographed .site-hero__stage {
+    will-change: transform, opacity, clip-path;
+}
 
 /* Cinema glow */
 .site-hero--cinema .site-hero__wash {
@@ -9224,6 +10390,14 @@ html.dark #app-boot-skeleton {
     background: radial-gradient(circle at 50% 40%, rgba(255,255,255,0.18), transparent 48%);
     animation: site-hero-spotlight 7s ease-in-out infinite;
     mix-blend-mode: soft-light;
+}
+/* Never leave a clipped stage — empty bands used to flash section background. */
+.site-hero--choreographed .site-hero__stage {
+    clip-path: none !important;
+}
+.site-hero__media-frame {
+    /* Crop ken-burns overflow without exposing page chrome above/below. */
+    inset-inline: 0;
 }
 
 /* Horizon line */
@@ -9237,6 +10411,8 @@ html.dark #app-boot-skeleton {
     transform-origin: left center;
     background: linear-gradient(90deg, rgba(255,255,255,0.95), rgba(255,255,255,0.15));
     box-shadow: 0 0 18px rgba(255,236,210,0.45);
+}
+.site-hero--horizon:not(.site-hero--choreographed) .site-hero__horizon-rule {
     animation: site-hero-rule-draw 1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
 }
 .site-hero--horizon .site-hero__copy--horizon:not(.mx-auto) .site-hero__horizon-rule {
@@ -9386,7 +10562,10 @@ html.dark #app-boot-skeleton {
 .site-hero__sonnet-rule {
     width: 3.5rem;
     height: 1px;
+    transform-origin: center;
     background: linear-gradient(90deg, transparent, rgba(255,255,255,0.85), transparent);
+}
+.site-hero--sonnet:not(.site-hero--choreographed) .site-hero__sonnet-rule {
     animation: site-hero-rule-draw 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
 
@@ -9450,14 +10629,14 @@ html.dark #app-boot-skeleton {
         radial-gradient(ellipse at 50% 40%, rgba(255,255,255,0.1), transparent 55%),
         linear-gradient(to bottom, rgba(0,0,0,0.35), rgba(0,0,0,0.22), rgba(0,0,0,0.72));
 }
-.site-hero--cascade .site-hero__cascade-line {
+.site-hero--cascade:not(.site-hero--choreographed) .site-hero__cascade-line {
     animation: site-hero-cascade-line 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.site-hero--cascade .site-hero__cascade-line:nth-child(1) { animation-delay: 0.05s; }
-.site-hero--cascade .site-hero__cascade-line:nth-child(2) { animation-delay: 0.16s; }
-.site-hero--cascade .site-hero__cascade-line:nth-child(3) { animation-delay: 0.28s; }
-.site-hero--cascade .site-hero__cascade-line:nth-child(4) { animation-delay: 0.38s; }
-.site-hero--cascade .site-hero__cascade-line:nth-child(5) { animation-delay: 0.48s; }
+.site-hero--cascade:not(.site-hero--choreographed) .site-hero__cascade-line:nth-child(1) { animation-delay: 0.05s; }
+.site-hero--cascade:not(.site-hero--choreographed) .site-hero__cascade-line:nth-child(2) { animation-delay: 0.16s; }
+.site-hero--cascade:not(.site-hero--choreographed) .site-hero__cascade-line:nth-child(3) { animation-delay: 0.28s; }
+.site-hero--cascade:not(.site-hero--choreographed) .site-hero__cascade-line:nth-child(4) { animation-delay: 0.38s; }
+.site-hero--cascade:not(.site-hero--choreographed) .site-hero__cascade-line:nth-child(5) { animation-delay: 0.48s; }
 
 .site-hero-thumb--ember .site-hero-thumb__wash {
     background:
@@ -9469,6 +10648,81 @@ html.dark #app-boot-skeleton {
 }
 .site-hero-thumb--cascade .site-hero-thumb__wash {
     background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.55));
+}
+
+/* Royal cinematic hero — from traditional celebration reference (hero only; no countdown/header) */
+.site-hero--royal .site-hero__wash {
+    background: radial-gradient(
+        circle at 50% 45%,
+        rgba(9, 13, 22, 0.32) 0%,
+        rgba(9, 13, 22, 0.78) 72%,
+        #090d16 100%
+    );
+}
+.site-hero--royal .site-hero__media {
+    opacity: 0.55;
+}
+.site-hero--royal .site-hero__media--ken {
+    animation: site-hero-royal-ken 26s ease-in-out infinite alternate;
+    will-change: transform;
+}
+.site-hero--royal.site-hero--choreographed .site-hero__media {
+    opacity: 1;
+}
+@keyframes site-hero-royal-ken {
+    0% { transform: scale(1.02) translate(0, 0); }
+    100% { transform: scale(1.11) translate(-1%, -1%); }
+}
+.site-hero__royal-title {
+    background: linear-gradient(
+        110deg,
+        #b88924 8%,
+        #fae6a8 32%,
+        #d4af37 52%,
+        #fff5d1 74%,
+        #b88924 96%
+    );
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: site-hero-royal-shimmer 5.5s linear infinite;
+}
+@keyframes site-hero-royal-shimmer {
+    0% { background-position: 0% center; }
+    100% { background-position: 220% center; }
+}
+.site-hero__royal-event span + span::before {
+    content: '';
+    display: inline-block;
+    width: 0.35rem;
+    height: 0.35rem;
+    margin-right: 0.75rem;
+    margin-left: 0.15rem;
+    vertical-align: 0.15em;
+    rotate: 45deg;
+    background: #d4af37;
+}
+.site-hero--royal .site-hero__ctas .inline-flex:first-child {
+    background: #d4af37;
+    color: #090d16;
+}
+.site-hero-thumb--royal .site-hero-thumb__wash {
+    background: radial-gradient(circle at 50% 45%, rgba(9, 13, 22, 0.2), rgba(9, 13, 22, 0.75));
+}
+.site-hero-thumb--royal .site-hero-thumb__royal-vignette {
+    background: radial-gradient(circle at 50% 40%, transparent 30%, rgba(9, 13, 22, 0.55) 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-hero--royal .site-hero__media--ken,
+    .site-hero__royal-title {
+        animation: none !important;
+    }
+    .site-hero__royal-title {
+        color: #d4af37;
+        -webkit-text-fill-color: #d4af37;
+        background: none;
+    }
 }
 
 /* Header nav styles */
@@ -10244,10 +11498,27 @@ html.dark #app-boot-skeleton {
     bottom: 0;
     left: 0;
     width: 1px;
-    background: color-mix(in oklab, var(--w-accent) 25%, transparent);
+    background: linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--w-accent) 55%, transparent),
+        color-mix(in oklab, var(--w-accent) 22%, transparent)
+    );
     transform: scaleY(0);
     transform-origin: top center;
     pointer-events: none;
+    will-change: transform;
+}
+
+.site-journey--choreographed .site-itinerary-stop,
+.site-journey--choreographed .site-venue-card,
+.site-journey--choreographed .site-schedule-moment {
+    overflow: visible;
+    clip-path: none;
+}
+
+.site-journey--choreographed .site-itinerary-stop__media,
+.site-journey--choreographed .site-venue-card > .group {
+    will-change: transform, opacity;
 }
 
 .site-itinerary-stop__dot {

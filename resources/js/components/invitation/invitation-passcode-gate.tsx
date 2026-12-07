@@ -19,7 +19,15 @@ export type InvitationPasscodeGateProps = {
     };
 };
 
-const DARK_INTRO_STYLES: IntroStyleId[] = ['temple', 'noir', 'velvet', 'vault', 'celeste'];
+const DARK_INTRO_STYLES: IntroStyleId[] = [
+    'peacock',
+    'royal',
+    'temple',
+    'noir',
+    'velvet',
+    'vault',
+    'celeste',
+];
 
 function GateCartoons() {
     return (

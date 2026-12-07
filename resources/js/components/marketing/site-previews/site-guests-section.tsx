@@ -1,5 +1,6 @@
 import { Users } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import { useFadeUp } from '@/components/marketing/site-previews/use-fade-up';
 import { usePreviewLive } from '@/components/marketing/site-previews/preview-live';
 import { SiteSectionChrome } from '@/components/marketing/site-previews/site-section-chrome';
 import { SiteSectionGate } from '@/components/marketing/site-previews/site-section-note';
@@ -78,6 +79,8 @@ export function SiteGuestsSection({
     sectionId?: string;
 }) {
     const ui = useInvitationCopy();
+    const listRef = useRef<HTMLUListElement>(null);
+    useFadeUp(listRef, '.site-guest-card');
 
     return (
         <SiteSectionGate sectionKey="guests" desktop={desktop} sectionId={sectionId}>
@@ -97,6 +100,7 @@ export function SiteGuestsSection({
                         }
                     />
                     <ul
+                        ref={listRef}
                         className={cn(
                             'site-guests-section__list mx-auto mt-10 max-w-md space-y-2.5',
                             desktop && 'max-w-none grid grid-cols-2 gap-3.5 space-y-0',
@@ -105,12 +109,7 @@ export function SiteGuestsSection({
                         {guests.map((guest, index) => (
                             <li
                                 key={guest.id || `${guest.name}-${index}`}
-                                data-preview-reveal
-                                className={cn(
-                                    'site-guest-card preview-reveal',
-                                    statusTone(guest.status),
-                                )}
-                                style={{ ['--reveal-delay' as string]: `${index * 70}ms` }}
+                                className={cn('site-guest-card', statusTone(guest.status))}
                             >
                                 <div className="flex min-w-0 items-center gap-3">
                                     <span className="site-guest-card__avatar" aria-hidden>

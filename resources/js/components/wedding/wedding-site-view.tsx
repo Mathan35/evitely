@@ -15,6 +15,7 @@ import { PlatformBrandBadge, shouldHidePlatformBrand } from '@/components/platfo
 import { NamedGuestRibbon } from '@/components/wedding/named-guest-ribbon';
 import { WeddingExperience } from '@/components/wedding/wedding-experience';
 import type { EditorDevice } from '@/components/studio/editor-modules';
+import { useLiveLenis } from '@/hooks/use-live-lenis';
 import { useViewportPreviewDevice } from '@/hooks/use-viewport-preview-device';
 import { resolveIntroStyleId } from '@/lib/invitation-intro-styles';
 import { revealInviteMusic } from '@/lib/invite-music-reveal';
@@ -63,6 +64,9 @@ export function WeddingSiteView({
     const useGallery = Boolean(galleryDesign && galleryDesign.kind === 'link' && wedding.invitation_mode !== 'card');
     const hidePlatformBrand = shouldHidePlatformBrand(wedding.site_billing);
     const createCtaUrl = wedding.create_cta_url || '/register';
+
+    // Live guest pages only — editor device frames keep native scroll.
+    useLiveLenis(!framed);
 
     const localeOptions = useMemo(() => weddingLocaleOptions(wedding), [wedding]);
     const [activeLocale, setActiveLocale] = useState(

@@ -19,7 +19,7 @@ export type SiteVenueBlock = {
 
 export function MapLabel({ children }: { children: ReactNode }) {
     return (
-        <p className="absolute inset-x-0 top-[38%] px-4 text-center font-serif text-[clamp(1.6rem,4vw,2rem)] leading-tight text-white drop-shadow-[0_2px_14px_rgba(12,10,8,0.65)]">
+        <p className="site-itinerary-stop__venue-chip pointer-events-none absolute inset-x-3 bottom-3 z-[1] truncate rounded-full bg-black/45 px-3.5 py-1.5 text-center text-[11px] tracking-[0.14em] text-white/95 uppercase backdrop-blur-[6px] sm:text-[12px]">
             {children}
         </p>
     );
@@ -37,7 +37,7 @@ export function ItineraryStop({
     return (
         <article
             data-preview-reveal
-            className={cn('site-itinerary-stop preview-reveal relative pb-12', desktop && 'pb-2')}
+            className={cn('site-itinerary-stop preview-reveal relative overflow-visible pb-10', desktop && 'pb-4')}
         >
             {desktop ? null : (
                 <span className="site-itinerary-stop__dot" aria-hidden />
@@ -48,12 +48,11 @@ export function ItineraryStop({
                     alt=""
                     className="preview-zoom-media aspect-16/10 w-full object-cover transition duration-700 group-hover:scale-[1.04]"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/15" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" />
                 {overlay}
-                <span className="site-itinerary-stop__time-chip absolute top-3 left-3">{venue.time}</span>
+                <span className="site-itinerary-stop__time-chip absolute top-3 left-3 z-[1]">{venue.time}</span>
             </div>
-            <p className="mt-5 text-[10px] tracking-[0.28em] text-[var(--w-accent)] uppercase">{venue.time}</p>
-            <h4 className="mt-2 font-serif text-[2rem] leading-tight font-light tracking-tight text-[var(--w-ink)]">
+            <h4 className="mt-5 font-serif text-[2rem] leading-tight font-light tracking-tight text-[var(--w-ink)]">
                 {venue.title}
             </h4>
             <p className="mt-2 text-[17px] text-[var(--w-ink)]">{venue.name}</p>
@@ -161,26 +160,130 @@ function useSectionReveal(selector: string) {
         gsap.registerPlugin(ScrollTrigger);
         const editor = Boolean(section.closest('[data-editor-preview], .editor-live-preview'));
         const scroller = editor ? scrollParent(section) : null;
-        const blocks = section.querySelectorAll<HTMLElement>(selector);
+        const blocks = Array.from(section.querySelectorAll<HTMLElement>(selector));
         const ctx = gsap.context(() => {
-            blocks.forEach((block) => {
+            section.classList.add('site-journey--choreographed');
+
+            blocks.forEach((block, index) => {
+                const isMoment = block.classList.contains('site-schedule-moment');
+                const isStop = block.classList.contains('site-itinerary-stop');
+                const isVenue = block.classList.contains('site-venue-card');
+                const media = block.querySelector<HTMLElement>('.site-itinerary-stop__media, .site-venue-card > .group');
+                const dot = block.querySelector<HTMLElement>('.site-itinerary-stop__dot');
+                const delay = Math.min(index * 0.03, 0.12);
+
+                // Never leave clip-path on the card body — that cropped titles under the photos.
+                gsap.set(block, { clearProps: 'clipPath' });
+                if (media) {
+                    gsap.set(media, { clearProps: 'clipPath' });
+                }
+
+                if (isMoment) {
+                    gsap.fromTo(
+                        block,
+                        { opacity: 0, y: 18 },
+                        {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.5,
+                            delay,
+                            ease: 'power2.out',
+                            scrollTrigger: {
+                                trigger: block,
+                                scroller: scroller ?? undefined,
+                                start: 'top 92%',
+                                once: true,
+                            },
+                            immediateRender: false,
+                        },
+                    );
+                    return;
+                }
+
                 gsap.fromTo(
                     block,
-                    { opacity: 0, y: 24 },
+                    { opacity: 0, y: isStop ? 24 : 20 },
                     {
                         opacity: 1,
                         y: 0,
-                        duration: 0.8,
-                        ease: 'power3.out',
+                        duration: 0.55,
+                        delay,
+                        ease: 'power2.out',
                         scrollTrigger: {
                             trigger: block,
                             scroller: scroller ?? undefined,
-                            start: 'top 88%',
+                            start: 'top 90%',
                             once: true,
                         },
                         immediateRender: false,
                     },
                 );
+
+                if (media) {
+                    gsap.fromTo(
+                        media,
+                        { opacity: 0.72, y: 12 },
+                        {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.6,
+                            delay: delay + 0.04,
+                            ease: 'power2.out',
+                            scrollTrigger: {
+                                trigger: block,
+                                scroller: scroller ?? undefined,
+                                start: 'top 90%',
+                                once: true,
+                            },
+                            immediateRender: false,
+                        },
+                    );
+                }
+
+                if (dot) {
+                    gsap.fromTo(
+                        dot,
+                        { scale: 0.6, opacity: 0 },
+                        {
+                            scale: 1,
+                            opacity: 1,
+                            duration: 0.4,
+                            delay: delay + 0.08,
+                            ease: 'power2.out',
+                            scrollTrigger: {
+                                trigger: block,
+                                scroller: scroller ?? undefined,
+                                start: 'top 90%',
+                                once: true,
+                            },
+                            immediateRender: false,
+                        },
+                    );
+                }
+
+                if (isVenue) {
+                    const qr = block.querySelector<HTMLElement>('.site-venue-card__qr');
+                    if (qr) {
+                        gsap.fromTo(
+                            qr,
+                            { opacity: 0, scale: 0.92 },
+                            {
+                                opacity: 1,
+                                scale: 1,
+                                duration: 0.45,
+                                delay: delay + 0.1,
+                                ease: 'power2.out',
+                                scrollTrigger: {
+                                    trigger: block,
+                                    scroller: scroller ?? undefined,
+                                    start: 'top 90%',
+                                    once: true,
+                                },
+                                immediateRender: false,
+                            },
+                        );
+                    }
+                }
             });
 
             section.querySelectorAll<HTMLElement>('.site-itinerary-rail').forEach((rail) => {
@@ -191,6 +294,7 @@ function useSectionReveal(selector: string) {
                     line.setAttribute('aria-hidden', 'true');
                     rail.prepend(line);
                 }
+                gsap.set(line, { transformOrigin: 'top center', scaleY: 0 });
                 gsap.fromTo(
                     line,
                     { scaleY: 0 },
@@ -200,9 +304,9 @@ function useSectionReveal(selector: string) {
                         scrollTrigger: {
                             trigger: rail,
                             scroller: scroller ?? undefined,
-                            start: 'top 80%',
-                            end: 'bottom 55%',
-                            scrub: true,
+                            start: 'top 75%',
+                            end: 'bottom 45%',
+                            scrub: 0.65,
                         },
                     },
                 );
@@ -214,7 +318,17 @@ function useSectionReveal(selector: string) {
                 const opacity = Number.parseFloat(window.getComputedStyle(block).opacity);
                 const top = block.getBoundingClientRect().top;
                 if (opacity < 0.05 && top < window.innerHeight * 0.92) {
-                    gsap.set(block, { opacity: 1, y: 0 });
+                    gsap.set(block, { opacity: 1, y: 0, clearProps: 'clipPath' });
+                    const media = block.querySelector<HTMLElement>(
+                        '.site-itinerary-stop__media, .site-venue-card > .group',
+                    );
+                    if (media) {
+                        gsap.set(media, { opacity: 1, y: 0, clearProps: 'clipPath' });
+                    }
+                    const dot = block.querySelector<HTMLElement>('.site-itinerary-stop__dot');
+                    if (dot) {
+                        gsap.set(dot, { opacity: 1, scale: 1 });
+                    }
                 }
             });
         };
@@ -228,6 +342,7 @@ function useSectionReveal(selector: string) {
         return () => {
             window.removeEventListener('invite-intro-opened', onOpened);
             window.clearTimeout(safety);
+            section.classList.remove('site-journey--choreographed');
             ctx.revert();
         };
     }, [selector]);

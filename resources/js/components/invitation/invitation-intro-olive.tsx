@@ -1,4 +1,4 @@
-﻿import { useState, type PointerEvent as ReactPointerEvent } from 'react';
+﻿import { useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import type { InvitationIntroContent } from '@/components/invitation/invitation-intro';
 import { cn } from '@/lib/utils';
 
@@ -11,6 +11,7 @@ export const OLIVE_OPEN_MS = 2400;
 export const OLIVE_REVEAL_MS = 380;
 
 type Ripple = { id: number; x: number; y: number; kind: 'tap' | 'burst' };
+type SealPointerLike = ReactPointerEvent<HTMLElement> | ReactMouseEvent<HTMLElement>;
 
 /** Refined gold medallion — idle halo + tap/burst ripples. */
 function OliveSealButton({
@@ -26,7 +27,7 @@ function OliveSealButton({
 }) {
     const [ripples, setRipples] = useState<Ripple[]>([]);
 
-    function spawnRipple(event: ReactPointerEvent<HTMLElement>, kind: Ripple['kind']): void {
+    function spawnRipple(event: SealPointerLike, kind: Ripple['kind']): void {
         const rect = event.currentTarget.getBoundingClientRect();
         const id = event.timeStamp + (kind === 'burst' ? 1 : 0);
         const x = event.clientX - rect.left;

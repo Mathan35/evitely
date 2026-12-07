@@ -9,6 +9,7 @@ export const HERO_STYLE_IDS = [
     'folio',
     'mirage',
     'cascade',
+    'royal',
 ] as const;
 
 export type HeroStyleId = (typeof HERO_STYLE_IDS)[number];
@@ -70,6 +71,11 @@ export const HERO_STYLE_OPTIONS: HeroStyleOption[] = [
         id: 'cascade',
         label: 'Cascade rise',
         description: 'Staggered line rise through a soft parallax haze',
+    },
+    {
+        id: 'royal',
+        label: 'Royal cinematic',
+        description: 'Midnight vignette, gold-shimmer names, filigree corners, ken-burns depth',
     },
 ];
 

@@ -114,6 +114,8 @@ function AttireBlock({ data, desktop }: { data: CoreSiteExtrasContent; desktop?:
 
 function GiftsBlock({ data, desktop }: { data: CoreSiteExtrasContent; desktop?: boolean }) {
     const live = usePreviewLive();
+    const giftsRef = useRef<HTMLUListElement>(null);
+    useFadeUp(giftsRef, '.site-core-gift');
     const [claimId, setClaimId] = useState<string | null>(null);
     const claimForm = useForm({
         gift_item_id: '',
@@ -160,7 +162,7 @@ function GiftsBlock({ data, desktop }: { data: CoreSiteExtrasContent; desktop?: 
         <SectionShell id="gh-gifts" eyebrow="With love" title="Gifts" desktop={desktop}>
             <p className="mx-auto max-w-md text-center text-sm leading-6 text-[var(--w-muted)]">{data.giftsIntro}</p>
             {data.gifts.length ? (
-                <ul className={cn('mx-auto mt-8 max-w-md space-y-2.5', desktop && 'max-w-xl')}>
+                <ul ref={giftsRef} className={cn('mx-auto mt-8 max-w-md space-y-2.5', desktop && 'max-w-xl')}>
                     {data.gifts.map((gift) => {
                         const claimed = claimCounts[gift.id] ?? 0;
                         const href = giftCheckoutHref(gift);

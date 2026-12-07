@@ -1,5 +1,7 @@
 export const INTRO_STYLE_IDS = [
+    'peacock',
     'gatefold',
+    'royal',
     'lumen',
     'farman',
     'olive',
@@ -26,12 +28,22 @@ export type IntroStyleOption = {
     description: string;
 };
 
-/** Premium invitation open experiences — existing classics first, then newer designs. */
+/** Premium invitation open experiences — newest cinematic designs first. */
 export const INTRO_STYLE_OPTIONS: IntroStyleOption[] = [
+    {
+        id: 'peacock',
+        label: 'Peacock Courtyard',
+        description: 'Emerald carved doors swing open around a peacock crest and rose-copper seal',
+    },
     {
         id: 'gatefold',
         label: 'Gatefold seal',
         description: 'Blush paper doors part from a wax seal',
+    },
+    {
+        id: 'royal',
+        label: 'Crimson Velvet Curtain',
+        description: 'Deep velvet drapes and a gold wax seal part onto your celebration',
     },
     {
         id: 'lumen',

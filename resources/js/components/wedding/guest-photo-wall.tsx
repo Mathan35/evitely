@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { ImagePlus } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
+import { useFadeUp } from '@/components/marketing/site-previews/use-fade-up';
 import { inviteActionPath } from '@/lib/invite-actions';
 import { cn } from '@/lib/utils';
 
@@ -29,6 +30,8 @@ export function GuestPhotoWall({
 }) {
     const approved = photos.filter((photo) => photo.photo_url);
     const [open, setOpen] = useState(false);
+    const gridRef = useRef<HTMLDivElement>(null);
+    useFadeUp(gridRef, '.guest-photo-tile', approved.length > 0);
     const form = useForm<{ name: string; caption: string; photo: File | null }>({
         name: guestName || '',
         caption: '',
@@ -71,9 +74,12 @@ export function GuestPhotoWall({
             </p>
 
             {approved.length > 0 ? (
-                <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+                <div ref={gridRef} className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
                     {approved.map((photo) => (
-                        <figure key={photo.id} className="overflow-hidden rounded-2xl bg-zinc-100 ring-1 ring-zinc-950/5">
+                        <figure
+                            key={photo.id}
+                            className="guest-photo-tile overflow-hidden rounded-2xl bg-zinc-100 ring-1 ring-zinc-950/5"
+                        >
                             <img
                                 src={photo.photo_url || ''}
                                 alt={photo.caption || photo.name}

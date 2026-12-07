@@ -888,23 +888,32 @@ export function SiteGallerySection({
         }
 
         const ctx = gsap.context(() => {
+            stage.classList.add('site-gallery--choreographed');
+            gsap.set(items, {
+                opacity: 0,
+                y: 16,
+                clipPath: 'inset(8% 8%)',
+                scale: 1.03,
+            });
+
             ScrollTrigger.batch(items, {
                 scroller,
-                start: 'top 88%',
+                start: 'top 92%',
                 once: true,
+                // Reveal visible tiles together so long galleries don't drip in forever.
+                batchMax: 6,
+                interval: 0.12,
                 onEnter: (batch) => {
-                    gsap.fromTo(
-                        batch,
-                        { y: 56, opacity: 0 },
-                        {
-                            y: 0,
-                            opacity: 1,
-                            duration: 0.85,
-                            stagger: 0.06,
-                            ease: 'power3.out',
-                            overwrite: true,
-                        },
-                    );
+                    gsap.to(batch, {
+                        opacity: 1,
+                        y: 0,
+                        clipPath: 'inset(0% 0%)',
+                        scale: 1,
+                        duration: 0.45,
+                        stagger: 0.03,
+                        ease: 'power2.out',
+                        overwrite: true,
+                    });
                 },
             });
             ScrollTrigger.refresh();
@@ -914,7 +923,7 @@ export function SiteGallerySection({
             items.forEach((item) => {
                 const opacity = Number.parseFloat(window.getComputedStyle(item).opacity);
                 if (opacity < 0.05 && item.getBoundingClientRect().top < window.innerHeight * 0.92) {
-                    gsap.set(item, { opacity: 1, y: 0 });
+                    gsap.set(item, { opacity: 1, y: 0, scale: 1, clearProps: 'clipPath' });
                 }
             });
         };
@@ -928,6 +937,7 @@ export function SiteGallerySection({
         return () => {
             window.removeEventListener('invite-intro-opened', onOpened);
             window.clearTimeout(safety);
+            stage.classList.remove('site-gallery--choreographed');
             ctx.revert();
         };
     }, [style, motionKey, photos.length, desktop]);
