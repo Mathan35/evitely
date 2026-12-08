@@ -23,6 +23,7 @@ const DARK_INTRO_STYLES: IntroStyleId[] = [
     'peacock',
     'royal',
     'silkseal',
+    'proposal',
     'prism',
     'beachgold',
     'beachdawn',

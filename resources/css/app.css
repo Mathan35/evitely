@@ -2751,23 +2751,23 @@ html.dark #app-boot-skeleton {
     @keyframes site-gallery-stage-in {
         from {
             opacity: 0;
-            transform: translateY(18px) scale(0.985);
-            filter: blur(4px);
+            transform: translateY(10px);
         }
         to {
             opacity: 1;
             transform: none;
-            filter: none;
         }
     }
 
     @keyframes site-gallery-tile-in {
         from {
             opacity: 0;
-            transform: translateY(14px) scale(0.96);
+            clip-path: inset(12% 8%);
+            transform: translateY(10px);
         }
         to {
             opacity: 1;
+            clip-path: inset(0% 0%);
             transform: none;
         }
     }
@@ -2775,13 +2775,11 @@ html.dark #app-boot-skeleton {
     @keyframes site-gallery-slide-in {
         from {
             opacity: 0;
-            transform: scale(1.04);
-            filter: blur(2px);
+            clip-path: inset(8% 6%);
         }
         to {
             opacity: 1;
-            transform: none;
-            filter: none;
+            clip-path: inset(0% 0%);
         }
     }
 
@@ -2937,13 +2935,13 @@ html.dark #app-boot-skeleton {
     }
 
     .site-gallery__stage:not(.site-gallery--choreographed) {
-        animation: site-gallery-stage-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: site-gallery-stage-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .site-gallery__stage:not(.site-gallery--choreographed) > * > button,
     .site-gallery__stage:not(.site-gallery--choreographed) > * > div > button,
     .site-gallery__stage:not(.site-gallery--choreographed) .site-gallery-carousel > button {
-        animation: site-gallery-tile-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: site-gallery-tile-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .site-gallery--choreographed > * > button,
@@ -2954,44 +2952,8 @@ html.dark #app-boot-skeleton {
         will-change: transform, opacity, clip-path;
     }
 
-    .site-gallery__stage > * > button:nth-child(1),
-    .site-gallery__stage > * > div > button:nth-child(1),
-    .site-gallery__stage .site-gallery-carousel > button:nth-child(1) {
-        animation-delay: 40ms;
-    }
-    .site-gallery__stage > * > button:nth-child(2),
-    .site-gallery__stage > * > div > button:nth-child(2),
-    .site-gallery__stage .site-gallery-carousel > button:nth-child(2) {
-        animation-delay: 80ms;
-    }
-    .site-gallery__stage > * > button:nth-child(3),
-    .site-gallery__stage > * > div > button:nth-child(3),
-    .site-gallery__stage .site-gallery-carousel > button:nth-child(3) {
-        animation-delay: 120ms;
-    }
-    .site-gallery__stage > * > button:nth-child(4),
-    .site-gallery__stage > * > div > button:nth-child(4),
-    .site-gallery__stage .site-gallery-carousel > button:nth-child(4) {
-        animation-delay: 160ms;
-    }
-    .site-gallery__stage > * > button:nth-child(5),
-    .site-gallery__stage > * > div > button:nth-child(5),
-    .site-gallery__stage .site-gallery-carousel > button:nth-child(5) {
-        animation-delay: 200ms;
-    }
-    .site-gallery__stage > * > button:nth-child(6),
-    .site-gallery__stage > * > div > button:nth-child(6),
-    .site-gallery__stage .site-gallery-carousel > button:nth-child(6) {
-        animation-delay: 240ms;
-    }
-    .site-gallery__stage > * > button:nth-child(n + 7),
-    .site-gallery__stage > * > div > button:nth-child(n + 7),
-    .site-gallery__stage .site-gallery-carousel > button:nth-child(n + 7) {
-        animation-delay: 280ms;
-    }
-
     .site-gallery-slide {
-        animation: site-gallery-slide-in 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: site-gallery-slide-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .site-gallery-lightbox {
@@ -8270,6 +8232,226 @@ html.dark #app-boot-skeleton {
     }
     .invitation-intro--beachgold.invitation-intro--opening,
     .invitation-intro--beachdawn.invitation-intro--opening {
+        animation-duration: 0.2s;
+        animation-delay: 0s;
+    }
+}
+
+/* ========== Kovalam Proposal — golden-hour shore, ring button, frosted plaque ========== */
+.invitation-intro--proposal {
+    --intro-copy: #f7f3eb;
+    --intro-copy-soft: rgba(232, 190, 118, 0.92);
+    --intro-copy-body: #f7f3eb;
+    --intro-copy-faint: rgba(247, 243, 235, 0.72);
+    --intro-plate: transparent;
+    --intro-plate-edge: transparent;
+    background:
+        linear-gradient(180deg, #375066 0%, #e8b07a 46%, #8a6848 72%, #1d140c 100%);
+}
+.invitation-intro--proposal .invitation-intro-panel::before { display: none; }
+.invitation-intro--proposal .invitation-intro-panel--opening {
+    opacity: 0;
+    pointer-events: none;
+    transform: none;
+    transition: opacity 0.4s ease;
+}
+.invitation-intro--proposal .invitation-intro-preparing {
+    background:
+        radial-gradient(ellipse 70% 55% at 50% 42%, rgba(232, 190, 118, 0.28), transparent 70%),
+        #1d140c;
+    color: #f7f3eb;
+}
+.invitation-intro--proposal.invitation-intro--opening {
+    /* Overlay stays up through the proposal. A short fade lands as the
+       intro unmounts (open 6600ms, 160ms lead) while the canvas veil finishes. */
+    animation: invitation-intro-proposal-exit 0.4s cubic-bezier(0.22, 1, 0.36, 1) 6.04s forwards;
+    pointer-events: none;
+}
+@keyframes invitation-intro-proposal-exit {
+    to { opacity: 0; visibility: hidden; }
+}
+
+.invitation-intro-proposal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: clamp(1.4rem, 4.2vh, 3.1rem);
+    overflow: hidden;
+    background: #1d140c;
+    -webkit-tap-highlight-color: transparent;
+}
+.invitation-intro-proposal-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.invitation-intro-proposal-card {
+    position: relative;
+    z-index: 10;
+    width: min(92vw, 450px);
+    padding: 1.35rem 1.75rem 1.55rem;
+    border-radius: 1.75rem;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(255, 250, 240, 0.56) 0%, rgba(247, 235, 214, 0.44) 100%);
+    border: 1px solid rgba(232, 190, 118, 0.68);
+    outline: 1px solid rgba(255, 252, 245, 0.42);
+    outline-offset: -6px;
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    box-shadow:
+        0 24px 60px rgba(24, 15, 7, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+}
+.invitation-intro-proposal.sunrise-active .invitation-intro-proposal-card {
+    transform: translateY(28px) scale(0.94);
+    opacity: 0;
+    pointer-events: none;
+}
+.invitation-intro-proposal-occasion {
+    margin: 0 0 0.25rem;
+    font-family: Cinzel, "Cormorant Garamond", serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: rgba(120, 53, 15, 0.9);
+}
+.invitation-intro-proposal-hosts {
+    margin: 0;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.875rem;
+    line-height: 1.15;
+    color: #1c1917;
+}
+.invitation-intro-proposal-meta {
+    margin: 0.25rem 0 0;
+    font-family: Cinzel, "Cormorant Garamond", serif;
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #44403c;
+}
+.invitation-intro-proposal-ring {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-top: 0.875rem;
+    padding: 0.25rem 0.75rem;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.invitation-intro-proposal-ring:hover {
+    transform: translateY(-2px) scale(1.04);
+}
+.invitation-intro-proposal-ring:focus-visible {
+    outline: 2px solid #b88435;
+    outline-offset: 6px;
+    border-radius: 9999px;
+}
+.invitation-intro-proposal-ring:disabled {
+    cursor: default;
+}
+.invitation-intro-proposal-ring:disabled:hover {
+    transform: none;
+}
+.invitation-intro-proposal-ring-orbit {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(255, 245, 222, 0.68) 0%, rgba(232, 188, 114, 0.14) 68%, transparent 100%);
+    box-shadow: 0 10px 24px rgba(82, 50, 12, 0.24);
+}
+.invitation-intro-proposal-ring-canvas {
+    display: block;
+    width: 68px;
+    height: 68px;
+}
+.invitation-intro-proposal-ring-label {
+    font-family: Cinzel, "Cormorant Garamond", serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: #6b4512;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+@media (min-width: 640px) {
+    .invitation-intro-proposal-occasion { font-size: 0.75rem; }
+    .invitation-intro-proposal-hosts { font-size: 2.25rem; }
+}
+
+.invitation-intro-proposal--compact { pointer-events: none; padding-bottom: 0.28rem; }
+.invitation-intro-proposal--compact .invitation-intro-proposal-card {
+    width: 92%;
+    padding: 0.28rem 0.35rem 0.32rem;
+    border-radius: 0.55rem;
+    outline: none;
+    box-shadow: none;
+}
+.invitation-intro-proposal--compact .invitation-intro-proposal-occasion,
+.invitation-intro-proposal--compact .invitation-intro-proposal-hosts,
+.invitation-intro-proposal--compact .invitation-intro-proposal-meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.invitation-intro-proposal--compact .invitation-intro-proposal-occasion {
+    margin-bottom: 0.08rem;
+    font-size: 5px;
+    letter-spacing: 0.12em;
+}
+.invitation-intro-proposal--compact .invitation-intro-proposal-hosts {
+    font-size: 0.72rem;
+    line-height: 1;
+}
+.invitation-intro-proposal--compact .invitation-intro-proposal-meta {
+    margin-top: 0.08rem;
+    font-size: 5px;
+    letter-spacing: 0.06em;
+}
+.invitation-intro-proposal--compact .invitation-intro-proposal-ring {
+    gap: 0.1rem;
+    margin-top: 0.15rem;
+    padding: 0;
+}
+.invitation-intro-proposal--compact .invitation-intro-proposal-ring-orbit {
+    width: 1.15rem;
+    height: 1.15rem;
+    box-shadow: none;
+}
+.invitation-intro-proposal--compact .invitation-intro-proposal-ring-canvas {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+.invitation-intro-proposal--compact .invitation-intro-proposal-ring-label {
+    font-size: 5px;
+    letter-spacing: 0.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .invitation-intro-proposal-card,
+    .invitation-intro-proposal-ring {
+        transition-duration: 0.2s !important;
+    }
+    .invitation-intro--proposal.invitation-intro--opening {
         animation-duration: 0.2s;
         animation-delay: 0s;
     }

@@ -17,7 +17,6 @@ import {
 import { acquireDocumentScrollLock } from '@/lib/document-scroll-lock';
 import { cn } from '@/lib/utils';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 export type SiteGalleryPhoto = {
     id?: string;
@@ -868,13 +867,14 @@ export function SiteGallerySection({
             return;
         }
 
-        gsap.registerPlugin(ScrollTrigger);
-        const items = Array.from(stage.querySelectorAll<HTMLElement>('button, a')).filter((node) => node.querySelector('img'));
-        if (items.length === 0) {
+        const tiles = Array.from(stage.querySelectorAll<HTMLElement>('button, a')).filter((node) =>
+            node.querySelector('img'),
+        );
+        if (tiles.length === 0) {
             return;
         }
 
-        let scroller: HTMLElement | undefined;
+        let scroller: Element | null = null;
         if (stage.closest('[data-editor-preview], .editor-live-preview')) {
             let node: HTMLElement | null = stage.parentElement;
             while (node) {
@@ -887,56 +887,82 @@ export function SiteGallerySection({
             }
         }
 
+        let played = false;
+        let observer: IntersectionObserver;
+
         const ctx = gsap.context(() => {
             stage.classList.add('site-gallery--choreographed');
-            gsap.set(items, {
-                opacity: 0,
-                y: 16,
-                clipPath: 'inset(8% 8%)',
-                scale: 1.03,
-            });
 
-            ScrollTrigger.batch(items, {
-                scroller,
-                start: 'top 92%',
-                once: true,
-                // Reveal visible tiles together so long galleries don't drip in forever.
-                batchMax: 6,
-                interval: 0.12,
-                onEnter: (batch) => {
-                    gsap.to(batch, {
+            // Mild hold — wipe starts early while scrolling toward the section.
+            gsap.set(tiles, {
+                opacity: 0,
+                y: 10,
+                clipPath: 'inset(10% 8%)',
+                force3D: true,
+            });
+        }, stage);
+
+        const play = () => {
+            if (played) {
+                return;
+            }
+            played = true;
+            observer.disconnect();
+
+            ctx.add(() => {
+                gsap
+                    .timeline({
+                        defaults: { ease: 'power3.out' },
+                        onComplete: () => {
+                            gsap.set(tiles, { clearProps: 'clipPath' });
+                        },
+                    })
+                    .to(tiles, {
                         opacity: 1,
                         y: 0,
                         clipPath: 'inset(0% 0%)',
-                        scale: 1,
-                        duration: 0.45,
-                        stagger: 0.03,
-                        ease: 'power2.out',
+                        duration: 0.28,
+                        stagger: { each: 0.018, from: 'center' },
                         overwrite: true,
+                        force3D: true,
                     });
-                },
             });
-            ScrollTrigger.refresh();
-        }, stage);
+        };
 
-        const revealStuck = () => {
-            items.forEach((item) => {
-                const opacity = Number.parseFloat(window.getComputedStyle(item).opacity);
-                if (opacity < 0.05 && item.getBoundingClientRect().top < window.innerHeight * 0.92) {
-                    gsap.set(item, { opacity: 1, y: 0, scale: 1, clearProps: 'clipPath' });
+        // Pre-trigger well before the gallery is on screen so the wipe
+        // finishes as the user arrives (Lenis lag won't make it feel late).
+        observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    play();
+                }
+            },
+            {
+                root: scroller,
+                rootMargin: '45% 0px 45% 0px',
+                threshold: 0,
+            },
+        );
+        observer.observe(stage);
+
+        const onOpened = () => {
+            window.requestAnimationFrame(() => {
+                const rect = stage.getBoundingClientRect();
+                const viewH = scroller instanceof HTMLElement ? scroller.clientHeight : window.innerHeight;
+                const top =
+                    scroller instanceof HTMLElement
+                        ? rect.top - scroller.getBoundingClientRect().top
+                        : rect.top;
+                if (top < viewH * 1.45) {
+                    play();
                 }
             });
         };
-        const onOpened = () => {
-            ScrollTrigger.refresh();
-            window.setTimeout(revealStuck, 400);
-        };
         window.addEventListener('invite-intro-opened', onOpened);
-        const safety = window.setTimeout(revealStuck, 1200);
 
         return () => {
             window.removeEventListener('invite-intro-opened', onOpened);
-            window.clearTimeout(safety);
+            observer.disconnect();
             stage.classList.remove('site-gallery--choreographed');
             ctx.revert();
         };

@@ -3,6 +3,7 @@ export const INTRO_STYLE_IDS = [
     'gatefold',
     'royal',
     'silkseal',
+    'proposal',
     'prism',
     'beachgold',
     'beachdawn',
@@ -53,6 +54,11 @@ export const INTRO_STYLE_OPTIONS: IntroStyleOption[] = [
         id: 'silkseal',
         label: 'Royal Silk Envelope',
         description: 'Molten gold wax seal breaks as a silk envelope unfolds and lifts your card',
+    },
+    {
+        id: 'proposal',
+        label: 'Kovalam Proposal',
+        description: 'Golden-hour Kovalam shore with a cinematic ring proposal and frosted invitation plaque',
     },
     {
         id: 'prism',
