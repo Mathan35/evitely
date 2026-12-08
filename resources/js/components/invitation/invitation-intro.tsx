@@ -33,6 +33,26 @@ import {
     ROYAL_REVEAL_MS,
 } from '@/components/invitation/invitation-intro-royal';
 import {
+    InvitationIntroSilksealFx,
+    SILKSEAL_OPEN_MS,
+    SILKSEAL_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-silkseal';
+import {
+    InvitationIntroPrismFx,
+    PRISM_OPEN_MS,
+    PRISM_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-prism';
+import {
+    InvitationIntroBeachgoldFx,
+    BEACHGOLD_OPEN_MS,
+    BEACHGOLD_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-beachgold';
+import {
+    InvitationIntroBeachdawnFx,
+    BEACHDAWN_OPEN_MS,
+    BEACHDAWN_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-beachdawn';
+import {
     InvitationIntroOliveFx,
     OLIVE_OPEN_MS,
     OLIVE_REVEAL_MS,
@@ -605,6 +625,10 @@ function IntroCoverCopy({
         styleId === 'farman' ||
         styleId === 'peacock' ||
         styleId === 'royal' ||
+        styleId === 'silkseal' ||
+        styleId === 'prism' ||
+        styleId === 'beachgold' ||
+        styleId === 'beachdawn' ||
         styleId === 'olive' ||
         styleId === 'garnet' ||
         styleId === 'ivory'
@@ -910,6 +934,10 @@ function IntroCta({
         styleId === 'farman' ||
         styleId === 'peacock' ||
         styleId === 'royal' ||
+        styleId === 'silkseal' ||
+        styleId === 'prism' ||
+        styleId === 'beachgold' ||
+        styleId === 'beachdawn' ||
         styleId === 'olive' ||
         styleId === 'garnet' ||
         styleId === 'ivory'
@@ -1021,6 +1049,10 @@ export function InvitationIntro({
     const isFarman = styleId === 'farman';
     const isPeacock = styleId === 'peacock';
     const isRoyal = styleId === 'royal';
+    const isSilkseal = styleId === 'silkseal';
+    const isPrism = styleId === 'prism';
+    const isBeachgold = styleId === 'beachgold';
+    const isBeachdawn = styleId === 'beachdawn';
     const isOlive = styleId === 'olive';
     const isGarnet = styleId === 'garnet';
     const isIvory = styleId === 'ivory';
@@ -1031,6 +1063,10 @@ export function InvitationIntro({
         isFarman ||
         isPeacock ||
         isRoyal ||
+        isSilkseal ||
+        isPrism ||
+        isBeachgold ||
+        isBeachdawn ||
         isOlive ||
         isGarnet ||
         isIvory;
@@ -1101,15 +1137,23 @@ export function InvitationIntro({
                     ? PEACOCK_OPEN_MS
                     : isRoyal
                       ? ROYAL_OPEN_MS
-                      : isOlive
-                        ? OLIVE_OPEN_MS
-                        : isGarnet
-                          ? GARNET_OPEN_MS
-                          : isIvory
-                            ? IVORY_OPEN_MS
-                            : compact
-                              ? 950
-                              : 1350;
+                      : isSilkseal
+                        ? SILKSEAL_OPEN_MS
+                        : isPrism
+                          ? PRISM_OPEN_MS
+                          : isBeachgold
+                            ? BEACHGOLD_OPEN_MS
+                            : isBeachdawn
+                              ? BEACHDAWN_OPEN_MS
+                              : isOlive
+                                ? OLIVE_OPEN_MS
+                                : isGarnet
+                                  ? GARNET_OPEN_MS
+                                  : isIvory
+                                    ? IVORY_OPEN_MS
+                                    : compact
+                                      ? 950
+                                      : 1350;
         const revealDelay = isTemple
             ? TEMPLE_REVEAL_MS
             : isLilac
@@ -1122,13 +1166,21 @@ export function InvitationIntro({
                     ? PEACOCK_REVEAL_MS
                     : isRoyal
                       ? ROYAL_REVEAL_MS
-                      : isOlive
-                        ? OLIVE_REVEAL_MS
-                        : isGarnet
-                          ? GARNET_REVEAL_MS
-                          : isIvory
-                            ? IVORY_REVEAL_MS
-                            : undefined;
+                      : isSilkseal
+                        ? SILKSEAL_REVEAL_MS
+                        : isPrism
+                          ? PRISM_REVEAL_MS
+                          : isBeachgold
+                            ? BEACHGOLD_REVEAL_MS
+                            : isBeachdawn
+                              ? BEACHDAWN_REVEAL_MS
+                              : isOlive
+                                ? OLIVE_REVEAL_MS
+                                : isGarnet
+                                  ? GARNET_REVEAL_MS
+                                  : isIvory
+                                    ? IVORY_REVEAL_MS
+                                    : undefined;
         const revealTimer =
             revealDelay !== undefined && onReveal
                 ? window.setTimeout(() => {
@@ -1164,6 +1216,10 @@ export function InvitationIntro({
         isFarman,
         isPeacock,
         isRoyal,
+        isSilkseal,
+        isPrism,
+        isBeachgold,
+        isBeachdawn,
         isOlive,
         isGarnet,
         isIvory,
@@ -1269,6 +1325,10 @@ export function InvitationIntro({
                             styleId === 'farman' ||
                             styleId === 'peacock' ||
                             styleId === 'royal' ||
+                            styleId === 'silkseal' ||
+                            styleId === 'prism' ||
+                            styleId === 'beachgold' ||
+                            styleId === 'beachdawn' ||
                             styleId === 'olive' ||
                             styleId === 'garnet' ||
                             styleId === 'ivory'
@@ -1281,6 +1341,10 @@ export function InvitationIntro({
                                 styleId === 'farman' ||
                                 styleId === 'peacock' ||
                                 styleId === 'royal' ||
+                                styleId === 'silkseal' ||
+                                styleId === 'prism' ||
+                                styleId === 'beachgold' ||
+                                styleId === 'beachdawn' ||
                                 styleId === 'olive' ||
                                 styleId === 'garnet' ||
                                 styleId === 'ivory') &&
@@ -1400,6 +1464,42 @@ export function InvitationIntro({
 
                         {styleId === 'royal' ? (
                             <InvitationIntroRoyalFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'silkseal' ? (
+                            <InvitationIntroSilksealFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'prism' ? (
+                            <InvitationIntroPrismFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'beachgold' ? (
+                            <InvitationIntroBeachgoldFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'beachdawn' ? (
+                            <InvitationIntroBeachdawnFx
                                 content={content}
                                 opening={opening}
                                 compact={compact}
@@ -1627,6 +1727,10 @@ export function InvitationIntro({
                                 isFarman ||
                                 isPeacock ||
                                 isRoyal ||
+                                isSilkseal ||
+                                isPrism ||
+                                isBeachgold ||
+                                isBeachdawn ||
                                 isOlive ||
                                 isGarnet ||
                                 isIvory) &&
@@ -1864,6 +1968,10 @@ export function InvitationIntroGate({
                         styleId === 'farman' ||
                         styleId === 'peacock' ||
                         styleId === 'royal' ||
+                        styleId === 'silkseal' ||
+                        styleId === 'prism' ||
+                        styleId === 'beachgold' ||
+                        styleId === 'beachdawn' ||
                         styleId === 'olive' ||
                         styleId === 'garnet' ||
                         styleId === 'ivory'

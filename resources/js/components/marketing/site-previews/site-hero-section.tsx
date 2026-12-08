@@ -2,6 +2,12 @@ import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode,
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useInvitationCopy } from '@/hooks/use-invitation-copy';
+import {
+    createHeroGlints,
+    dawnSunProgress,
+    drawDawnHeroSea,
+    drawGoldenHourHeroSea,
+} from '@/lib/beach-intro-canvas';
 import { resolveHeroStyleId, type HeroStyleId } from '@/lib/hero-section-styles';
 import { cn } from '@/lib/utils';
 
@@ -265,6 +271,36 @@ function HeroCopy({
                 <div className="site-hero__cascade-line">
                     <HeroCtas allowRsvp={allowRsvp} onRsvp={onRsvp} onGuests={onGuests} desktop={desktop} variant={style} />
                 </div>
+            </div>
+        );
+    }
+
+    if (style === 'beachgold' || style === 'beachdawn') {
+        const beachTitle = desktop
+            ? 'text-[clamp(3.1rem,7vw,5.75rem)]'
+            : 'text-[clamp(2.45rem,11vw,3.4rem)]';
+        return (
+            <div
+                className={cn(
+                    'site-hero__copy site-hero__copy--beach site-hero__copy--center absolute inset-0 z-[12] flex flex-col items-center justify-center text-center',
+                    style === 'beachgold' ? 'site-hero__copy--beachgold' : 'site-hero__copy--beachdawn',
+                )}
+            >
+                <p className="site-hero__kicker site-hero__beach-kicker">{kicker}</p>
+                <h1
+                    className={cn(
+                        'site-hero__title site-hero__beach-title mt-4 max-w-4xl font-serif font-normal italic leading-none tracking-tight sm:mt-5',
+                        beachTitle,
+                    )}
+                >
+                    {title}
+                </h1>
+                <p className="site-hero__beach-message mt-5 max-w-2xl font-serif text-xl leading-relaxed sm:mt-6 sm:text-2xl">
+                    {message}
+                </p>
+                <p className="site-hero__beach-event mt-6 sm:mt-8">{eventLine}</p>
+                {extras}
+                <HeroCtas allowRsvp={allowRsvp} onRsvp={onRsvp} onGuests={onGuests} desktop={desktop} variant={style} />
             </div>
         );
     }
@@ -611,6 +647,37 @@ function buildHeroEntrance(tl: gsap.core.Timeline, parts: HeroEntranceParts): vo
             }
             break;
         }
+        case 'beachgold':
+        case 'beachdawn': {
+            tl.fromTo(
+                media,
+                { scale: compact ? 1.06 : 1.12 },
+                { scale: 1, duration: 2.45, ease: 'power2.out' },
+                0,
+            );
+            if (wash) {
+                tl.fromTo(wash, { opacity: 0.4 }, { opacity: 1, duration: 1.35, ease: 'power1.out' }, 0);
+            }
+            const foliage = section.querySelector<HTMLElement>('.site-hero__foliage');
+            if (foliage) {
+                tl.fromTo(
+                    foliage,
+                    { y: 28, opacity: 0 },
+                    {
+                        y: 0,
+                        opacity: style === 'beachdawn' ? 0.92 : 0.85,
+                        duration: 1.15,
+                        ease: 'power2.out',
+                    },
+                    0.16,
+                );
+            }
+            const beachMsg = section.querySelector<HTMLElement>('.site-hero__beach-message');
+            const beachEvent = section.querySelector<HTMLElement>('.site-hero__beach-event');
+            riseCopy([kickerEl, titleEl], 0.28, 36);
+            riseCopy([beachMsg, beachEvent, ctaEl], 0.46, 26);
+            break;
+        }
         case 'royal': {
             void stage;
             tl.fromTo(
@@ -704,6 +771,7 @@ export function SiteHeroSection({
     const sectionRef = useRef<HTMLElement>(null);
     const mediaRef = useRef<HTMLImageElement>(null);
     const particlesRef = useRef<HTMLCanvasElement>(null);
+    const seaRef = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
         if (style !== 'royal') {
@@ -785,6 +853,71 @@ export function SiteHeroSection({
             alive = false;
             window.cancelAnimationFrame(frame);
             window.removeEventListener('resize', resize);
+        };
+    }, [style]);
+
+    useEffect(() => {
+        if (style !== 'beachgold' && style !== 'beachdawn') {
+            return;
+        }
+        const canvas = seaRef.current;
+        if (!canvas) {
+            return;
+        }
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+            return;
+        }
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const glints = createHeroGlints(style);
+        let alive = true;
+        let raf = 0;
+        let width = 1;
+        let height = 1;
+        const startedAt = performance.now();
+
+        const resize = () => {
+            const rect = canvas.getBoundingClientRect();
+            width = Math.max(1, rect.width);
+            height = Math.max(1, rect.height);
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const nextW = Math.floor(width * dpr);
+            const nextH = Math.floor(height * dpr);
+            if (canvas.width !== nextW || canvas.height !== nextH) {
+                canvas.width = nextW;
+                canvas.height = nextH;
+            }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize();
+        const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => resize()) : null;
+        observer?.observe(canvas);
+
+        const draw = (timestamp: number) => {
+            if (!alive) {
+                return;
+            }
+            if (style === 'beachdawn') {
+                const sun = reduced ? 0.72 : dawnSunProgress(timestamp - startedAt);
+                drawDawnHeroSea(ctx, width, height, timestamp, glints, sun);
+            } else {
+                drawGoldenHourHeroSea(ctx, width, height, timestamp, glints);
+            }
+            if (!reduced) {
+                raf = window.requestAnimationFrame(draw);
+            }
+        };
+
+        if (reduced) {
+            draw(startedAt);
+        } else {
+            raf = window.requestAnimationFrame(draw);
+        }
+
+        return () => {
+            alive = false;
+            window.cancelAnimationFrame(raf);
+            observer?.disconnect();
         };
     }, [style]);
 
@@ -924,12 +1057,54 @@ export function SiteHeroSection({
                         className={cn(
                             'site-hero__media h-full w-full origin-center object-cover select-none',
                             style === 'royal' && 'site-hero__media--ken',
+                            (style === 'beachgold' || style === 'beachdawn') && 'site-hero__media--horizon',
                         )}
                         style={mediaStyle}
                     />
                 </div>
-                <div className="site-hero__wash pointer-events-none absolute inset-0" aria-hidden />
+                {style === 'beachgold' || style === 'beachdawn' ? (
+                    <>
+                        <canvas
+                            ref={seaRef}
+                            className={cn(
+                                'site-hero__sea pointer-events-none absolute inset-0 z-[1] h-full w-full',
+                                style === 'beachdawn' && 'site-hero__sea--dawn',
+                            )}
+                            aria-hidden
+                        />
+                        <div
+                            className={cn(
+                                'site-hero__water-shimmer pointer-events-none absolute inset-0 z-[1]',
+                                style === 'beachdawn' && 'site-hero__water-shimmer--dawn',
+                            )}
+                            aria-hidden
+                        />
+                    </>
+                ) : null}
+                <div
+                    className={cn(
+                        'site-hero__wash pointer-events-none absolute inset-0',
+                        (style === 'beachgold' || style === 'beachdawn') && 'z-[2]',
+                    )}
+                    aria-hidden
+                />
                 <div className="site-hero__fx pointer-events-none absolute inset-0" aria-hidden />
+                {style === 'beachgold' || style === 'beachdawn' ? (
+                    <svg
+                        className={cn(
+                            'site-hero__foliage pointer-events-none absolute z-[3]',
+                            style === 'beachdawn' && 'site-hero__foliage--dawn',
+                        )}
+                        viewBox="0 0 1440 140"
+                        preserveAspectRatio="none"
+                        aria-hidden
+                    >
+                        <path
+                            d="M0,108 Q380,78 760,104 T1440,88 L1440,140 L0,140 Z"
+                            fill={style === 'beachdawn' ? 'rgba(235, 224, 206, 0.85)' : 'rgba(7, 25, 35, 0.78)'}
+                        />
+                    </svg>
+                ) : null}
                 {style === 'royal' ? (
                     <>
                         <canvas
@@ -1003,6 +1178,22 @@ export function HeroStyleThumb({ styleId, active }: { styleId: HeroStyleId; acti
                     <div className="site-hero-thumb__royal-vignette absolute inset-0" />
                     <span className="site-hero-thumb__royal-corner absolute top-2 left-2 h-4 w-4 border-t border-l border-[#d4af37]/55" />
                     <span className="site-hero-thumb__royal-corner absolute top-2 right-2 h-4 w-4 border-t border-r border-[#d4af37]/55" />
+                </>
+            ) : null}
+            {styleId === 'beachgold' || styleId === 'beachdawn' ? (
+                <>
+                    <span
+                        className={cn(
+                            'site-hero-thumb__sun absolute h-2.5 w-2.5 rounded-full',
+                            styleId === 'beachdawn' ? 'top-3 left-[34%] bg-slate-100/85' : 'top-4 left-1/2 -translate-x-1/2 bg-[#fff6e0]',
+                        )}
+                    />
+                    <span
+                        className={cn(
+                            'site-hero-thumb__shore absolute inset-x-0 bottom-0 h-3',
+                            styleId === 'beachdawn' && 'site-hero-thumb__shore--dawn',
+                        )}
+                    />
                 </>
             ) : null}
             <div

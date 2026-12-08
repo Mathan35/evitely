@@ -10,6 +10,8 @@ export const HERO_STYLE_IDS = [
     'mirage',
     'cascade',
     'royal',
+    'beachgold',
+    'beachdawn',
 ] as const;
 
 export type HeroStyleId = (typeof HERO_STYLE_IDS)[number];
@@ -20,7 +22,7 @@ export type HeroStyleOption = {
     description: string;
 };
 
-/** Ten advanced full-bleed hero compositions shared across every occasion. */
+/** Full-bleed hero compositions shared across every occasion. */
 export const HERO_STYLE_OPTIONS: HeroStyleOption[] = [
     {
         id: 'cinema',
@@ -76,6 +78,16 @@ export const HERO_STYLE_OPTIONS: HeroStyleOption[] = [
         id: 'royal',
         label: 'Royal cinematic',
         description: 'Midnight vignette, gold-shimmer names, filigree corners, ken-burns depth',
+    },
+    {
+        id: 'beachgold',
+        label: 'Golden Hour Shore',
+        description: 'Golden-hour wash, glass event pill, and calm shoreline shimmer',
+    },
+    {
+        id: 'beachdawn',
+        label: 'Moonlit Sunrise',
+        description: 'Morning light, glass event pill, and a soft sun climb over the water',
     },
 ];
 

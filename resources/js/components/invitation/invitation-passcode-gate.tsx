@@ -22,6 +22,10 @@ export type InvitationPasscodeGateProps = {
 const DARK_INTRO_STYLES: IntroStyleId[] = [
     'peacock',
     'royal',
+    'silkseal',
+    'prism',
+    'beachgold',
+    'beachdawn',
     'temple',
     'noir',
     'velvet',

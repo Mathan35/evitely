@@ -2,6 +2,10 @@ export const INTRO_STYLE_IDS = [
     'peacock',
     'gatefold',
     'royal',
+    'silkseal',
+    'prism',
+    'beachgold',
+    'beachdawn',
     'lumen',
     'farman',
     'olive',
@@ -44,6 +48,26 @@ export const INTRO_STYLE_OPTIONS: IntroStyleOption[] = [
         id: 'royal',
         label: 'Crimson Velvet Curtain',
         description: 'Deep velvet drapes and a gold wax seal part onto your celebration',
+    },
+    {
+        id: 'silkseal',
+        label: 'Royal Silk Envelope',
+        description: 'Molten gold wax seal breaks as a silk envelope unfolds and lifts your card',
+    },
+    {
+        id: 'prism',
+        label: 'Kinetic Prism',
+        description: 'Diagonal emerald shutters part around a spinning compass seal',
+    },
+    {
+        id: 'beachgold',
+        label: 'Golden Hour Shore',
+        description: 'Golden-hour shoreline swells around a coastal monogram crest',
+    },
+    {
+        id: 'beachdawn',
+        label: 'Moonlit Sunrise',
+        description: 'A moonlit shore brightens into sunrise around a coastal monogram crest',
     },
     {
         id: 'lumen',
