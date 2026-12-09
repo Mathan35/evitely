@@ -1,6 +1,5 @@
 import { useLayoutEffect, type RefObject } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 export function useFadeUp(
     rootRef: RefObject<HTMLElement | null>,
@@ -14,8 +13,7 @@ export function useFadeUp(
             return;
         }
 
-        gsap.registerPlugin(ScrollTrigger);
-        const items = root.querySelectorAll<HTMLElement>(selector);
+        const items = Array.from(root.querySelectorAll<HTMLElement>(selector));
         if (items.length === 0) {
             return;
         }
@@ -25,58 +23,77 @@ export function useFadeUp(
             return;
         }
 
-        const scroller = null;
+        let played = false;
+        let observer: IntersectionObserver | null = null;
+
         const ctx = gsap.context(() => {
-            gsap.set(items, { opacity: 0, y: 14 });
+            gsap.set(items, { opacity: 0, y: 10, force3D: true });
 
             if (mode === 'immediate') {
+                played = true;
                 gsap.to(items, {
                     opacity: 1,
                     y: 0,
-                    duration: 0.45,
-                    stagger: 0.05,
+                    duration: 0.28,
+                    stagger: 0.025,
                     ease: 'power2.out',
+                    overwrite: true,
+                    force3D: true,
                 });
-                return;
             }
-
-            ScrollTrigger.batch(items, {
-                scroller: scroller ?? undefined,
-                start: 'top 92%',
-                once: true,
-                batchMax: 8,
-                interval: 0.1,
-                onEnter: (batch) => {
-                    gsap.to(batch, {
-                        opacity: 1,
-                        y: 0,
-                        duration: 0.45,
-                        stagger: 0.04,
-                        ease: 'power2.out',
-                        overwrite: true,
-                    });
-                },
-            });
         }, root);
 
-        const revealStuck = () => {
-            items.forEach((item) => {
-                const opacity = Number.parseFloat(window.getComputedStyle(item).opacity);
-                if (opacity < 0.05 && item.getBoundingClientRect().top < window.innerHeight * 0.94) {
-                    gsap.set(item, { opacity: 1, y: 0 });
+        if (mode === 'immediate') {
+            return () => ctx.revert();
+        }
+
+        const play = () => {
+            if (played) {
+                return;
+            }
+            played = true;
+            observer?.disconnect();
+
+            ctx.add(() => {
+                gsap.to(items, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.28,
+                    stagger: 0.025,
+                    ease: 'power2.out',
+                    overwrite: true,
+                    force3D: true,
+                });
+            });
+        };
+
+        // Pre-trigger well before the section enters the viewport so Lenis lag
+        // never makes "Who is coming" / wishes / gifts animate late.
+        observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    play();
+                }
+            },
+            {
+                rootMargin: '35% 0px 35% 0px',
+                threshold: 0,
+            },
+        );
+        observer.observe(root);
+
+        const onOpened = () => {
+            window.requestAnimationFrame(() => {
+                if (root.getBoundingClientRect().top < window.innerHeight * 1.35) {
+                    play();
                 }
             });
         };
-        const onOpened = () => {
-            ScrollTrigger.refresh();
-            window.setTimeout(revealStuck, 350);
-        };
         window.addEventListener('invite-intro-opened', onOpened);
-        const safety = window.setTimeout(revealStuck, 1100);
 
         return () => {
             window.removeEventListener('invite-intro-opened', onOpened);
-            window.clearTimeout(safety);
+            observer?.disconnect();
             ctx.revert();
         };
     }, [rootRef, selector, enabled, mode]);

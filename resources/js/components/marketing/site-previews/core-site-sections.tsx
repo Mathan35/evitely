@@ -399,7 +399,7 @@ function WishesBlock({ data, desktop }: { data: CoreSiteExtrasContent; desktop?:
     });
 
     return (
-        <SectionShell id="gh-wishes" eyebrow="From the heart" title="Wishes" desktop={desktop}>
+        <SectionShell id="gh-wishes" eyebrow="From the heart" title="Wishes" desktop={desktop} className="pb-4 sm:pb-6">
             <p className="mx-auto max-w-md text-center text-sm leading-6 text-[var(--w-muted)]">{data.wishesIntro}</p>
             <div ref={wishesRef} className={cn('mx-auto mt-8 grid max-w-md gap-3', desktop && 'max-w-3xl grid-cols-3')}>
                 {notes.map((note, index) => (
@@ -426,7 +426,7 @@ function WishesBlock({ data, desktop }: { data: CoreSiteExtrasContent; desktop?:
             </div>
 
             {showForm ? (
-                <div className="mx-auto mt-10 max-w-lg">
+                <div className="mx-auto mt-7 max-w-lg">
                     {sent ? (
                         <div
                             className="site-wish-compose site-wish-compose--sent px-6 py-8 text-center"
