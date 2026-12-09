@@ -2,18 +2,6 @@ import { useLayoutEffect, type RefObject } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-function scrollParent(node: HTMLElement): HTMLElement | null {
-    let el: HTMLElement | null = node.parentElement;
-    while (el) {
-        const style = window.getComputedStyle(el);
-        if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 8) {
-            return el;
-        }
-        el = el.parentElement;
-    }
-    return null;
-}
-
 export function useFadeUp(
     rootRef: RefObject<HTMLElement | null>,
     selector: string,
@@ -33,7 +21,11 @@ export function useFadeUp(
         }
 
         const editor = Boolean(root.closest('[data-editor-preview], .editor-live-preview'));
-        const scroller = editor ? scrollParent(root) : null;
+        if (editor) {
+            return;
+        }
+
+        const scroller = null;
         const ctx = gsap.context(() => {
             gsap.set(items, { opacity: 0, y: 14 });
 

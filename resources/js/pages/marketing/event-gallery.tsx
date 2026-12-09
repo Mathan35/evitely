@@ -466,7 +466,12 @@ export default function EventGalleryPage({
                                             eventSlug: gallery?.slug || 'custom',
                                             design: preview,
                                         })}
-                                        onOpened={() => setPreviewIntroOpen(false)}
+                                        onOpened={() => {
+                                            setPreviewIntroOpen(false);
+                                            window.requestAnimationFrame(() => {
+                                                window.dispatchEvent(new CustomEvent('invite-intro-opened'));
+                                            });
+                                        }}
                                     />
                                 ) : null}
                                 <div
