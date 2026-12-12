@@ -1,7 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Check, Globe, LayoutGrid, Mail, Plus } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { CardPreview } from '@/components/marketing/gallery-previews';
+import { CardPreview, LinkPreview } from '@/components/marketing/gallery-previews';
 import { HomeAppInstall } from '@/components/marketing/home-app-install';
 import { HomeHostEdge } from '@/components/marketing/home-host-edge';
 import { HomeSiteStrip, type HomeSiteDesign } from '@/components/marketing/home-site-strip';
@@ -187,6 +187,7 @@ type HomeSample = {
     image: string;
     image_alt: string;
     card?: GalleryDesign;
+    site?: GalleryDesign;
 };
 
 type HomeDayPack = {
@@ -688,44 +689,58 @@ function SampleInvites({ samples }: { samples: HomeSample[] }) {
                 Open a live guest experience on your phone — then customize the same look free.
             </p>
             <div className="mt-10 grid gap-5 md:grid-cols-3">
-                {samples.map((sample) => (
-                    <article key={sample.href + sample.title} className="flex flex-col overflow-hidden rounded-[28px] bg-white shadow-sm">
-                        <div
-                            className={
-                                sample.card
-                                    ? 'flex aspect-[4/3] items-center justify-center bg-[#f6f1e8] p-4'
-                                    : 'aspect-[4/3] overflow-hidden bg-[#efe6d8]'
-                            }
-                        >
-                            {sample.card ? (
-                                <div className="w-full max-w-[180px] [&>*]:!mx-auto [&>*]:!max-w-none">
-                                    <CardPreview design={sample.card} />
-                                </div>
-                            ) : (
-                                <img src={sample.image} alt={sample.image_alt} className="h-full w-full object-cover object-top" loading="lazy" />
-                            )}
-                        </div>
-                        <div className="flex flex-1 flex-col p-5">
-                            <p className="text-[11px] tracking-[0.18em] text-[#c6a36a] uppercase">{sample.eyebrow}</p>
-                            <h3 className="mt-2 font-serif text-2xl leading-snug">{sample.title}</h3>
-                            <p className="mt-2 flex-1 text-sm leading-6 text-[#5e554c]">{sample.text}</p>
-                            <div className="mt-5 flex flex-col gap-2">
-                                <Link
-                                    href={sample.href}
-                                    className="inline-flex items-center justify-center rounded-full bg-[#241c16] px-4 py-2.5 text-sm text-[#f6f1e8] transition hover:bg-[#3a3128]"
-                                >
-                                    {sample.cta}
-                                </Link>
-                                <Link
-                                    href="/designs"
-                                    className="inline-flex items-center justify-center rounded-full border border-[#241c16]/15 px-4 py-2.5 text-sm text-[#241c16] transition hover:bg-[#f6f1e8]"
-                                >
-                                    Customize this look — free
-                                </Link>
+                {samples.map((sample) => {
+                    const hasCard = Boolean(sample.card?.sample?.hosts);
+                    const hasSite = Boolean(sample.site?.sample?.hosts);
+
+                    return (
+                        <article key={sample.href + sample.title} className="flex flex-col overflow-hidden rounded-[28px] bg-white shadow-sm">
+                            <div
+                                className={
+                                    hasCard || hasSite
+                                        ? 'flex aspect-[4/3] items-center justify-center bg-[#f6f1e8] p-4'
+                                        : 'aspect-[4/3] overflow-hidden bg-[#efe6d8]'
+                                }
+                            >
+                                {hasCard && sample.card ? (
+                                    <div className="w-full max-w-[180px] [&>*]:!mx-auto [&>*]:!max-w-none">
+                                        <CardPreview design={sample.card} />
+                                    </div>
+                                ) : hasSite && sample.site ? (
+                                    <div className="w-full max-w-[168px] [&>*]:!mx-auto [&>*]:!max-w-none">
+                                        <LinkPreview design={sample.site} />
+                                    </div>
+                                ) : (
+                                    <img
+                                        src={sample.image}
+                                        alt={sample.image_alt}
+                                        className="h-full w-full object-cover object-top"
+                                        loading="lazy"
+                                    />
+                                )}
                             </div>
-                        </div>
-                    </article>
-                ))}
+                            <div className="flex flex-1 flex-col p-5">
+                                <p className="text-[11px] tracking-[0.18em] text-[#c6a36a] uppercase">{sample.eyebrow}</p>
+                                <h3 className="mt-2 font-serif text-2xl leading-snug">{sample.title}</h3>
+                                <p className="mt-2 flex-1 text-sm leading-6 text-[#5e554c]">{sample.text}</p>
+                                <div className="mt-5 flex flex-col gap-2">
+                                    <Link
+                                        href={sample.href}
+                                        className="inline-flex items-center justify-center rounded-full bg-[#241c16] px-4 py-2.5 text-sm text-[#f6f1e8] transition hover:bg-[#3a3128]"
+                                    >
+                                        {sample.cta}
+                                    </Link>
+                                    <Link
+                                        href="/designs"
+                                        className="inline-flex items-center justify-center rounded-full border border-[#241c16]/15 px-4 py-2.5 text-sm text-[#241c16] transition hover:bg-[#f6f1e8]"
+                                    >
+                                        Customize this look — free
+                                    </Link>
+                                </div>
+                            </div>
+                        </article>
+                    );
+                })}
             </div>
         </section>
     );

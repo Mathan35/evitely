@@ -21,7 +21,7 @@ class HomeMarketing
      */
     public static function payload(): array
     {
-        return Cache::remember('home.marketing.payload.v10', 120, static function (): array {
+        return Cache::remember('home.marketing.payload.v11', 120, static function (): array {
             return [
                 'designs' => self::designStrip(),
                 'samples' => self::samples(),
@@ -160,7 +160,12 @@ class HomeMarketing
         $published = Wedding::query()
             ->where('status', WeddingStatus::Published)
             ->whereIn('invitation_mode', ['link', 'both'])
-            ->with(['eventType:id,slug,name', 'setting:id,event_id,details'])
+            ->with([
+                'eventType:id,slug,name',
+                'setting:id,event_id,details',
+                'hosts',
+                'events',
+            ])
             ->latest('published_at')
             ->limit(8)
             ->get();
@@ -184,6 +189,7 @@ class HomeMarketing
                 'cta' => 'Open sample',
                 'image' => self::coverForWedding($wedding, '/images/wedding/hero-phones.jpg'),
                 'image_alt' => $wedding->title.' invitation preview',
+                'site' => self::sitePreviewForWedding($wedding, 'wedding-link-black-tie'),
             ];
         } else {
             $fallback = self::catalogSiteSample(
@@ -213,6 +219,9 @@ class HomeMarketing
             $label = str_contains($typeSlug, 'corporate') || str_contains($typeSlug, 'conference')
                 ? 'Live corporate site'
                 : 'Live '.Str::headline($typeSlug !== '' ? $typeSlug : 'event').' site';
+            $fallbackDesign = str_contains($typeSlug, 'corporate') || str_contains($typeSlug, 'conference')
+                ? 'corporate-link-tech-frontier'
+                : 'wedding-link-black-tie';
 
             $samples[] = [
                 'eyebrow' => $label,
@@ -222,6 +231,7 @@ class HomeMarketing
                 'cta' => 'Open sample',
                 'image' => self::coverForWedding($second, '/images/home/occasions/corporate-phones.jpg'),
                 'image_alt' => $second->title.' invitation preview',
+                'site' => self::sitePreviewForWedding($second, $fallbackDesign),
             ];
         } else {
             $fallback = self::catalogSiteSample(
@@ -242,6 +252,11 @@ class HomeMarketing
 
         if ($blackTie !== null && ($blackTie['design']['kind'] ?? '') === 'card') {
             $card = $blackTie['design'];
+            $galleryCopy = InvitationCopy::forGallery('wedding');
+            $card['sample'] = array_merge(
+                is_array($card['sample'] ?? null) ? $card['sample'] : [],
+                $galleryCopy,
+            );
             $samples[] = [
                 'eyebrow' => 'Sample wedding card',
                 'title' => (string) $card['name'],
@@ -525,5 +540,48 @@ class HomeMarketing
             $fallback,
             PublicMedia::urlIfExists($hero) ?? $wedding->cover_image,
         );
+    }
+
+    /**
+     * Phone-framed website preview filled with the live event’s names, date, and venue.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function sitePreviewForWedding(Wedding $wedding, string $fallbackDesignId): ?array
+    {
+        $details = is_array($wedding->setting?->details) ? $wedding->setting->details : [];
+        $templateId = is_string($details['gallery_template'] ?? null)
+            ? trim((string) $details['gallery_template'])
+            : '';
+
+        $resolved = $templateId !== '' ? DesignGallery::find($templateId) : null;
+        if ($resolved === null || ($resolved['design']['kind'] ?? '') !== 'link') {
+            $resolved = DesignGallery::find($fallbackDesignId);
+        }
+
+        if ($resolved === null || ($resolved['design']['kind'] ?? '') !== 'link') {
+            return null;
+        }
+
+        $design = $resolved['design'];
+        $baseSample = is_array($design['sample'] ?? null) ? $design['sample'] : [];
+        $live = InvitationCopy::fromWedding($wedding);
+        $sample = array_merge($baseSample, array_filter(
+            $live,
+            static fn (mixed $value): bool => $value !== null && $value !== '',
+        ));
+
+        $sample['hosts'] = (string) ($sample['hosts'] ?? $wedding->displayTitle() ?: $wedding->title);
+        $sample['kicker'] = (string) ($sample['kicker'] ?? 'Live invite');
+        $sample['when'] = (string) ($sample['when'] ?? $sample['date_label'] ?? '');
+        $sample['where'] = (string) ($sample['where'] ?? '');
+        $modules = $sample['modules'] ?? null;
+        $sample['modules'] = is_array($modules) && $modules !== []
+            ? array_values(array_map('strval', $modules))
+            : ['Countdown', 'Story', 'Venue', 'RSVP'];
+
+        $design['sample'] = $sample;
+
+        return $design;
     }
 }
