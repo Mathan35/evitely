@@ -1,5 +1,6 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useAuthGate } from '@/components/auth-gate';
 import { PostPublishGrowthDialog } from '@/components/studio/post-publish-growth-dialog';
 import { TrialWelcomeDialog } from '@/components/studio/trial-welcome-dialog';
 import { buildPreviewLiveFromForm } from '@/components/marketing/site-previews/preview-live';
@@ -314,6 +315,7 @@ export default function EditWedding({
     selectedUserCard = null,
     libraryImages = [],
     createCardUrl = '',
+    guestStudio = false,
 }: {
     wedding: WeddingPage;
     gallerySlug?: string | null;
@@ -323,8 +325,11 @@ export default function EditWedding({
     selectedUserCard?: UserCardOption | null;
     libraryImages?: LibraryImage[];
     createCardUrl?: string;
+    guestStudio?: boolean;
 }) {
+    const { open: openAuthGate } = useAuthGate();
     const page = usePage<{
+        auth?: { user?: unknown } | null;
         flash?: {
             trial_welcome?: boolean;
             publish_growth?: {
@@ -347,6 +352,7 @@ export default function EditWedding({
             can_create_event?: boolean;
         } | null;
     }>();
+    const isAuthenticated = Boolean(page.props.auth?.user);
     const useGalleryPreview =
         wedding.invitation_mode !== 'card' && Boolean(galleryDesign && galleryDesign.kind === 'link');
     const isFreePlan = !page.props.billing?.is_pro;
@@ -756,7 +762,22 @@ export default function EditWedding({
         return withoutEditorOnly({ ...form.data, details });
     }
 
+    function requireAuthToPersist(then: 'publish' | 'publish-paid' | 'leave' | null = null): boolean {
+        if (isAuthenticated) {
+            return true;
+        }
+
+        openAuthGate({ type: 'studio-persist', weddingId: wedding.id, then }, 'login');
+
+        return false;
+    }
+
     function saveChanges(then?: () => void, onFail?: () => void): void {
+        if (!requireAuthToPersist(null)) {
+            onFail?.();
+            return;
+        }
+
         if (
             timerOptionsLocked
             && !isCountdownStyleFreeOnTrial(form.data.details.timer_style)
@@ -807,7 +828,7 @@ export default function EditWedding({
 
     function requestLeave(): void {
         if (!dirty) {
-            router.visit('/events');
+            router.visit(guestStudio || !isAuthenticated ? '/designs' : '/events');
             return;
         }
         setLeaveOpen(true);
@@ -816,6 +837,12 @@ export default function EditWedding({
     function discardAndLeave(): void {
         setLeaving(true);
         setDirty(false);
+        if (guestStudio || !isAuthenticated) {
+            router.visit('/designs', {
+                onFinish: () => setLeaving(false),
+            });
+            return;
+        }
         if (!listed) {
             router.delete(`/events/${wedding.id}`, {
                 onFinish: () => setLeaving(false),
@@ -828,6 +855,9 @@ export default function EditWedding({
     }
 
     function saveAndLeave(): void {
+        if (!requireAuthToPersist('leave')) {
+            return;
+        }
         setLeaving(true);
         saveChanges(
             () => router.visit('/events', { onFinish: () => setLeaving(false) }),
@@ -984,16 +1014,21 @@ export default function EditWedding({
         && siteBilling?.is_card_only !== true;
 
     function publish(): void {
+        if (status === 'published' && !isLivePaused) {
+            window.open(wedding.share_url, '_blank', 'noopener,noreferrer');
+            return;
+        }
+
+        if (!requireAuthToPersist(status === 'published' && isLivePaused ? null : 'publish')) {
+            return;
+        }
+
         if (status === 'published' && isLivePaused) {
             if (dirty) {
                 saveChanges(() => runPublish());
                 return;
             }
             runPublish();
-            return;
-        }
-        if (status === 'published') {
-            window.open(wedding.share_url, '_blank', 'noopener,noreferrer');
             return;
         }
         if (siteBilling?.is_view_only) {
@@ -1081,8 +1116,46 @@ export default function EditWedding({
             return;
         }
 
+        // Guests can still open the last saved server preview without logging in.
+        if (!isAuthenticated) {
+            go();
+            return;
+        }
+
         saveChanges(go, () => tab?.close());
     }
+
+    const persistActionsRef = useRef({
+        saveChanges: () => {},
+        publish: () => {},
+        saveAndLeave: () => {},
+    });
+    persistActionsRef.current = { saveChanges, publish, saveAndLeave };
+
+    useEffect(() => {
+        const onPersist = (event: Event) => {
+            const detail = (event as CustomEvent<{ weddingId?: number; then?: string | null }>).detail;
+            if (detail?.weddingId !== wedding.id) {
+                return;
+            }
+
+            if (detail.then === 'publish' || detail.then === 'publish-paid') {
+                persistActionsRef.current.publish();
+                return;
+            }
+
+            if (detail.then === 'leave') {
+                persistActionsRef.current.saveAndLeave();
+                return;
+            }
+
+            persistActionsRef.current.saveChanges();
+        };
+
+        window.addEventListener('invidora:studio-persist', onPersist);
+
+        return () => window.removeEventListener('invidora:studio-persist', onPersist);
+    }, [wedding.id]);
 
     const primaryName = form.data.bride_display_name || form.data.bride_name || 'Host';
     const secondaryName = form.data.groom_display_name || form.data.groom_name || '';

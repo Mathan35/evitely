@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Weddings;
 
 use App\Models\Wedding;
+use App\Services\GuestStudioService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 
@@ -11,8 +12,19 @@ class UpdateCardRequest extends FormRequest
     public function authorize(): bool
     {
         $wedding = $this->route('wedding');
+        if (! $wedding instanceof Wedding) {
+            return false;
+        }
 
-        return $wedding instanceof Wedding && Gate::allows('update', $wedding);
+        if ($this->user() === null) {
+            return false;
+        }
+
+        if ($wedding->user_id === null) {
+            return app(GuestStudioService::class)->matches($this, $wedding);
+        }
+
+        return Gate::allows('update', $wedding);
     }
 
     /**

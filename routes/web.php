@@ -175,6 +175,20 @@ Route::get('i/{slug}', function (string $slug) {
     return redirect()->to(InviteHost::publicUrl($slug), 301);
 })->name('weddings.legacy');
 
+// Guest studio: open customize / editor / preview without login. Mutations stay behind auth.
+Route::get('events/create', [WeddingController::class, 'create'])
+    ->middleware('throttle:20,1')
+    ->name('weddings.create');
+Route::get('events/{wedding}/edit', [WeddingController::class, 'edit'])
+    ->middleware('throttle:60,1')
+    ->name('weddings.edit');
+Route::get('events/{wedding}/preview', [WeddingPreviewController::class, 'show'])
+    ->middleware('throttle:60,1')
+    ->name('weddings.preview');
+Route::get('events/{wedding}/card', [EventCardController::class, 'edit'])
+    ->middleware('throttle:60,1')
+    ->name('weddings.card.edit');
+
 Route::middleware(['auth'])->group(function () {
     Route::post('favorites', [GalleryFavoriteController::class, 'store'])->name('favorites.store');
     Route::delete('favorites', [GalleryFavoriteController::class, 'destroy'])->name('favorites.destroy');
@@ -201,7 +215,6 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('throttle:60,1')
         ->name('notifications.read');
 
-    Route::get('events/{wedding}/preview', [WeddingPreviewController::class, 'show'])->name('weddings.preview');
     Route::post('events/{wedding}/publish', [WeddingPublicationController::class, 'store'])->name('weddings.publish');
     Route::delete('events/{wedding}/publish', [WeddingPublicationController::class, 'destroy'])->name('weddings.unpublish');
     Route::post('events/{wedding}/growth/share', [\App\Http\Controllers\EventGrowthController::class, 'recordShare'])
@@ -215,7 +228,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('events/{wedding}/billing/checkout/credits', [\App\Http\Controllers\EventBillingController::class, 'checkoutCredits'])->name('weddings.billing.checkout.credits');
     Route::post('events/{wedding}/duplicate', [WeddingDuplicateController::class, 'store'])->name('weddings.duplicate');
 
-    Route::get('events/{wedding}/card', [EventCardController::class, 'edit'])->name('weddings.card.edit');
     Route::put('events/{wedding}/card', [EventCardController::class, 'update'])->name('weddings.card.update');
     Route::post('events/{wedding}/card/generate', [EventCardController::class, 'generate'])->name('weddings.card.generate');
     Route::post('events/{wedding}/card/export', [EventCardController::class, 'export'])->name('weddings.card.export');
@@ -280,7 +292,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('events/{wedding}/guest-photos/{photo}/hide', [GuestPhotoModerationController::class, 'hide'])->name('weddings.guest-photos.hide');
     Route::delete('events/{wedding}/guest-photos/{photo}', [GuestPhotoModerationController::class, 'destroy'])->name('weddings.guest-photos.destroy');
 
-    Route::resource('events', WeddingController::class)->names('weddings')->parameters(['events' => 'wedding']);
+    Route::resource('events', WeddingController::class)
+        ->except(['create', 'edit'])
+        ->names('weddings')
+        ->parameters(['events' => 'wedding']);
 });
 
 Route::get('weddings/{path?}', function (?string $path = null) {

@@ -51,9 +51,19 @@ class WeddingService
     }
 
     /**
+     * Guest studio draft — no owner until claim on save/publish.
+     *
      * @param  array<string, mixed>  $attributes
      */
-    private function persistNew(int $userId, array $attributes): Wedding
+    public function createGuestDraft(array $attributes): Wedding
+    {
+        return $this->persistNew(null, $attributes);
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function persistNew(?int $userId, array $attributes): Wedding
     {
         return DB::transaction(function () use ($userId, $attributes): Wedding {
             $wedding = new Wedding;

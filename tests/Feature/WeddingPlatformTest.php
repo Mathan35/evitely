@@ -305,7 +305,7 @@ class WeddingPlatformTest extends TestCase
                 ->where('eventTypes.0.available', true)
                 ->where('eventTypes.0.designs_href', fn ($href) => is_string($href) && str_starts_with($href, '/designs/')));
         $this->actingAs($user)->get(route('weddings.create'))
-            ->assertRedirect('/designs');
+            ->assertRedirect('/events?create=1');
 
         $this->actingAs($user)->get(route('weddings.edit', $wedding))
             ->assertOk()

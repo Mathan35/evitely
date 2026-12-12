@@ -15,7 +15,9 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $user_id
+ * @property int|null $user_id
+ * @property string|null $guest_claim_token
+ * @property Carbon|null $guest_expires_at
  * @property string $slug
  * @property string $title
  * @property string|null $description
@@ -89,7 +91,15 @@ class Wedding extends Model
             'growth_share_count' => 'integer',
             'first_shared_at' => 'datetime',
             'live_paused_at' => 'datetime',
+            'guest_expires_at' => 'datetime',
         ];
+    }
+
+    public function isGuestStudioDraft(): bool
+    {
+        return $this->user_id === null
+            && $this->status === WeddingStatus::Draft
+            && filled($this->guest_claim_token);
     }
 
     public function user(): BelongsTo
@@ -207,7 +217,7 @@ class Wedding extends Model
 
     public function isOwnedBy(User $user): bool
     {
-        return $user->id === $this->user_id;
+        return $this->user_id !== null && $user->id === $this->user_id;
     }
 
     /**

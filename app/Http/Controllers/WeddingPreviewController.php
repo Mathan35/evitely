@@ -4,17 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Data\WeddingPageData;
 use App\Models\Wedding;
+use App\Services\GuestStudioService;
 use App\Support\WeddingGalleryPresentation;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class WeddingPreviewController extends Controller
 {
-    public function show(Request $request, Wedding $wedding, WeddingPageData $pages): Response
-    {
-        Gate::authorize('view', $wedding);
+    public function show(
+        Request $request,
+        Wedding $wedding,
+        WeddingPageData $pages,
+        GuestStudioService $guestStudio,
+    ): Response {
+        $guestStudio->authorizeStudioAccess($request, $wedding);
 
         $template = WeddingGalleryPresentation::linkTemplate($wedding);
         $userCard = WeddingGalleryPresentation::selectedUserCard($wedding);

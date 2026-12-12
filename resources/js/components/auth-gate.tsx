@@ -19,7 +19,8 @@ const INTENT_KEY = 'invidora:auth-intent';
 export type AuthIntent =
     | { type: 'favorite'; id: string }
     | { type: 'customize'; href: string }
-    | { type: 'start' };
+    | { type: 'start' }
+    | { type: 'studio-persist'; weddingId: number; then?: 'publish' | 'publish-paid' | 'leave' | null };
 
 type AuthGateValue = {
     open: (intent?: AuthIntent, tab?: 'login' | 'register') => void;
@@ -79,6 +80,16 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
 
         if (intent.type === 'customize') {
             router.visit(intent.href);
+
+            return;
+        }
+
+        if (intent.type === 'studio-persist') {
+            window.dispatchEvent(
+                new CustomEvent('invidora:studio-persist', {
+                    detail: { weddingId: intent.weddingId, then: intent.then ?? null },
+                }),
+            );
 
             return;
         }
@@ -222,8 +233,8 @@ function AuthDialog({
                             </DialogTitle>
                             <DialogDescription className="mt-1 text-[13.5px] leading-5 text-[#7a7168]">
                                 {isLogin
-                                    ? 'Sign in to save favorites and customize this design.'
-                                    : 'Create a studio account to save favorites and customize this design.'}
+                                    ? 'Sign in to save your invitation, publish, or keep favorites.'
+                                    : 'Create a free account to save your invitation and publish when you are ready.'}
                             </DialogDescription>
                         </DialogHeader>
 

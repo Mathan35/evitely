@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Wedding;
 use App\Services\Billing\SiteBillingService;
+use App\Services\GuestStudioService;
 use App\Services\Growth\GrowthService;
 use App\Services\WeddingPublishingService;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +21,23 @@ class WeddingPublicationController extends Controller
         WeddingPublishingService $publishing,
         GrowthService $growth,
         SiteBillingService $siteBilling,
+        GuestStudioService $guestStudio,
     ): RedirectResponse {
+        try {
+            $guestStudio->claimOrFail($request, $wedding);
+        } catch (ValidationException $e) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => $e->errors()['event'][0] ?? 'Could not publish this invitation.',
+            ]);
+            session()->flash('trial_event_limit', true);
+
+            return redirect()
+                ->to('/events?create=1')
+                ->withErrors($e->errors());
+        }
+
+        $wedding->refresh();
         Gate::authorize('update', $wedding);
 
         if ($wedding->isLivePaused()) {

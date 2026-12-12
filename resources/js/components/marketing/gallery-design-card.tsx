@@ -1,6 +1,4 @@
 import { Link } from '@inertiajs/react';
-import type { MouseEvent } from 'react';
-import { useAuthGate } from '@/components/auth-gate';
 import { Eye, Heart, Zap } from 'lucide-react';
 import { GalleryLazyImage } from '@/components/marketing/gallery-lazy-image';
 import { CardPreview, LinkPreview } from '@/components/marketing/gallery-previews';
@@ -48,16 +46,7 @@ function DesignActions({
     accent?: string;
     dense?: boolean;
 }) {
-    const { ensure } = useAuthGate();
     const href = customizeHref(design);
-
-    function goCustomize(event: MouseEvent<Element>): void {
-        if (ensure({ type: 'customize', href })) {
-            return;
-        }
-
-        event.preventDefault();
-    }
 
     const previewClass = dense
         ? 'inline-flex h-7 min-w-0 flex-1 items-center justify-center gap-0.5 rounded-full border border-[#2b241c]/12 bg-white px-1.5 text-[9px] font-medium tracking-wide text-[#2b241c] transition hover:border-[#c6a36a]/50 dark:border-white/12 dark:bg-transparent dark:text-inherit'
@@ -80,7 +69,7 @@ function DesignActions({
                     <span className="truncate">Preview</span>
                 </Link>
             )}
-            <Link href={href} onClick={goCustomize} className={customizeClass} style={{ backgroundColor: accent }}>
+            <Link href={href} className={customizeClass} style={{ backgroundColor: accent }}>
                 <Zap className={iconClass} aria-hidden />
                 <span className="truncate">{dense ? 'Edit' : 'Customize'}</span>
             </Link>

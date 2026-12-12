@@ -1,6 +1,7 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import '../../../css/editor-fonts.css';
+import { useAuthGate } from '@/components/auth-gate';
 import { CardCanvas } from '@/components/cards/card-canvas';
 import { CardEditorCanvas } from '@/components/studio/card-editor-canvas';
 import { EditorInspector } from '@/components/studio/editor-inspector';
@@ -66,6 +67,7 @@ export default function CardEditor({
     weddingStatus = 'draft',
     cardArts = [],
     editorSaved = false,
+    guestStudio = false,
 }: {
     eventId: number;
     title: string;
@@ -79,11 +81,15 @@ export default function CardEditor({
     weddingStatus?: string;
     occasionSlug?: string;
     editorSaved?: boolean;
+    guestStudio?: boolean;
     card: CardState | null;
     presets: { format: string; width: number; height: number; label: string }[];
     templates: { id: string; name: string }[];
     cardArts?: { id: string; label: string; src: string }[];
 }) {
+    const { open: openAuthGate } = useAuthGate();
+    const page = usePage<{ auth?: { user?: unknown } | null }>();
+    const isAuthenticated = Boolean(page.props.auth?.user);
     const initial = card ?? {
         format: 'invite',
         width: 1080,
@@ -237,6 +243,16 @@ export default function CardEditor({
         setDirty(true);
     }
 
+    function requireAuthToPersist(then: 'publish' | 'leave' | null = null): boolean {
+        if (isAuthenticated) {
+            return true;
+        }
+
+        openAuthGate({ type: 'studio-persist', weddingId: eventId, then }, 'login');
+
+        return false;
+    }
+
     function persist(
         nextDocument = document,
         nextFormat = format,
@@ -245,6 +261,11 @@ export default function CardEditor({
         then?: () => void,
         onFail?: () => void,
     ): void {
+        if (!requireAuthToPersist(null)) {
+            onFail?.();
+            return;
+        }
+
         const savedSnapshot = JSON.stringify(nextDocument);
         setStatus('saving');
         router.put(
@@ -385,6 +406,9 @@ export default function CardEditor({
 
         const preset = presets.find((item) => item.format === nextFormat);
         if (preset && nextFormat !== 'custom') {
+            if (!requireAuthToPersist(null)) {
+                return;
+            }
             pushHistory();
             setStatus('saving');
             router.post(
@@ -489,8 +513,9 @@ export default function CardEditor({
     }
 
     function requestLeave(): void {
+        const home = guestStudio || !isAuthenticated ? '/designs' : leaveHref;
         if (!dirty) {
-            router.visit(leaveHref);
+            router.visit(home);
             return;
         }
         setLeaveOpen(true);
@@ -499,6 +524,12 @@ export default function CardEditor({
     function discardAndLeave(): void {
         setLeaving(true);
         setDirty(false);
+        if (guestStudio || !isAuthenticated) {
+            router.visit('/designs', {
+                onFinish: () => setLeaving(false),
+            });
+            return;
+        }
         if (!editorSaved) {
             router.delete(`/events/${eventId}`, {
                 onSuccess: () => router.visit(leaveHref),
@@ -513,6 +544,9 @@ export default function CardEditor({
     }
 
     function saveAndLeave(): void {
+        if (!requireAuthToPersist('leave')) {
+            return;
+        }
         setLeaving(true);
         persist(document, format, width, height, () => {
             router.visit(leaveHref, {
@@ -532,7 +566,7 @@ export default function CardEditor({
             window.location.assign(previewHref);
         };
 
-        if (!dirty) {
+        if (!dirty || !isAuthenticated) {
             go();
             return;
         }
@@ -572,15 +606,19 @@ export default function CardEditor({
         if (publishing) {
             return;
         }
+
+        if (weddingPublished) {
+            window.open(inviteUrl || `/events/${eventId}/preview?from=card`, '_blank');
+            return;
+        }
+
+        if (!requireAuthToPersist('publish')) {
+            return;
+        }
+
         setPublishing(true);
 
         const go = (): void => {
-            if (weddingPublished) {
-                window.open(inviteUrl || `/events/${eventId}/preview?from=card`, '_blank');
-                setPublishing(false);
-                return;
-            }
-
             router.post(
                 `/events/${eventId}/publish`,
                 {},
@@ -599,6 +637,42 @@ export default function CardEditor({
 
         persist(document, format, width, height, go, () => setPublishing(false));
     }
+
+    const persistActionsRef = useRef({
+        persist: () => {},
+        publish: () => {},
+        saveAndLeave: () => {},
+    });
+    persistActionsRef.current = {
+        persist: () => persist(),
+        publish,
+        saveAndLeave,
+    };
+
+    useEffect(() => {
+        const onPersist = (event: Event) => {
+            const detail = (event as CustomEvent<{ weddingId?: number; then?: string | null }>).detail;
+            if (detail?.weddingId !== eventId) {
+                return;
+            }
+
+            if (detail.then === 'publish' || detail.then === 'publish-paid') {
+                persistActionsRef.current.publish();
+                return;
+            }
+
+            if (detail.then === 'leave') {
+                persistActionsRef.current.saveAndLeave();
+                return;
+            }
+
+            persistActionsRef.current.persist();
+        };
+
+        window.addEventListener('invidora:studio-persist', onPersist);
+
+        return () => window.removeEventListener('invidora:studio-persist', onPersist);
+    }, [eventId]);
 
     async function download(kind: 'png' | 'jpg'): Promise<void> {
         if (exporting) {

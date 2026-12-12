@@ -43,13 +43,13 @@ REPLACEMENTS: list[tuple[str, str, float]] = [
     ),
     (
         "eucalyptus",
-        "Dreamy_Arts__Dream_Marriage_Moment_-b28dab0f-a5b1-4893-b5b9-1e68eb1ad8f0.jpg",
-        0.58,
+        "wedding_inviation_caricature_style-12ef613d-68ba-4c8d-96c8-7f7e6da62e5a.jpg",
+        0.46,
     ),
     (
         "black-tie",
-        "___Seven_Vows__One_Soul___-c581e6d4-2459-4889-af9d-06eba94bfc69.jpg",
-        0.45,
+        "Romantic_Indian_Wedding_3D_Art___Custom_Caricature-58e04969-d8ab-482d-8c3c-ccc8ab488bae.jpg",
+        0.44,
     ),
     (
         "tropical",
@@ -217,14 +217,16 @@ def main() -> None:
         hr = super_resolve(src, session)
         print(f"  upscaled {hr.shape[1]}x{hr.shape[0]}")
 
-        desktop_4k = to_exact(cover(hr, 16 / 9, focal_y), DESKTOP_4K)
+        # Separate desktop/mobile covers from source — never pad/blur mobile into 16:9.
+        desk_fy = max(0.35, focal_y - 0.04)
+        desktop_4k = to_exact(cover(hr, 16 / 9, desk_fy), DESKTOP_4K)
         mobile_4k = to_exact(cover(hr, 9 / 16, focal_y), MOBILE_4K)
         desktop_8k = to_exact(desktop_4k, DESKTOP_8K)
         mobile_8k = to_exact(mobile_4k, MOBILE_8K)
 
         save_jpeg(PREVIEW / f"{key}-hero-desktop.jpg", desktop_8k)
         save_jpeg(PREVIEW / f"{key}-hero-mobile.jpg", mobile_8k)
-        save_jpeg(GALLERY / f"link-{key}.jpg", to_exact(cover(hr, 16 / 9, focal_y), LINK), 92)
+        save_jpeg(GALLERY / f"link-{key}.jpg", to_exact(cover(hr, 16 / 9, desk_fy), LINK), 92)
 
         print(
             f"  wrote 4K→8K desktop {desktop_8k.shape[1]}x{desktop_8k.shape[0]}, "

@@ -4,20 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Weddings\UpdateCardRequest;
 use App\Models\Wedding;
+use App\Services\GuestStudioService;
 use App\Services\WeddingAnalyticsService;
 use App\Support\CardLibrary;
 use App\Support\DesignGallery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class EventCardController extends Controller
 {
-    public function edit(Wedding $wedding): Response
+    public function edit(Request $request, Wedding $wedding, GuestStudioService $guestStudio): Response
     {
-        Gate::authorize('update', $wedding);
+        $guestStudio->authorizeStudioAccess($request, $wedding);
         $wedding->load(['card', 'setting', 'hosts', 'events', 'eventType']);
 
         if (! $wedding->card) {
@@ -70,11 +72,29 @@ class EventCardController extends Controller
                 ],
                 array_filter($templates, static fn (array $row): bool => filled($row['image'] ?? null)),
             )),
+            'guestStudio' => $wedding->isGuestStudioDraft(),
         ]);
     }
 
-    public function update(UpdateCardRequest $request, Wedding $wedding): RedirectResponse
+    public function update(UpdateCardRequest $request, Wedding $wedding, GuestStudioService $guestStudio): RedirectResponse
     {
+        try {
+            $guestStudio->claimOrFail($request, $wedding);
+        } catch (ValidationException $e) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => $e->errors()['event'][0] ?? 'Could not save this card.',
+            ]);
+            session()->flash('trial_event_limit', true);
+
+            return redirect()
+                ->to('/events?create=1')
+                ->withErrors($e->errors());
+        }
+
+        $wedding->refresh();
+        Gate::authorize('update', $wedding);
+
         $data = $request->validated();
         $wedding->loadMissing('eventType');
         $format = $data['format'] ?? 'invite';
@@ -113,8 +133,27 @@ class EventCardController extends Controller
         return back();
     }
 
-    public function generate(Request $request, Wedding $wedding, WeddingAnalyticsService $analytics): RedirectResponse
-    {
+    public function generate(
+        Request $request,
+        Wedding $wedding,
+        WeddingAnalyticsService $analytics,
+        GuestStudioService $guestStudio,
+    ): RedirectResponse {
+        try {
+            $guestStudio->claimOrFail($request, $wedding);
+        } catch (ValidationException $e) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => $e->errors()['event'][0] ?? 'Could not update this card.',
+            ]);
+            session()->flash('trial_event_limit', true);
+
+            return redirect()
+                ->to('/events?create=1')
+                ->withErrors($e->errors());
+        }
+
+        $wedding->refresh();
         Gate::authorize('update', $wedding);
         $wedding->load(['hosts', 'setting', 'events', 'eventType', 'card']);
 

@@ -488,7 +488,7 @@ class WeddingPageData
                 'status' => $claim->status,
                 'created_at' => $claim->created_at?->toIso8601String(),
             ])->values()->all(),
-            'is_owner' => auth()->id() === $wedding->user_id,
+            'is_owner' => auth()->check() && $wedding->user_id !== null && auth()->id() === $wedding->user_id,
         ];
     }
 

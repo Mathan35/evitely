@@ -7,6 +7,7 @@ use App\Http\Requests\Weddings\StoreWeddingRequest;
 use App\Http\Requests\Weddings\UpdateWeddingRequest;
 use App\Models\Wedding;
 use App\Services\Billing\BillingService;
+use App\Services\GuestStudioService;
 use App\Services\WeddingPublishingService;
 use App\Services\WeddingService;
 use App\Support\DesignGallery;
@@ -17,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -77,24 +79,31 @@ class WeddingController extends Controller
         ]);
     }
 
-    public function create(Request $request, WeddingService $weddings): Response|RedirectResponse
+    public function create(Request $request, WeddingService $weddings, GuestStudioService $guestStudio): Response|RedirectResponse
     {
-        Gate::authorize('create', Wedding::class);
+        if ($request->user() !== null) {
+            Gate::authorize('create', Wedding::class);
+        }
 
         // Gallery "Customize" lands here with template query params — jump straight into the editor.
         if ($request->filled('gallery_template') || $request->filled('card_template')) {
-            return $this->startFromGallery($request, $weddings);
+            return $this->startFromGallery($request, $weddings, $guestStudio);
         }
 
-        // No gallery handoff params — reopen the studio type picker.
+        // No gallery handoff params — reopen the studio type picker (auth required for empty create).
+        if ($request->user() === null) {
+            return redirect()->to('/designs');
+        }
+
         return redirect()->to('/events?create=1');
     }
 
-    private function startFromGallery(Request $request, WeddingService $weddings): RedirectResponse
-    {
+    private function startFromGallery(
+        Request $request,
+        WeddingService $weddings,
+        GuestStudioService $guestStudio,
+    ): RedirectResponse {
         $user = $request->user();
-        abort_if($user === null, 403);
-
         $billing = app(BillingService::class);
         $eventType = $request->string('event_type')->toString() ?: 'wedding';
         $galleryTemplate = $request->string('gallery_template')->toString();
@@ -104,21 +113,27 @@ class WeddingController extends Controller
             $mode = $cardTemplate !== '' && $galleryTemplate === '' ? 'card' : 'link';
         }
 
-        // Cards are free forever — only guest websites consume the free-trial event slot.
-        if (! $billing->canCreateEvent($user, $mode)) {
-            Inertia::flash('toast', [
-                'type' => 'info',
-                'message' => 'Your free trial includes one guest website — open it from My Events, or upgrade to create another. Invitation cards stay free.',
-            ]);
-            session()->flash('trial_event_limit', true);
+        if ($user !== null) {
+            // Cards are free forever — only guest websites consume the free-trial event slot.
+            if (! $billing->canCreateEvent($user, $mode)) {
+                Inertia::flash('toast', [
+                    'type' => 'info',
+                    'message' => 'Your free trial includes one guest website — open it from My Events, or upgrade to create another. Invitation cards stay free.',
+                ]);
+                session()->flash('trial_event_limit', true);
 
-            return redirect()->to('/events?create=1');
+                return redirect()->to('/events?create=1');
+            }
+
+            // Free-trial first site: switching templates replaces the unsaved draft, not block.
+            if ($billing->eventLimit($user) !== null && $mode !== 'card') {
+                $billing->discardUnlistedDrafts($user);
+            }
+        } else {
+            // One guest draft per browser session — switching templates replaces it.
+            $guestStudio->discardSessionDraft($request);
         }
 
-        // Free-trial first site: switching templates replaces the unsaved draft, not block.
-        if ($billing->eventLimit($user) !== null && $mode !== 'card') {
-            $billing->discardUnlistedDrafts($user);
-        }
         $theme = $request->string('theme')->toString() ?: 'classic';
         $lookupId = $galleryTemplate !== '' ? $galleryTemplate : $cardTemplate;
         $found = $lookupId !== '' ? DesignGallery::find($lookupId) : null;
@@ -160,7 +175,7 @@ class WeddingController extends Controller
             : Str::of($lookupId)->afterLast('-')->replace('-', ' ')->title()->toString();
         $typeName = EventCatalog::type($eventType)['name'] ?? Str::title(str_replace('-', ' ', $eventType));
 
-        $wedding = $weddings->create($user->id, [
+        $attributes = [
             'event_type' => $eventType,
             'invitation_mode' => $mode,
             'theme' => $theme,
@@ -207,20 +222,26 @@ class WeddingController extends Controller
                 ['name' => $brideName, 'role' => 'bride'],
                 ['name' => $groomName, 'role' => 'groom'],
             ],
-        ]);
+        ];
+
+        $wedding = $user !== null
+            ? $weddings->create($user->id, $attributes)
+            : $weddings->createGuestDraft($attributes);
+
+        if ($user === null) {
+            $guestStudio->bind($request, $wedding);
+        }
 
         Inertia::flash('toast', [
             'type' => 'success',
             'message' => 'Template ready — customize your invitation.',
         ]);
 
-        $isFreePlan = ! $billing->isPro($user);
-
         if ($wedding->invitation_mode === 'card') {
             return to_route('weddings.card.edit', $wedding);
         }
 
-        if ($isFreePlan) {
+        if ($user !== null && ! $billing->isPro($user)) {
             session()->flash('trial_welcome', true);
         }
 
@@ -262,9 +283,13 @@ class WeddingController extends Controller
         ]);
     }
 
-    public function edit(Request $request, Wedding $wedding, WeddingPageData $pages): Response|RedirectResponse
-    {
-        Gate::authorize('update', $wedding);
+    public function edit(
+        Request $request,
+        Wedding $wedding,
+        WeddingPageData $pages,
+        GuestStudioService $guestStudio,
+    ): Response|RedirectResponse {
+        $guestStudio->authorizeStudioAccess($request, $wedding);
 
         // Card-only invitations edit in the card studio, not the website editor.
         if ($wedding->invitation_mode === 'card') {
@@ -342,7 +367,7 @@ class WeddingController extends Controller
 
         $occasionMeta = DesignGallery::occasion((string) ($slug ?: $wedding->eventType?->slug ?: 'wedding'));
         $previewSlug = is_array($occasionMeta) ? (string) ($occasionMeta['slug'] ?? 'wedding') : 'wedding';
-        $heroBust = $previewSlug === 'wedding' ? '?v=15' : '?v=1';
+        $heroBust = $previewSlug === 'wedding' ? '?v=17' : '?v=1';
         $heroLibrary = [];
         $previewDir = public_path('images/gallery/previews/'.$previewSlug);
         if (is_dir($previewDir)) {
@@ -374,7 +399,7 @@ class WeddingController extends Controller
                 $heroLibrary[] = [
                     'id' => 'hero-'.$heroStyle,
                     'label' => ucwords(str_replace('-', ' ', $heroStyle)),
-                    'src' => '/images/gallery/previews/wedding/'.$heroStyle.'-hero-desktop.jpg?v=15',
+                    'src' => '/images/gallery/previews/wedding/'.$heroStyle.'-hero-desktop.jpg?v=17',
                     'event_id' => null,
                 ];
             }
@@ -426,6 +451,7 @@ class WeddingController extends Controller
             'selectedUserCard' => $selectedUserCard,
             'libraryImages' => array_merge($heroLibrary, $libraryImages),
             'createCardUrl' => url('/designs/'.$previewSlug.'?tab=cards'),
+            'guestStudio' => $wedding->isGuestStudioDraft(),
         ]);
     }
 
@@ -433,9 +459,27 @@ class WeddingController extends Controller
         UpdateWeddingRequest $request,
         Wedding $wedding,
         WeddingService $weddings,
+        GuestStudioService $guestStudio,
         \App\Services\Billing\BillingService $billing,
         \App\Services\Billing\SiteBillingService $siteBilling,
     ): RedirectResponse {
+        try {
+            $guestStudio->claimOrFail($request, $wedding);
+        } catch (ValidationException $e) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => $e->errors()['event'][0] ?? 'Could not save this invitation.',
+            ]);
+            session()->flash('trial_event_limit', true);
+
+            return redirect()
+                ->to('/events?create=1')
+                ->withErrors($e->errors());
+        }
+
+        $wedding->refresh();
+        Gate::authorize('update', $wedding);
+
         $siteBilling->assertCanEditSite($wedding);
 
         $data = $request->validated();
@@ -455,7 +499,7 @@ class WeddingController extends Controller
             'custom-dash',
         ];
         if ($timerStyle !== '' && ! $siteBilling->state($wedding)->canUsePremium && ! in_array($timerStyle, $freeCountdownStyles, true)) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'details.timer_style' => 'This countdown design is included with a paid site plan. Preview it here, then upgrade to save it.',
             ]);
         }
@@ -473,8 +517,21 @@ class WeddingController extends Controller
         return back();
     }
 
-    public function destroy(Wedding $wedding, WeddingService $weddings): RedirectResponse
+    public function destroy(Request $request, Wedding $wedding, WeddingService $weddings, GuestStudioService $guestStudio): RedirectResponse
     {
+        if ($wedding->user_id === null) {
+            abort_unless($guestStudio->matches($request, $wedding), 403);
+            $weddings->delete($wedding);
+            $guestStudio->clear($request);
+
+            Inertia::flash('toast', [
+                'type' => 'success',
+                'message' => 'Draft discarded.',
+            ]);
+
+            return redirect()->to('/designs');
+        }
+
         Gate::authorize('delete', $wedding);
         $weddings->delete($wedding);
 

@@ -1,7 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, Heart, LayoutGrid, LayoutList, Search, SlidersHorizontal, Zap } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { useAuthGate } from '@/components/auth-gate';
 import { CardUnpackPreview } from '@/components/marketing/card-unpack-preview';
 import { FormatSwitch } from '@/components/marketing/format-switch';
 import { customizeHref, GalleryDesignCard } from '@/components/marketing/gallery-design-card';
@@ -110,7 +109,6 @@ export default function EventGalleryPage({
         previewReadyQueued.current = true;
     }
     const favorites = useGalleryFavorites();
-    const { ensure } = useAuthGate();
     const liveSite = preview?.kind === 'link';
     const invitationCard = useMemo(() => {
         if (!preview || preview.kind !== 'link' || !gallery?.cards?.length) {
@@ -483,13 +481,6 @@ export default function EventGalleryPage({
                                 >
                                     <Link
                                         href={customizeHref(preview)}
-                                        onClick={(event) => {
-                                            if (ensure({ type: 'customize', href: customizeHref(preview) })) {
-                                                return;
-                                            }
-
-                                            event.preventDefault();
-                                        }}
                                         className="inline-flex items-center justify-center gap-1 rounded-md px-5 py-2.5 text-sm text-white"
                                         style={{
                                             backgroundColor: liveTheme.accent,
@@ -543,13 +534,6 @@ export default function EventGalleryPage({
                             </div>
                             <Link
                                 href={customizeHref(preview)}
-                                onClick={(event) => {
-                                    if (ensure({ type: 'customize', href: customizeHref(preview) })) {
-                                        return;
-                                    }
-
-                                    event.preventDefault();
-                                }}
                                 className="mx-4 mb-5 inline-flex shrink-0 items-center justify-center gap-1 self-center rounded-full bg-[#c6a36a] px-5 py-2.5 text-sm text-white"
                             >
                                 <Zap className="h-4 w-4" aria-hidden />
