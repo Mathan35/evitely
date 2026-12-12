@@ -4,6 +4,7 @@ use App\Http\Controllers\AgentController;
 use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\MarketingPageController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PublicMediaController;
 use App\Http\Controllers\DesignGalleryController;
 use App\Http\Controllers\EventCardController;
 use App\Http\Controllers\GalleryFavoriteController;
@@ -44,6 +45,12 @@ use Laravel\Fortify\Features;
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
+
+// Public uploads (heroes, gallery, covers). Explicit so production never depends on
+// Laravel ServeFile binding the private disk when routes/config are cached.
+Route::get('/storage/{path}', PublicMediaController::class)
+    ->where('path', '.*')
+    ->name('storage.public');
 
 // Agent-readiness: llms.txt, MCP server card and a read-only MCP endpoint.
 Route::get('/llms.txt', [AgentController::class, 'llms'])->name('agent.llms');

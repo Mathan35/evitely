@@ -33,7 +33,7 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            // Do not bind /storage — that path is reserved for the public upload disk.
+            // Never bind /storage here — private disk + ServeFile 404s uploads in production.
             'serve' => false,
             'throw' => false,
             'report' => false,
@@ -44,8 +44,8 @@ return [
             'root' => storage_path('app/public'),
             'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
-            // Serve /storage/* from storage/app/public when the symlink is missing.
-            'serve' => true,
+            // Prefer routes/web.php PublicMediaController + storage:link over framework ServeFile.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

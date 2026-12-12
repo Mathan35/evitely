@@ -21,7 +21,7 @@ class HomeMarketing
      */
     public static function payload(): array
     {
-        return Cache::remember('home.marketing.payload.v9', 120, static function (): array {
+        return Cache::remember('home.marketing.payload.v10', 120, static function (): array {
             return [
                 'designs' => self::designStrip(),
                 'samples' => self::samples(),
@@ -520,9 +520,10 @@ class HomeMarketing
         $details = is_array($wedding->setting?->details) ? $wedding->setting->details : [];
         $hero = is_string($details['hero_image'] ?? null) ? trim((string) $details['hero_image']) : '';
 
+        // Prefer hero, then cover, then packaged marketing art when uploads are missing.
         return self::coverOr(
             $fallback,
-            PublicMedia::urlIfExists($hero) ? $hero : $wedding->cover_image,
+            PublicMedia::urlIfExists($hero) ?? $wedding->cover_image,
         );
     }
 }

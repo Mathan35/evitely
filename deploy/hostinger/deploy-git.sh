@@ -22,8 +22,11 @@ echo "==> Pull latest"
 git fetch origin
 git reset --hard origin/main
 
-echo "==> Optimize"
+echo "==> Storage link + optimize"
+php artisan storage:link --force || true
 php artisan migrate --force --no-interaction || true
+# Clear first so a stale route cache cannot keep private-disk /storage serving.
+php artisan optimize:clear || true
 php artisan optimize || true
 
 echo "==> Done pulling — bringing site back"
