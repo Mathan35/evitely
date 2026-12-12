@@ -21,7 +21,7 @@ class HomeMarketing
      */
     public static function payload(): array
     {
-        return Cache::remember('home.marketing.payload.v11', 120, static function (): array {
+        return Cache::remember('home.marketing.payload.v12', 120, static function (): array {
             return [
                 'designs' => self::designStrip(),
                 'samples' => self::samples(),
@@ -581,6 +581,8 @@ class HomeMarketing
             : ['Countdown', 'Story', 'Venue', 'RSVP'];
 
         $design['sample'] = $sample;
+        // Homepage cards need readable copy — avoid split-photo/full-bleed color blocks.
+        $design['layout'] = 'module-hub';
 
         return $design;
     }
