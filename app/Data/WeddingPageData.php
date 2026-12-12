@@ -153,7 +153,7 @@ class WeddingPageData
             'story' => $translation['story'] ?? $wedding->story,
             'headline' => $translation['headline'] ?? $wedding->headline,
             'host_message' => $translation['host_message'] ?? $wedding->host_message,
-            'cover_url' => $wedding->cover_image ? Storage::disk('public')->url($wedding->cover_image) : null,
+            'cover_url' => \App\Support\PublicMedia::urlIfExists($wedding->cover_image),
             'theme' => $this->themes->resolve($wedding->theme),
             'theme_key' => $wedding->theme,
             'style' => $wedding->style,
@@ -290,7 +290,9 @@ class WeddingPageData
                 'title' => $seo['title'] ?? $title,
                 'description' => $description,
                 'canonical' => \App\Support\InviteHost::publicUrl($wedding->slug),
-                'image' => $wedding->cover_image ? Storage::disk('public')->url($wedding->cover_image) : null,
+                'image' => ($cover = \App\Support\PublicMedia::urlIfExists($wedding->cover_image))
+                    ? url($cover)
+                    : null,
             ],
             'guest' => $guest ? [
                 'name' => $guest->fullName(),
@@ -342,7 +344,7 @@ class WeddingPageData
             'venue_address' => $event->venue_address,
             'city' => $event->city,
             'dress_code' => $event->dress_code,
-            'cover_url' => $event->cover_image ? Storage::disk('public')->url($event->cover_image) : null,
+            'cover_url' => \App\Support\PublicMedia::urlIfExists($event->cover_image),
             'sort_order' => $event->sort_order,
             'is_public' => $event->is_public,
             'map_url' => MapLinkFactory::url(

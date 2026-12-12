@@ -28,7 +28,7 @@ class StorePhotoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=6000,max_height=6000'],
+            'photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:15360', 'dimensions:max_width=6000,max_height=6000'],
             'caption' => ['nullable', 'string', 'max:180'],
             'as_hero' => ['sometimes', 'boolean'],
         ];

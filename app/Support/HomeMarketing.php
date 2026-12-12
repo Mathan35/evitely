@@ -21,7 +21,7 @@ class HomeMarketing
      */
     public static function payload(): array
     {
-        return Cache::remember('home.marketing.payload.v8', 120, static function (): array {
+        return Cache::remember('home.marketing.payload.v9', 120, static function (): array {
             return [
                 'designs' => self::designStrip(),
                 'samples' => self::samples(),
@@ -160,7 +160,7 @@ class HomeMarketing
         $published = Wedding::query()
             ->where('status', WeddingStatus::Published)
             ->whereIn('invitation_mode', ['link', 'both'])
-            ->with('eventType:id,slug,name')
+            ->with(['eventType:id,slug,name', 'setting:id,event_id,details'])
             ->latest('published_at')
             ->limit(8)
             ->get();
@@ -182,7 +182,7 @@ class HomeMarketing
                 'text' => 'Open the guest experience — countdown, story, venue, and RSVP.',
                 'href' => '/invite/'.$wedding->slug,
                 'cta' => 'Open sample',
-                'image' => self::coverOr('/images/wedding/hero-phones.jpg', $wedding->cover_image),
+                'image' => self::coverForWedding($wedding, '/images/wedding/hero-phones.jpg'),
                 'image_alt' => $wedding->title.' invitation preview',
             ];
         } else {
@@ -220,7 +220,7 @@ class HomeMarketing
                 'text' => 'See how agendas, schedule, and guest details feel on a phone.',
                 'href' => '/invite/'.$second->slug,
                 'cta' => 'Open sample',
-                'image' => self::coverOr('/images/home/occasions/corporate-phones.jpg', $second->cover_image),
+                'image' => self::coverForWedding($second, '/images/home/occasions/corporate-phones.jpg'),
                 'image_alt' => $second->title.' invitation preview',
             ];
         } else {
@@ -510,14 +510,19 @@ class HomeMarketing
 
     private static function coverOr(string $fallback, ?string $cover): string
     {
-        if (is_string($cover) && $cover !== '') {
-            if (Str::startsWith($cover, ['http://', 'https://', '/'])) {
-                return $cover;
-            }
+        $url = PublicMedia::urlIfExists($cover);
 
-            return '/storage/'.$cover;
-        }
+        return $url ?? $fallback;
+    }
 
-        return $fallback;
+    private static function coverForWedding(Wedding $wedding, string $fallback): string
+    {
+        $details = is_array($wedding->setting?->details) ? $wedding->setting->details : [];
+        $hero = is_string($details['hero_image'] ?? null) ? trim((string) $details['hero_image']) : '';
+
+        return self::coverOr(
+            $fallback,
+            PublicMedia::urlIfExists($hero) ? $hero : $wedding->cover_image,
+        );
     }
 }

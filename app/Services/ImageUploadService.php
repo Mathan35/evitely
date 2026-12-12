@@ -23,9 +23,9 @@ class ImageUploadService
             ]);
         }
 
-        if ($file->getSize() > 5 * 1024 * 1024) {
+        if ($file->getSize() > 15 * 1024 * 1024) {
             throw ValidationException::withMessages([
-                'photo' => 'Images must be 5 MB or smaller.',
+                'photo' => 'Images must be 15 MB or smaller.',
             ]);
         }
 

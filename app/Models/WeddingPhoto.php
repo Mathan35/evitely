@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Support\PublicMedia;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Storage;
 
 class WeddingPhoto extends Model
 {
@@ -27,6 +27,6 @@ class WeddingPhoto extends Model
 
     public function url(): string
     {
-        return Storage::disk('public')->url($this->path);
+        return PublicMedia::url($this->path) ?? '/storage/'.ltrim((string) $this->path, '/');
     }
 }

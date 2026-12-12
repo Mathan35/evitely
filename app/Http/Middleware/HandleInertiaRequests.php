@@ -86,7 +86,8 @@ class HandleInertiaRequests extends Middleware
                 : ['unread' => 0, 'recent' => [], 'cursor' => null],
             'billing' => $billing,
             'flash' => array_merge(
-                (array) ($shared['flash'] ?? []),
+                is_array($shared['flash'] ?? null) ? $shared['flash'] : [],
+                \Inertia\Inertia::getFlashed($request),
                 [
                     'trial_welcome' => (bool) $request->session()->get('trial_welcome', false),
                     'trial_event_limit' => (bool) $request->session()->get('trial_event_limit', false),

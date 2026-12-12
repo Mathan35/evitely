@@ -310,9 +310,7 @@ class WeddingController extends Controller
                         'width' => $ownedWedding->card->width,
                         'height' => $ownedWedding->card->height,
                         'document' => $ownedWedding->card->document,
-                        'preview_path' => $ownedWedding->card->preview_path
-                            ? Storage::disk('public')->url($ownedWedding->card->preview_path)
-                            : null,
+                        'preview_path' => \App\Support\PublicMedia::urlIfExists($ownedWedding->card->preview_path),
                         'edit_url' => route('weddings.card.edit', $ownedWedding),
                         'is_current' => $isCurrent,
                         'event_type_id' => $ownedWedding->event_type_id,
@@ -320,12 +318,15 @@ class WeddingController extends Controller
                 }
 
                 if ($ownedWedding->cover_image) {
-                    $libraryImages[] = [
-                        'id' => 'cover-'.$ownedWedding->id,
-                        'label' => ($ownedWedding->title ?: 'Event').' cover',
-                        'src' => Storage::disk('public')->url($ownedWedding->cover_image),
-                        'event_id' => $ownedWedding->id,
-                    ];
+                    $coverSrc = \App\Support\PublicMedia::urlIfExists($ownedWedding->cover_image);
+                    if ($coverSrc) {
+                        $libraryImages[] = [
+                            'id' => 'cover-'.$ownedWedding->id,
+                            'label' => ($ownedWedding->title ?: 'Event').' cover',
+                            'src' => $coverSrc,
+                            'event_id' => $ownedWedding->id,
+                        ];
+                    }
                 }
 
                 foreach ($ownedWedding->photos as $photo) {
