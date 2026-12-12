@@ -342,7 +342,7 @@ class WeddingController extends Controller
 
         $occasionMeta = DesignGallery::occasion((string) ($slug ?: $wedding->eventType?->slug ?: 'wedding'));
         $previewSlug = is_array($occasionMeta) ? (string) ($occasionMeta['slug'] ?? 'wedding') : 'wedding';
-        $heroBust = $previewSlug === 'wedding' ? '?v=13' : '?v=1';
+        $heroBust = $previewSlug === 'wedding' ? '?v=15' : '?v=1';
         $heroLibrary = [];
         $previewDir = public_path('images/gallery/previews/'.$previewSlug);
         if (is_dir($previewDir)) {
@@ -358,6 +358,13 @@ class WeddingController extends Controller
                     'event_id' => null,
                 ];
             }
+            // Prefer new template heroes before archived *-classic variants in the picker.
+            usort($heroLibrary, static function (array $a, array $b): int {
+                $aClassic = str_contains((string) $a['id'], '-classic') ? 1 : 0;
+                $bClassic = str_contains((string) $b['id'], '-classic') ? 1 : 0;
+
+                return $aClassic <=> $bClassic ?: strcmp((string) $a['label'], (string) $b['label']);
+            });
         }
         if ($heroLibrary === [] && $previewSlug === 'wedding') {
             foreach ([
@@ -367,7 +374,7 @@ class WeddingController extends Controller
                 $heroLibrary[] = [
                     'id' => 'hero-'.$heroStyle,
                     'label' => ucwords(str_replace('-', ' ', $heroStyle)),
-                    'src' => '/images/gallery/previews/wedding/'.$heroStyle.'-hero-desktop.jpg?v=13',
+                    'src' => '/images/gallery/previews/wedding/'.$heroStyle.'-hero-desktop.jpg?v=15',
                     'event_id' => null,
                 ];
             }

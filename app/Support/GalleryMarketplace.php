@@ -352,7 +352,7 @@ class GalleryMarketplace
     private static function imageCache(string $slug, string $kind): string
     {
         if ($slug === 'wedding') {
-            return $kind === 'link' ? '?v=14' : '?v=19';
+            return $kind === 'link' ? '?v=15' : '?v=19';
         }
 
         if ($slug === 'party') {

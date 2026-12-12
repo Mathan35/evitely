@@ -113,7 +113,7 @@ class DesignGalleryTest extends TestCase
                 ->has('gallery.links', 20)
                 ->has('gallery.cards', 20)
                 ->where('gallery.links.0.name', 'The Glasshouse Romance')
-                ->where('gallery.links.0.image', '/images/gallery/wedding/link-glasshouse.jpg?v=14')
+                ->where('gallery.links.0.image', '/images/gallery/wedding/link-glasshouse.jpg?v=15')
                 ->where('gallery.cards.0.image', '/images/gallery/wedding/blank/card-glasshouse.jpg?v=19')
                 ->where('gallery.cards.0.image_mobile', '/images/gallery/wedding/blank/card-glasshouse-mobile.jpg?v=19')
                 ->where('gallery.cards.0.image_desktop', '/images/gallery/wedding/blank/card-glasshouse-desktop.jpg?v=19')
@@ -319,7 +319,7 @@ class DesignGalleryTest extends TestCase
                 ->has('occasions.0.cards', 4)
                 ->where('occasions.8.slug', 'custom')
                 ->where('occasions.2.slug', 'corporate')
-                ->where('occasions.0.links.0.image', '/images/gallery/wedding/link-glasshouse.jpg?v=14'));
+                ->where('occasions.0.links.0.image', '/images/gallery/wedding/link-glasshouse.jpg?v=15'));
     }
 
     public function test_unknown_event_renders_an_empty_gallery_state(): void
