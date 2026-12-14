@@ -72,6 +72,49 @@ class ShareMessageTemplateTest extends TestCase
         $this->assertStringNotContainsString('{{title}}', $message);
     }
 
+    public function test_wedding_default_share_includes_save_the_date_copy(): void
+    {
+        $user = User::factory()->create();
+        $wedding = Wedding::factory()->published()->create([
+            'user_id' => $user->id,
+            'title' => 'Ananya & Arjun',
+            'venue_name' => 'The Glasshouse Pavilion',
+            'city' => 'Vancouver',
+            'starts_on' => '2026-06-20',
+            'starts_at' => '16:00',
+        ]);
+        $wedding->setting()->update([
+            'details' => [
+                'share_public_template' => '',
+                'share_guest_template' => '',
+            ],
+        ]);
+
+        $shareUrl = InviteHost::publicUrl($wedding->slug);
+        $public = ShareMessageFactory::publicText($wedding->fresh(['eventType', 'setting']), $shareUrl);
+        $guest = ShareMessageFactory::guestText(
+            $wedding->fresh(['eventType', 'setting']),
+            WeddingGuest::factory()->create([
+                'event_id' => $wedding->id,
+                'first_name' => 'Amira',
+            ]),
+        );
+
+        $this->assertStringContainsString('Save the date', $public);
+        $this->assertStringContainsString('Ananya & Arjun', $public);
+        $this->assertStringContainsString('20 June 2026', $public);
+        $this->assertStringContainsString('The Glasshouse Pavilion, Vancouver', $public);
+        $this->assertStringContainsString($shareUrl, $public);
+
+        $this->assertStringContainsString('Hi Amira', $guest);
+        $this->assertStringContainsString('Save the date', $guest);
+        $this->assertStringContainsString('personal invitation', $guest);
+
+        $defaults = ShareMessageFactory::editorState($wedding->fresh(['eventType', 'setting']));
+        $this->assertStringContainsString('Save the date', $defaults['default_public']);
+        $this->assertStringContainsString('{{guest_url}}', $defaults['default_guest']);
+    }
+
     public function test_twilio_job_uses_custom_guest_template_placeholders(): void
     {
         $captured = null;
@@ -123,10 +166,11 @@ class ShareMessageTemplateTest extends TestCase
         $body = ShareMessageFactory::guestText($wedding->fresh(['eventType', 'setting']), $guest);
         $guestUrl = InviteHost::guestUrl($wedding->slug, (string) $guest->guest_token);
 
-        $this->assertSame(
-            "Hi Amira, you're invited to Priya & Arun. Open your personal invite: {$guestUrl}",
-            $body,
-        );
+        $this->assertStringContainsString('Hi Amira', $body);
+        $this->assertStringContainsString('Save the date', $body);
+        $this->assertStringContainsString('Priya & Arun', $body);
+        $this->assertStringContainsString($guestUrl, $body);
+        $this->assertStringContainsString('personal invitation', $body);
     }
 
     public function test_guest_template_appends_url_when_placeholder_missing(): void

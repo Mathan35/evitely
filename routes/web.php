@@ -61,10 +61,12 @@ Route::get('/mcp', [AgentController::class, 'mcpInfo']);
 Route::post('/mcp', [AgentController::class, 'mcp'])->middleware('throttle:60,1')->name('agent.mcp');
 
 Route::get('/', function () {
+    $audience = \App\Support\MarketingAudience::detect(request());
+
     return Inertia::render('welcome', [
         'canRegister' => Features::enabled(Features::registration()),
         'themes' => array_values(config('wedding.themes')),
-        'home' => HomeMarketing::payload(),
+        'home' => HomeMarketing::payload($audience),
         'seo' => MarketingSeo::home(),
     ]);
 })->name('home');

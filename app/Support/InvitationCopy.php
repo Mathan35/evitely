@@ -11,35 +11,12 @@ class InvitationCopy
     /**
      * @return array<string, mixed>
      */
-    public static function forGallery(string $slug): array
+    public static function forGallery(string $slug, ?bool $prefersIndian = null): array
     {
+        $indian = $prefersIndian ?? MarketingAudience::detect()['prefers_indian'];
+
         return match ($slug) {
-            'wedding' => [
-                'kind' => 'wedding',
-                'blessing' => 'Together with their families',
-                'request_line' => "request the pleasure of your company\nat their wedding celebration",
-                'headline' => null,
-                'headline_sub' => null,
-                'bride' => 'Ananya',
-                'groom' => 'Arjun',
-                'hosts' => 'Ananya & Arjun',
-                'kicker' => 'Together with their families',
-                'date_label' => 'Saturday, June 20, 2026',
-                'when' => 'Saturday, June 20, 2026',
-                'ceremony_time' => 'at 4:00 PM',
-                'reception_time' => 'Reception to follow',
-                'where' => 'The Glasshouse Pavilion, Vancouver',
-                'venue_name' => 'The Glasshouse Pavilion',
-                'venue_address' => "742 Evergreen Terrace\nVancouver, BC, Canada",
-                'map_url' => MapLinkFactory::url(null, null, 'The Glasshouse Pavilion, 742 Evergreen Terrace, Vancouver, BC, Canada'),
-                'rsvp_line' => 'RSVP by May 1st, 2026',
-                'dress_code' => null,
-                'hashtag' => null,
-                'gift_note' => null,
-                'compliments' => null,
-                'hosted_by' => null,
-                'contact' => 'rsvp@ananyaandarjun.com',
-            ],
+            'wedding' => $indian ? self::weddingGalleryIndian() : self::weddingGalleryInternational(),
             'housewarming' => [
                 'kind' => 'housewarming',
                 'blessing' => null,
@@ -409,5 +386,71 @@ class InvitationCopy
         }
 
         return $time;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function weddingGalleryIndian(): array
+    {
+        return [
+            'kind' => 'wedding',
+            'blessing' => 'Together with their families',
+            'request_line' => "request the pleasure of your company\nat their wedding celebration",
+            'headline' => null,
+            'headline_sub' => null,
+            'bride' => 'Ananya',
+            'groom' => 'Arjun',
+            'hosts' => 'Ananya & Arjun',
+            'kicker' => 'Together with their families',
+            'date_label' => 'Saturday, June 20, 2026',
+            'when' => 'Saturday, June 20, 2026',
+            'ceremony_time' => 'at 4:00 PM',
+            'reception_time' => 'Reception to follow',
+            'where' => 'The Glasshouse Pavilion, Vancouver',
+            'venue_name' => 'The Glasshouse Pavilion',
+            'venue_address' => "742 Evergreen Terrace\nVancouver, BC, Canada",
+            'map_url' => MapLinkFactory::url(null, null, 'The Glasshouse Pavilion, 742 Evergreen Terrace, Vancouver, BC, Canada'),
+            'rsvp_line' => 'RSVP by May 1st, 2026',
+            'dress_code' => null,
+            'hashtag' => null,
+            'gift_note' => null,
+            'compliments' => null,
+            'hosted_by' => null,
+            'contact' => 'rsvp@ananyaandarjun.com',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function weddingGalleryInternational(): array
+    {
+        return [
+            'kind' => 'wedding',
+            'blessing' => 'Together with their families',
+            'request_line' => "request the pleasure of your company\nat their wedding celebration",
+            'headline' => null,
+            'headline_sub' => null,
+            'bride' => 'Emma',
+            'groom' => 'Alexander',
+            'hosts' => 'Emma & Alexander',
+            'kicker' => 'Together with their families',
+            'date_label' => 'Saturday, August 8, 2026',
+            'when' => 'Saturday, August 8, 2026',
+            'ceremony_time' => 'at 4:00 PM',
+            'reception_time' => 'Reception to follow',
+            'where' => 'Hartwell Estate, Cotswolds',
+            'venue_name' => 'Hartwell Estate',
+            'venue_address' => "Hartwell Lane\nCotswolds, England",
+            'map_url' => MapLinkFactory::url(null, null, 'Hartwell Estate, Cotswolds, England'),
+            'rsvp_line' => 'RSVP by July 1st, 2026',
+            'dress_code' => null,
+            'hashtag' => null,
+            'gift_note' => null,
+            'compliments' => null,
+            'hosted_by' => null,
+            'contact' => 'rsvp@emmaandalexander.com',
+        ];
     }
 }

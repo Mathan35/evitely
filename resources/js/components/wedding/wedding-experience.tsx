@@ -261,6 +261,9 @@ export function WeddingExperience({
                     name="twitter:description"
                     content={wedding.seo.description}
                 />
+                {wedding.seo.image && (
+                    <meta name="twitter:image" content={wedding.seo.image} />
+                )}
             </Head>
 
             {wedding.music_url && (

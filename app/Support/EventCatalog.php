@@ -41,8 +41,8 @@ class EventCatalog
         ], true));
 
         return [
-            'wedding' => self::profile($wedding, ['hosts', 'story', 'schedule', 'venue'], ['attend', 'schedule', 'party_size', 'meal', 'note'], ['bride', 'groom'], true, ['wedding', 'general'], 'Join us to celebrate {{title}}.', true),
-            'save-the-date' => self::profile($save, ['hosts', 'date', 'venue'], ['attend'], ['bride', 'groom'], false, ['wedding', 'general'], 'Save the date for {{title}}.', false),
+            'wedding' => self::profile($wedding, ['hosts', 'story', 'schedule', 'venue'], ['attend', 'schedule', 'party_size', 'meal', 'note'], ['bride', 'groom'], true, ['wedding', 'general'], 'Save the date! Together with their families, join us to celebrate {{title}}.', true),
+            'save-the-date' => self::profile($save, ['hosts', 'date', 'venue'], ['attend'], ['bride', 'groom'], false, ['wedding', 'general'], 'Save the date for {{title}} — formal invitation to follow.', false),
             'birthday' => self::profile($birthday, ['celebrant', 'age', 'message', 'date', 'venue'], ['attend', 'party_size'], ['celebrant'], false, ['birthday', 'general'], "You're invited to {{title}}.", true),
             'baby' => self::profile($baby, ['parents', 'baby', 'date', 'venue', 'registry'], ['attend', 'party_size', 'message'], ['parent'], false, ['baby', 'general'], "You're invited to {{title}}.", true),
             'housewarming' => self::profile($house, ['family', 'home', 'date', 'venue'], ['attend', 'party_size'], ['host'], false, ['housewarming', 'general'], "You're invited to {{title}}.", true),

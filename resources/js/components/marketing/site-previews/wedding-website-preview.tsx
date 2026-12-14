@@ -36,11 +36,12 @@ import {
     SiteVenuesHeading,
     VenueCard,
 } from '@/components/marketing/site-previews/site-location-blocks';
-import { WEDDING_SAMPLE, weddingGalleryPhotos, weddingHeroSrc, weddingSiteTheme, type WeddingHeroAction } from '@/components/marketing/site-previews/wedding-site-themes';
+import { weddingGalleryPhotos, weddingHeroSrc, weddingSiteTheme, type WeddingHeroAction } from '@/components/marketing/site-previews/wedding-site-themes';
 import { CountdownTimer } from '@/components/marketing/site-previews/countdown-timer';
 import { SiteHeroSection } from '@/components/marketing/site-previews/site-hero-section';
 import { useCountdown } from '@/hooks/use-countdown';
 import { useFlashCopy } from '@/hooks/use-flash-copy';
+import { useMarketingAudience, weddingSampleForAudience } from '@/hooks/use-marketing-audience';
 import { resolveCountdownTimerStyleId } from '@/lib/countdown-timer-styles';
 import { usePreviewReveal } from '@/hooks/use-preview-reveal';
 import { usePreviewHeaderScrolled } from '@/hooks/use-preview-header-scrolled';
@@ -147,6 +148,8 @@ export function WeddingWebsitePreview({
     const allowRsvp = useAllowRsvp();
     // Real RSVP whenever this event has a public slug (invite URL + owner View site).
     const isLive = Boolean(wedding?.slug);
+    const audience = useMarketingAudience();
+    const audienceSample = useMemo(() => weddingSampleForAudience(audience), [audience]);
     const copy = useMemo(() => resolveLiveSiteCopy(live), [live]);
     const sample = useMemo(() => {
         const hosts = previewHostsFromSample(design.sample);
@@ -159,7 +162,7 @@ export function WeddingWebsitePreview({
         ).trim();
 
         return {
-            ...WEDDING_SAMPLE,
+            ...audienceSample,
             ...(hosts.bride ? { bride: hosts.bride } : {}),
             ...(hosts.groom ? { groom: hosts.groom } : {}),
             ...(kicker ? { kicker } : {}),
@@ -173,9 +176,9 @@ export function WeddingWebsitePreview({
             ...(live?.date ? { date: live.date } : {}),
             ...(live?.dateLabel ? { dateLabel: live.dateLabel } : {}),
             ...(live?.dateShort ? { dateShort: live.dateShort } : {}),
-            kicker: copy.kicker || kicker || WEDDING_SAMPLE.kicker,
-            message: copy.heroMessage || message || WEDDING_SAMPLE.message,
-            eventLine: copy.eventLine || live?.eventLine || WEDDING_SAMPLE.eventLine,
+            kicker: copy.kicker || kicker || audienceSample.kicker,
+            message: copy.heroMessage || message || audienceSample.message,
+            eventLine: copy.eventLine || live?.eventLine || audienceSample.eventLine,
             heroMessage: copy.heroMessage,
             storyEyebrow: copy.storyEyebrow,
             storyHeading: copy.storyHeading,
@@ -184,8 +187,8 @@ export function WeddingWebsitePreview({
             galleryTitle: copy.galleryTitle,
             galleryIntro: copy.galleryIntro,
             guestsIntro: copy.guestsIntro};
-    }, [copy, design.sample, live]);
-    const baseTheme = weddingSiteTheme(design.style_key);
+    }, [audienceSample, copy, design.sample, live]);
+    const baseTheme = weddingSiteTheme(design.style_key, audienceSample);
     const theme = useMemo(
         () => ({
             ...baseTheme,

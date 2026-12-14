@@ -19,13 +19,16 @@ class HomeMarketing
      *     faqs: list<array{q: string, a: string}>
      * }
      */
-    public static function payload(): array
+    public static function payload(?array $audience = null): array
     {
-        return Cache::remember('home.marketing.payload.v12', 120, static function (): array {
+        $audience ??= MarketingAudience::detect();
+        $region = (string) ($audience['region'] ?? MarketingAudience::REGION_IN);
+
+        return Cache::remember('home.marketing.payload.v14.'.$region, 120, static function () use ($audience): array {
             return [
-                'designs' => self::designStrip(),
-                'samples' => self::samples(),
-                'flagships' => self::flagships(),
+                'designs' => self::designStrip($audience),
+                'samples' => self::samples($audience),
+                'flagships' => self::flagships($audience),
                 'pricing' => self::pricing(),
                 'faqs' => self::faqs(),
             ];
@@ -37,9 +40,10 @@ class HomeMarketing
      *
      * @return list<array{id: string, title: string, blurb: string, occasion: string, href: string, image: string}>
      */
-    public static function flagships(): array
+    public static function flagships(?array $audience = null): array
     {
-        $fromLive = collect(self::samples())
+        $audience ??= MarketingAudience::detect();
+        $fromLive = collect(self::samples($audience))
             ->take(3)
             ->values()
             ->map(function (array $sample, int $i): array {
@@ -60,23 +64,61 @@ class HomeMarketing
             return $fromLive;
         }
 
-        $catalog = [
-            [
-                'id' => 'flag-black-tie',
-                'title' => 'Black Tie & candlelight',
-                'blurb' => 'Formal night wedding — seal intro, countdown, RSVP.',
-                'occasion' => 'Wedding',
-                'href' => '/designs/wedding',
-                'image' => '/images/home/ui-timeline.jpg',
-            ],
-            [
-                'id' => 'flag-mehendi',
-                'title' => 'Mehendi to reception',
-                'blurb' => 'Multi-day Indian itinerary on one guest link.',
-                'occasion' => 'Wedding',
-                'href' => '/designs/wedding',
-                'image' => '/images/home/ui-share.jpg',
-            ],
+        $catalog = ($audience['prefers_indian'] ?? true)
+            ? [
+                [
+                    'id' => 'flag-black-tie',
+                    'title' => 'Black Tie & candlelight',
+                    'blurb' => 'Formal night wedding — seal intro, countdown, RSVP.',
+                    'occasion' => 'Wedding',
+                    'href' => '/designs/wedding',
+                    'image' => '/images/home/ui-timeline.jpg',
+                ],
+                [
+                    'id' => 'flag-mehendi',
+                    'title' => 'Mehendi to reception',
+                    'blurb' => 'Multi-day Indian itinerary on one guest link.',
+                    'occasion' => 'Wedding',
+                    'href' => '/designs/wedding',
+                    'image' => '/images/home/ui-share.jpg',
+                ],
+                [
+                    'id' => 'flag-estate',
+                    'title' => 'Classic estate vows',
+                    'blurb' => 'Oak-aisle Western romance mixed with Indian favourites.',
+                    'occasion' => 'Wedding',
+                    'href' => '/designs/wedding?tab=links',
+                    'image' => '/images/gallery/previews/wedding/estate-hero-desktop.jpg?v=18',
+                ],
+            ]
+            : [
+                [
+                    'id' => 'flag-estate',
+                    'title' => 'Classic estate vows',
+                    'blurb' => 'Oak-aisle ceremony — countdown, story, and RSVP.',
+                    'occasion' => 'Wedding',
+                    'href' => '/designs/wedding?tab=links',
+                    'image' => '/images/gallery/previews/wedding/estate-hero-desktop.jpg?v=18',
+                ],
+                [
+                    'id' => 'flag-golden-hour',
+                    'title' => 'Golden hour garden',
+                    'blurb' => 'Sunset arch romance guests open on any phone.',
+                    'occasion' => 'Wedding',
+                    'href' => '/designs/wedding?tab=links',
+                    'image' => '/images/gallery/previews/wedding/golden-hour-hero-desktop.jpg?v=18',
+                ],
+                [
+                    'id' => 'flag-fairytale',
+                    'title' => 'Ballroom fairytale',
+                    'blurb' => 'Chandelier glow with save-the-date polish.',
+                    'occasion' => 'Wedding',
+                    'href' => '/designs/wedding?tab=links',
+                    'image' => '/images/gallery/previews/wedding/fairytale-hero-desktop.jpg?v=18',
+                ],
+            ];
+
+        $catalog = array_merge($catalog, [
             [
                 'id' => 'flag-garden',
                 'title' => 'Garden brunch vows',
@@ -101,7 +143,7 @@ class HomeMarketing
                 'href' => '/designs/baby-shower',
                 'image' => '/images/home/ui-timeline.jpg',
             ],
-        ];
+        ]);
 
         return array_values(array_merge($fromLive, array_slice($catalog, 0, 5 - count($fromLive))));
     }
@@ -111,14 +153,18 @@ class HomeMarketing
      *
      * @return list<array<string, mixed>>
      */
-    public static function designStrip(): array
+    public static function designStrip(?array $audience = null): array
     {
+        $audience ??= MarketingAudience::detect();
+        // Zigzag last-updated Western heroes with existing Indian favourites (region leads).
+        $weddingPicks = array_map(
+            static fn (string $style): string => 'wedding-link-'.$style,
+            $audience['featured_wedding_styles'] ?? MarketingAudience::featuredWeddingStyles(true),
+        );
+
         /** @var list<string> Real site (link) design ids from DesignGallery */
         $picks = [
-            'wedding-link-black-tie',
-            'wedding-link-glasshouse',
-            'wedding-link-rose-gold',
-            'wedding-link-fairytale',
+            ...$weddingPicks,
             'birthday-link-midnight-velvet',
             'birthday-link-gold-leaf-40',
             'corporate-link-tech-frontier',
@@ -155,8 +201,11 @@ class HomeMarketing
      *
      * @return list<array<string, mixed>>
      */
-    public static function samples(): array
+    public static function samples(?array $audience = null): array
     {
+        $audience ??= MarketingAudience::detect();
+        $featuredWedding = 'wedding-link-'.(($audience['featured_wedding_styles'][0] ?? null) ?: 'glasshouse');
+
         $published = Wedding::query()
             ->where('status', WeddingStatus::Published)
             ->whereIn('invitation_mode', ['link', 'both'])
@@ -189,11 +238,15 @@ class HomeMarketing
                 'cta' => 'Open sample',
                 'image' => self::coverForWedding($wedding, '/images/wedding/hero-phones.jpg'),
                 'image_alt' => $wedding->title.' invitation preview',
-                'site' => self::sitePreviewForWedding($wedding, 'wedding-link-black-tie'),
+                'site' => self::sitePreviewForWedding($wedding, $featuredWedding),
             ];
         } else {
             $fallback = self::catalogSiteSample(
-                'wedding-link-black-tie',
+                $featuredWedding,
+                'Sample wedding site',
+                'Open a full guest website — countdown, story, venue, and RSVP.',
+            ) ?? self::catalogSiteSample(
+                'wedding-link-glasshouse',
                 'Sample wedding site',
                 'Open a full guest website — countdown, story, venue, and RSVP.',
             );
@@ -252,7 +305,7 @@ class HomeMarketing
 
         if ($blackTie !== null && ($blackTie['design']['kind'] ?? '') === 'card') {
             $card = $blackTie['design'];
-            $galleryCopy = InvitationCopy::forGallery('wedding');
+            $galleryCopy = InvitationCopy::forGallery('wedding', $audience['prefers_indian'] ?? null);
             $card['sample'] = array_merge(
                 is_array($card['sample'] ?? null) ? $card['sample'] : [],
                 $galleryCopy,

@@ -33,6 +33,15 @@ class ShareMessageFactory
         }
 
         $slug = $wedding->eventType?->slug ?? 'wedding';
+        if (self::usesDetailedShare($slug)) {
+            $body = trim(self::fill(self::defaultPublicTemplate($wedding), $vars));
+            if (! self::containsUrl($body, $url)) {
+                $body = trim($body)."\n".$url;
+            }
+
+            return self::clamp($body);
+        }
+
         $template = EventCatalog::configuration($slug)['share'] ?? "You're invited to {{title}}.";
         $intro = self::fill($template, ['title' => $vars['title']]);
 
@@ -42,7 +51,7 @@ class ShareMessageFactory
             $vars['time'] !== '' ? $vars['time'] : null,
             $vars['place'] !== '' ? $vars['place'] : null,
             $url,
-        ]))));
+        ], static fn ($line): bool => $line !== null && $line !== ''))));
     }
 
     /**
@@ -68,6 +77,16 @@ class ShareMessageFactory
             return self::clamp(trim($body));
         }
 
+        $slug = $wedding->eventType?->slug ?? 'wedding';
+        if (self::usesDetailedShare($slug)) {
+            $body = trim(self::fill(self::defaultGuestTemplate($slug), $vars));
+            if (! self::containsUrl($body, $guestUrl)) {
+                $body = trim($body)."\n".$guestUrl;
+            }
+
+            return self::clamp($body);
+        }
+
         return self::clamp("Hi {$name}, you're invited to {$vars['title']}. Open your personal invite: {$guestUrl}");
     }
 
@@ -78,13 +97,76 @@ class ShareMessageFactory
     {
         $wedding->loadMissing('eventType');
         $slug = $wedding->eventType?->slug ?? 'wedding';
+
+        if ($slug === 'save-the-date') {
+            return implode("\n", [
+                'Save the date! ✨',
+                'Please save the date for {{title}}.',
+                '',
+                '📅 {{date}}',
+                '📍 {{place}}',
+                '',
+                'Formal invitation to follow — we cannot wait to celebrate with you.',
+                '{{url}}',
+            ]);
+        }
+
+        if (self::usesDetailedShare($slug)) {
+            return implode("\n", [
+                'Save the date! 💍',
+                'Together with their families, we invite you to celebrate {{title}}.',
+                'Request the pleasure of your company at their wedding celebration.',
+                '',
+                '📅 {{date}}',
+                '🕓 {{time}}',
+                '📍 {{place}}',
+                '',
+                'Please save the date — we would be honoured to have you with us.',
+                'Open the invitation for schedule, map, and RSVP:',
+                '{{url}}',
+            ]);
+        }
+
         $intro = EventCatalog::configuration($slug)['share'] ?? "You're invited to {{title}}.";
 
         return $intro."\n{{date}}\n{{time}}\n{{place}}\n{{url}}";
     }
 
-    public static function defaultGuestTemplate(): string
+    public static function defaultGuestTemplate(?string $eventSlug = null): string
     {
+        $slug = is_string($eventSlug) ? $eventSlug : 'wedding';
+
+        if ($slug === 'save-the-date') {
+            return implode("\n", [
+                'Hi {{guest_name}} 👋',
+                '',
+                'Save the date for {{title}}!',
+                '📅 {{date}}',
+                '📍 {{place}}',
+                '',
+                'Your personal link (invitation to follow):',
+                '{{guest_url}}',
+            ]);
+        }
+
+        if (self::usesDetailedShare($slug)) {
+            return implode("\n", [
+                'Hi {{guest_name}} 👋',
+                '',
+                'Save the date — you are invited to {{title}}!',
+                'Together with their families, we request the pleasure of your company.',
+                '',
+                '📅 {{date}}',
+                '🕓 {{time}}',
+                '📍 {{place}}',
+                '',
+                'Please save the date. Open your personal invitation for details & RSVP:',
+                '{{guest_url}}',
+                '',
+                'With love — we hope you will celebrate with us ✨',
+            ]);
+        }
+
         return "Hi {{guest_name}}, you're invited to {{title}}. Open your personal invite: {{guest_url}}";
     }
 
@@ -112,7 +194,7 @@ class ShareMessageFactory
             'public' => trim((string) ($details['share_public_template'] ?? '')),
             'guest' => trim((string) ($details['share_guest_template'] ?? '')),
             'default_public' => self::defaultPublicTemplate($wedding),
-            'default_guest' => self::defaultGuestTemplate(),
+            'default_guest' => self::defaultGuestTemplate($wedding->eventType?->slug),
             'public_placeholders' => ['title', 'date', 'time', 'place', 'url'],
             'guest_placeholders' => ['title', 'date', 'time', 'place', 'guest_name', 'guest_url'],
             'preview' => [
@@ -215,5 +297,24 @@ class ShareMessageFactory
     private static function clamp(string $text): string
     {
         return mb_substr($text, 0, self::MAX_LENGTH + 200);
+    }
+
+    private static function usesDetailedShare(string $slug): bool
+    {
+        $slug = strtolower(trim($slug));
+
+        if (in_array($slug, [
+            'wedding',
+            'engagement',
+            'reception',
+            'mehendi',
+            'haldi',
+            'sangeet',
+            'save-the-date',
+        ], true)) {
+            return true;
+        }
+
+        return str_contains($slug, 'wedding') || str_contains($slug, 'anand-karaj');
     }
 }

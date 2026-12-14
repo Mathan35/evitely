@@ -10,6 +10,7 @@ use App\Services\HostAlertsService;
 use App\Services\Notifications\AppNotificationService;
 use App\Services\PlatformReadinessService;
 use App\Services\SiteSettingsService;
+use App\Support\MarketingAudience;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
@@ -48,6 +49,17 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
         $shared = parent::share($request);
         $billing = null;
+        $audience = MarketingAudience::detect($request);
+
+        // Persist explicit ?audience=in|intl so previews stay localized across pages.
+        $audienceQuery = strtolower(trim((string) $request->query('audience', '')));
+        if (in_array($audienceQuery, ['in', 'india', 'indian', 'intl', 'international', 'us', 'uk', 'eu', 'foreign', 'western'], true)) {
+            cookie()->queue(cookie(
+                'marketing_audience',
+                in_array($audienceQuery, ['in', 'india', 'indian'], true) ? 'in' : 'intl',
+                60 * 24 * 30,
+            ));
+        }
 
         if ($user) {
             $service = app(BillingService::class);
@@ -106,6 +118,7 @@ class HandleInertiaRequests extends Middleware
             'socialProviders' => app(SocialAuthService::class)->enabledProviders(),
             'footerSocial' => app(SiteSettingsService::class)->footerSocialPublic(),
             'siteContact' => \App\Support\SiteIdentity::contact(),
+            'marketingAudience' => $audience,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

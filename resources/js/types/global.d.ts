@@ -49,6 +49,14 @@ declare module '@inertiajs/core' {
                 url: string;
             }>;
             siteContact?: { email: string | null; phone: string | null };
+            marketingAudience?: {
+                region: string;
+                country?: string | null;
+                prefers_indian: boolean;
+                couple: { bride: string; groom: string };
+                featured_wedding_styles: string[];
+                source?: string;
+            };
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

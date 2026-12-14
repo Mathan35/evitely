@@ -328,6 +328,7 @@ export function WeddingSiteView({
                         <meta name="twitter:card" content="summary_large_image" />
                         <meta name="twitter:title" content={wedding.seo.title} />
                         <meta name="twitter:description" content={wedding.seo.description} />
+                        {wedding.seo.image ? <meta name="twitter:image" content={wedding.seo.image} /> : null}
                     </Head>
                 ) : null}
                 {!preview ? <NamedGuestRibbon guestName={wedding.guest?.name} /> : null}

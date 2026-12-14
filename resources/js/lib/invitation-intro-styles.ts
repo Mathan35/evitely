@@ -1,4 +1,5 @@
 export const INTRO_STYLE_IDS = [
+    'calendar',
     'peacock',
     'gatefold',
     'royal',
@@ -35,6 +36,11 @@ export type IntroStyleOption = {
 
 /** Premium invitation open experiences — newest cinematic designs first. */
 export const INTRO_STYLE_OPTIONS: IntroStyleOption[] = [
+    {
+        id: 'calendar',
+        label: 'Editorial Calendar',
+        description: 'Ivory linen calendar scrolls and zooms into your event date, then the live site',
+    },
     {
         id: 'peacock',
         label: 'Peacock Courtyard',

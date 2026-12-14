@@ -117,5 +117,7 @@ export function resolveInvitationIntroContent(input: {
         ink,
         seal,
         date: input.live?.date || input.live?.dateShort || null,
+        time: input.live?.time || null,
+        place: input.live?.city || input.live?.venue || null,
     });
 }

@@ -24,6 +24,11 @@ class SampleNames
             return true;
         }
 
-        return in_array($value, ['in', 'ind', 'india', 'bharat'], true) || str_contains($value, 'india');
+        // South Asia markets that typically expect Indian wedding sample names.
+        if (in_array($value, ['in', 'ind', 'india', 'bharat', 'lk', 'np', 'bd', 'pk'], true)) {
+            return true;
+        }
+
+        return str_contains($value, 'india');
     }
 }

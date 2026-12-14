@@ -58,7 +58,7 @@ class GalleryMarketplace
                 'description_cards' => 'Explore 20 premium digital card & envelope suites. Pick a template to customize custom digital unboxing, metallic wax seals, patterned liners, and RSVP tracking.',
                 'grid_title_links' => 'Wedding event websites',
                 'grid_title_cards' => 'DYNAMIC SHOWCASE GRID OF 20 DIGITAL WEDDING CARD TEMPLATES',
-                'moods' => ['All Styles', 'Elegant & Luxe', 'Natural & Earthy', 'Floral & Delicate', 'Traditional & Cultural', 'Modern & Minimalist'],
+                'moods' => ['All Styles', 'Elegant & Luxe', 'Western Romance', 'Natural & Earthy', 'Floral & Delicate', 'Traditional & Cultural', 'Modern & Minimalist'],
                 'default_tab' => 'links',
                 'default_mood' => 'All Styles',
                 'search_placeholder' => 'Search wedding templates...',
@@ -240,6 +240,12 @@ class GalleryMarketplace
             return null;
         }
 
+        if ($occasion['slug'] === 'wedding') {
+            $suites = self::orderWeddingSuites($suites);
+        }
+
+        $audience = MarketingAudience::detect();
+        $galleryCopy = InvitationCopy::forGallery($occasion['slug'], $audience['prefers_indian']);
         $designs = [];
 
         foreach ($suites as $index => $row) {
@@ -251,6 +257,14 @@ class GalleryMarketplace
             $n = str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT);
             $palette = DesignGallery::paletteFor($occasion['slug'], $themeKey, $index % 10);
             $cache = self::imageCache($occasion['slug'], $kind);
+            $sample = array_merge($occasion['sample'], $galleryCopy);
+
+            if ($occasion['slug'] === 'wedding') {
+                $sample['hosts'] = $audience['couple']['bride'].' & '.$audience['couple']['groom'];
+                $sample['bride'] = $audience['couple']['bride'];
+                $sample['groom'] = $audience['couple']['groom'];
+            }
+
             $design = [
                 'id' => $occasion['slug'].'-'.$kind.'-'.$key,
                 'name' => $name,
@@ -268,10 +282,7 @@ class GalleryMarketplace
                 'image_complete' => true,
                 'kicker' => in_array($occasion['slug'], ['corporate', 'baby-shower', 'party', 'wedding', 'graduation', 'bridal-shower', 'housewarming', 'custom'], true) ? null : $style,
                 'palette' => $palette,
-                'sample' => array_merge(
-                    $occasion['sample'],
-                    InvitationCopy::forGallery($occasion['slug']),
-                ),
+                'sample' => $sample,
             ];
 
             if ($kind === 'card') {
@@ -352,7 +363,7 @@ class GalleryMarketplace
     private static function imageCache(string $slug, string $kind): string
     {
         if ($slug === 'wedding') {
-            return $kind === 'link' ? '?v=17' : '?v=19';
+            return $kind === 'link' ? '?v=18' : '?v=19';
         }
 
         if ($slug === 'party') {
@@ -391,22 +402,58 @@ class GalleryMarketplace
     }
 
     /**
+     * Prefer Western heroes first for international visitors; keep mixed order for India.
+     *
+     * @param  array<int, array{0: string, 1: string, 2: string, 3: array<int, string>, 4: string, 5: string}>  $suites
+     * @return array<int, array{0: string, 1: string, 2: string, 3: array<int, string>, 4: string, 5: string}>
+     */
+    private static function orderWeddingSuites(array $suites): array
+    {
+        $audience = MarketingAudience::detect();
+        $preferred = $audience['featured_wedding_styles'];
+        $byKey = [];
+
+        foreach ($suites as $row) {
+            $byKey[$row[0]] = $row;
+        }
+
+        $ordered = [];
+
+        foreach ($preferred as $key) {
+            if (isset($byKey[$key])) {
+                $ordered[] = $byKey[$key];
+                unset($byKey[$key]);
+            }
+        }
+
+        foreach ($suites as $row) {
+            if (isset($byKey[$row[0]])) {
+                $ordered[] = $row;
+                unset($byKey[$row[0]]);
+            }
+        }
+
+        return $ordered;
+    }
+
+    /**
      * @return array<string, array<int, array{0: string, 1: string, 2: string, 3: array<int, string>, 4: string, 5: string}>>
      */
     private static function suites(): array
     {
         return [
+            // Mixed Indian + Western: glasshouse / estate / eucalyptus / golden-hour / black-tie / fairytale first.
             'wedding' => [
                 ['glasshouse', 'The Glasshouse Romance', 'Elegant & Luxe', ['Elegant & Luxe'], 'elegant', 'portrait'],
+                ['estate', 'Classic Estate', 'Traditional & Cultural', ['Traditional & Cultural', 'Western Romance'], 'elegant', 'portrait'],
                 ['eucalyptus', 'Boho Eucalyptus', 'Natural & Earthy', ['Natural & Earthy'], 'floral', 'portrait'],
+                ['golden-hour', 'Golden Hour Sunset', 'Elegant & Luxe', ['Elegant & Luxe', 'Western Romance'], 'photo', 'portrait'],
                 ['black-tie', 'Black Tie Grandeur', 'Elegant & Luxe', ['Elegant & Luxe'], 'luxury', 'portrait'],
+                ['fairytale', 'Fairytale Enchantment', 'Floral & Delicate', ['Floral & Delicate', 'Western Romance'], 'luxury', 'portrait'],
                 ['tropical', 'Tropical Seaside', 'Floral & Delicate', ['Floral & Delicate'], 'floral', 'portrait'],
-                ['vintage-botanical', 'Vintage Botanical', 'Floral & Delicate', ['Floral & Delicate'], 'floral', 'portrait'],
-                ['estate', 'Classic Estate', 'Traditional & Cultural', ['Traditional & Cultural'], 'elegant', 'portrait'],
                 ['monochrome', 'Modern Chic Monochromatic', 'Modern & Minimalist', ['Modern & Minimalist'], 'modern', 'portrait'],
-                ['golden-hour', 'Golden Hour Sunset', 'Elegant & Luxe', ['Elegant & Luxe'], 'photo', 'portrait'],
+                ['vintage-botanical', 'Vintage Botanical', 'Floral & Delicate', ['Floral & Delicate'], 'floral', 'portrait'],
                 ['foliage', 'Minimalist Foliage', 'Natural & Earthy', ['Natural & Earthy'], 'elegant', 'portrait'],
-                ['fairytale', 'Fairytale Enchantment', 'Floral & Delicate', ['Floral & Delicate'], 'luxury', 'portrait'],
                 ['industrial', 'Metropolitan Industrial', 'Modern & Minimalist', ['Modern & Minimalist'], 'modern', 'portrait'],
                 ['castle', 'Castle Romance', 'Traditional & Cultural', ['Traditional & Cultural'], 'elegant', 'portrait'],
                 ['harvest', 'Autumn Harvest', 'Natural & Earthy', ['Natural & Earthy'], 'illustrated', 'portrait'],

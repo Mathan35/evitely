@@ -290,9 +290,8 @@ class WeddingPageData
                 'title' => $seo['title'] ?? $title,
                 'description' => $description,
                 'canonical' => \App\Support\InviteHost::publicUrl($wedding->slug),
-                'image' => ($cover = \App\Support\PublicMedia::urlIfExists($wedding->cover_image))
-                    ? url($cover)
-                    : null,
+                // Hero first (what guests see), then cover, then template art — not the site logo.
+                'image' => \App\Support\InviteShareImage::absoluteUrl($wedding),
             ],
             'guest' => $guest ? [
                 'name' => $guest->fullName(),

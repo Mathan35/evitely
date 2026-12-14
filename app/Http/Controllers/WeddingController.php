@@ -12,6 +12,7 @@ use App\Services\WeddingPublishingService;
 use App\Services\WeddingService;
 use App\Support\DesignGallery;
 use App\Support\EventCatalog;
+use App\Support\MarketingAudience;
 use App\Support\WeddingGalleryPresentation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -140,14 +141,16 @@ class WeddingController extends Controller
         $design = $found['design'] ?? null;
         $sample = is_array($design['sample'] ?? null) ? $design['sample'] : [];
         $hostsLabel = trim((string) ($sample['hosts'] ?? ''));
-        $sampleCouple = \App\Support\SampleNames::couple($request->string('country')->toString() ?: null);
-        $brideName = $sampleCouple['bride'];
-        $groomName = $sampleCouple['groom'];
-        if ($hostsLabel !== '') {
+        $audienceCountry = $request->string('country')->toString()
+            ?: (\App\Support\MarketingAudience::countryCode($request) ?? '');
+        $sampleCouple = \App\Support\SampleNames::couple($audienceCountry !== '' ? $audienceCountry : null);
+        $brideName = trim((string) ($sample['bride'] ?? '')) ?: $sampleCouple['bride'];
+        $groomName = trim((string) ($sample['groom'] ?? '')) ?: $sampleCouple['groom'];
+        if (trim((string) ($sample['bride'] ?? '')) === '' && trim((string) ($sample['groom'] ?? '')) === '' && $hostsLabel !== '') {
             if (str_contains($hostsLabel, '&')) {
                 [$left, $right] = array_map('trim', explode('&', $hostsLabel, 2));
-                $groomName = $left !== '' ? $left : $groomName;
-                $brideName = $right !== '' ? $right : $brideName;
+                $brideName = $left !== '' ? $left : $brideName;
+                $groomName = $right !== '' ? $right : $groomName;
             } else {
                 $brideName = $hostsLabel;
                 $groomName = $hostsLabel;
@@ -367,43 +370,8 @@ class WeddingController extends Controller
 
         $occasionMeta = DesignGallery::occasion((string) ($slug ?: $wedding->eventType?->slug ?: 'wedding'));
         $previewSlug = is_array($occasionMeta) ? (string) ($occasionMeta['slug'] ?? 'wedding') : 'wedding';
-        $heroBust = $previewSlug === 'wedding' ? '?v=17' : '?v=1';
-        $heroLibrary = [];
-        $previewDir = public_path('images/gallery/previews/'.$previewSlug);
-        if (is_dir($previewDir)) {
-            foreach (glob($previewDir.DIRECTORY_SEPARATOR.'*-hero-desktop.jpg') ?: [] as $heroFile) {
-                $heroStyle = basename((string) $heroFile, '-hero-desktop.jpg');
-                if ($heroStyle === '' || str_contains($heroStyle, '/')) {
-                    continue;
-                }
-                $heroLibrary[] = [
-                    'id' => 'hero-'.$heroStyle,
-                    'label' => ucwords(str_replace('-', ' ', $heroStyle)),
-                    'src' => '/images/gallery/previews/'.$previewSlug.'/'.$heroStyle.'-hero-desktop.jpg'.$heroBust,
-                    'event_id' => null,
-                ];
-            }
-            // Prefer new template heroes before archived *-classic variants in the picker.
-            usort($heroLibrary, static function (array $a, array $b): int {
-                $aClassic = str_contains((string) $a['id'], '-classic') ? 1 : 0;
-                $bClassic = str_contains((string) $b['id'], '-classic') ? 1 : 0;
-
-                return $aClassic <=> $bClassic ?: strcmp((string) $a['label'], (string) $b['label']);
-            });
-        }
-        if ($heroLibrary === [] && $previewSlug === 'wedding') {
-            foreach ([
-                'glasshouse', 'eucalyptus', 'black-tie', 'tropical', 'vintage-botanical',
-                'estate', 'monochrome', 'golden-hour', 'foliage', 'fairytale',
-            ] as $heroStyle) {
-                $heroLibrary[] = [
-                    'id' => 'hero-'.$heroStyle,
-                    'label' => ucwords(str_replace('-', ' ', $heroStyle)),
-                    'src' => '/images/gallery/previews/wedding/'.$heroStyle.'-hero-desktop.jpg?v=17',
-                    'event_id' => null,
-                ];
-            }
-        }
+        $heroBust = $previewSlug === 'wedding' ? '?v=18' : '?v=1';
+        $heroLibrary = $this->buildHeroLibrary($previewSlug, $heroBust);
 
         // Resolve the attached card the same way live/preview does, so a related
         // event's saved document is always available even if type filters omit it.
@@ -541,5 +509,95 @@ class WeddingController extends Controller
         ]);
 
         return to_route('weddings.index');
+    }
+
+    /**
+     * Stock hero picker: zigzag recently updated art with older favourites,
+     * then append archived *-classic variants at the end.
+     *
+     * @return list<array{id: string, label: string, src: string, event_id: null}>
+     */
+    private function buildHeroLibrary(string $previewSlug, string $heroBust): array
+    {
+        $previewDir = public_path('images/gallery/previews/'.$previewSlug);
+        $fresh = [];
+        $existing = [];
+        $classic = [];
+
+        if (is_dir($previewDir)) {
+            $cutoff = time() - (14 * 24 * 60 * 60);
+
+            foreach (glob($previewDir.DIRECTORY_SEPARATOR.'*-hero-desktop.jpg') ?: [] as $heroFile) {
+                $heroStyle = basename((string) $heroFile, '-hero-desktop.jpg');
+                if ($heroStyle === '' || str_contains($heroStyle, '/')) {
+                    continue;
+                }
+
+                $row = [
+                    'id' => 'hero-'.$heroStyle,
+                    'label' => ucwords(str_replace('-', ' ', $heroStyle)),
+                    'src' => '/images/gallery/previews/'.$previewSlug.'/'.$heroStyle.'-hero-desktop.jpg'.$heroBust,
+                    'event_id' => null,
+                ];
+
+                if (str_contains($heroStyle, '-classic')) {
+                    $classic[] = $row;
+                    continue;
+                }
+
+                $mtime = @filemtime($heroFile) ?: 0;
+                if ($mtime >= $cutoff) {
+                    $fresh[] = $row;
+                } else {
+                    $existing[] = $row;
+                }
+            }
+        }
+
+        if ($fresh === [] && $existing === [] && $previewSlug === 'wedding') {
+            foreach (MarketingAudience::mixedWeddingStyles() as $heroStyle) {
+                $existing[] = [
+                    'id' => 'hero-'.$heroStyle,
+                    'label' => ucwords(str_replace('-', ' ', $heroStyle)),
+                    'src' => '/images/gallery/previews/wedding/'.$heroStyle.'-hero-desktop.jpg'.$heroBust,
+                    'event_id' => null,
+                ];
+            }
+        }
+
+        // Prefer marketplace zigzag order when listing wedding stock heroes.
+        if ($previewSlug === 'wedding') {
+            $byId = [];
+            foreach ([...$fresh, ...$existing] as $row) {
+                $byId[(string) $row['id']] = $row;
+            }
+
+            $ordered = [];
+            foreach (MarketingAudience::mixedWeddingStyles() as $style) {
+                $id = 'hero-'.$style;
+                if (isset($byId[$id])) {
+                    $ordered[] = $byId[$id];
+                    unset($byId[$id]);
+                }
+            }
+
+            // Any remaining non-classic (then leftover fresh) stay zigzagged by recency.
+            $leftoverFresh = array_values(array_filter($fresh, static fn (array $row): bool => isset($byId[(string) $row['id']])));
+            $leftoverExisting = array_values(array_filter($existing, static fn (array $row): bool => isset($byId[(string) $row['id']])));
+            foreach (MarketingAudience::zigzag($leftoverFresh, $leftoverExisting) as $row) {
+                $id = (string) $row['id'];
+                if (isset($byId[$id])) {
+                    $ordered[] = $row;
+                    unset($byId[$id]);
+                }
+            }
+
+            return array_values([...$ordered, ...$classic]);
+        }
+
+        return array_values([
+            ...MarketingAudience::zigzag($fresh, $existing),
+            ...$classic,
+        ]);
     }
 }

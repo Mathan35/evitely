@@ -784,7 +784,7 @@ html.dark #app-boot-skeleton {
     transform-origin: center center;
 }
 
-/* Intro complete → immediate smooth zoom-out settle (matches hold scale). */
+/* Intro complete ? immediate smooth zoom-out settle (matches hold scale). */
 @keyframes invite-site-reveal {
     0% {
         opacity: 1;
@@ -2987,7 +2987,7 @@ html.dark #app-boot-skeleton {
 
     /*
      * Editor framed canvas: always show sections immediately.
-     * Style / card picks must feel real-time — never hide→reveal on every change.
+     * Style / card picks must feel real-time — never hide?reveal on every change.
      * Marketing preview popup still uses IntersectionObserver + .is-in.
      */
     .editor-live-preview .preview-reveal,
@@ -3569,7 +3569,7 @@ html.dark #app-boot-skeleton {
 
 /*
  * Baby shower: pure panel-relative type (no high px floors).
- * px floors overflow tiny tiles → fit-scale crushes type AND gaps.
+ * px floors overflow tiny tiles ? fit-scale crushes type AND gaps.
  */
 .invitation-card-face--baby-shower .invitation-card-copy-fit {
     gap: 3.8cqh;
@@ -5497,7 +5497,7 @@ html.dark #app-boot-skeleton {
     100% { transform: scale(18); opacity: 0; }
 }
 
-/* ========== 0b. Half Saree Ceremony — cream temple card → cinematic reveal ========== */
+/* ========== 0b. Half Saree Ceremony — cream temple card ? cinematic reveal ========== */
 .invitation-intro--saree {
     --intro-copy: #4a2c22;
     --intro-copy-soft: #6b4538;
@@ -5965,7 +5965,7 @@ html.dark #app-boot-skeleton {
     }
 }
 
-/* ========== 0c. Royal Farman Scroll — maroon cover → gold unroll → temple reveal ========== */
+/* ========== 0c. Royal Farman Scroll — maroon cover ? gold unroll ? temple reveal ========== */
 .invitation-intro--farman {
     --intro-copy: #f4e6c8;
     --intro-copy-soft: rgba(244, 230, 200, 0.78);
@@ -6391,7 +6391,7 @@ html.dark #app-boot-skeleton {
     place-items: center;
 }
 .invitation-intro-farman-seal-gem::after {
-    content: "ॐ";
+    content: "?";
     font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", serif;
     font-size: clamp(0.7rem, 2.4vw, 1.05rem);
     line-height: 1;
@@ -8951,7 +8951,7 @@ html.dark #app-boot-skeleton {
     .invitation-intro--peacock.invitation-intro--opening { animation-duration: 0.2s; animation-delay: 0s; }
 }
 
-/* ========== 0e. Olive Garden Seal — sage emboss peel → cream curtains → live event ========== */
+/* ========== 0e. Olive Garden Seal — sage emboss peel ? cream curtains ? live event ========== */
 .invitation-intro--olive {
     --intro-copy: #3d3226;
     --intro-copy-soft: #6a5a48;
@@ -9499,7 +9499,7 @@ html.dark #app-boot-skeleton {
     }
 }
 
-/* ========== 0f. Garnet Rose Envelope — burgundy petal flaps + wax seal → live event ========== */
+/* ========== 0f. Garnet Rose Envelope — burgundy petal flaps + wax seal ? live event ========== */
 .invitation-intro--garnet {
     --intro-copy: #f4e8d8;
     background: #3a1014;
@@ -9658,7 +9658,7 @@ html.dark #app-boot-skeleton {
     color: #6a5040;
 }
 .invitation-intro-garnet-scroll::after {
-    content: "⌄";
+    content: "?";
     display: block;
     margin-top: 0.15rem;
     font-family: system-ui, sans-serif;
@@ -9869,7 +9869,7 @@ html.dark #app-boot-skeleton {
     }
 }
 
-/* ========== 0h. Ivory Leaf Seal — cream V-flap + bronze leaf wax → live event ========== */
+/* ========== 0h. Ivory Leaf Seal — cream V-flap + bronze leaf wax ? live event ========== */
 .invitation-intro--ivory {
     --intro-copy: #2c241c;
     --intro-copy-soft: #5a4e42;
@@ -10256,6 +10256,452 @@ html.dark #app-boot-skeleton {
     }
 }
 
+/* ========== 0i. Editorial Calendar — cinematic month drum ? date zoom portal ========== */
+.invitation-intro--calendar {
+    --intro-copy: #2a221a;
+    --intro-copy-soft: #5a4e42;
+    --calendar-ivory: #f3ebe0;
+    --calendar-ink: #1f1710;
+    --calendar-gold: #c6a36a;
+    --calendar-gold-deep: #9a7a3e;
+    background: var(--calendar-ivory);
+}
+.invitation-intro--calendar .invitation-intro-panel::before { display: none; }
+.invitation-intro--calendar .invitation-intro-panel--opening {
+    opacity: 1;
+    pointer-events: none;
+    transform: none;
+    transition: none;
+}
+.invitation-intro--calendar .invitation-intro-preparing {
+    background:
+        radial-gradient(ellipse 70% 50% at 50% 42%, rgba(220, 190, 140, 0.42), transparent 70%),
+        var(--calendar-ivory);
+    color: var(--calendar-ink);
+}
+
+.invitation-intro-calendar {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    color: var(--calendar-ink, #1f1710);
+    font-family: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif;
+    -webkit-tap-highlight-color: transparent;
+    perspective: 1400px;
+}
+.invitation-intro-calendar-linen {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 90% 70% at 50% 28%, rgba(255, 248, 236, 0.95), transparent 68%),
+        repeating-linear-gradient(0deg, rgba(80, 55, 25, 0.028) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(90deg, rgba(80, 55, 25, 0.018) 0 1px, transparent 1px 5px),
+        linear-gradient(165deg, #f8f1e6 0%, #ebe1d1 46%, #e4d8c4 100%);
+    transform: translateZ(0);
+}
+.invitation-intro-calendar-aurora {
+    position: absolute;
+    inset: -10%;
+    background:
+        radial-gradient(ellipse 45% 35% at 20% 20%, rgba(212, 175, 95, 0.18), transparent 60%),
+        radial-gradient(ellipse 40% 30% at 82% 75%, rgba(184, 140, 70, 0.14), transparent 65%);
+    pointer-events: none;
+    animation: invitation-intro-calendar-aurora 10s ease-in-out infinite alternate;
+}
+.invitation-intro-calendar-dust {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.85;
+}
+.invitation-intro-calendar-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 68% 68% at 50% 46%, transparent 35%, rgba(28, 18, 10, 0.28) 100%);
+    pointer-events: none;
+}
+.invitation-intro-calendar-bloom {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    width: min(90vw, 28rem);
+    aspect-ratio: 1;
+    margin: 0;
+    border-radius: 999px;
+    transform: translate3d(-50%, -50%, 0) scale(0.4);
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 236, 190, 0.95) 0%, rgba(212, 175, 95, 0.45) 35%, transparent 70%);
+    mix-blend-mode: screen;
+    will-change: transform, opacity;
+    z-index: 4;
+}
+.invitation-intro-calendar-stage {
+    position: relative;
+    z-index: 3;
+    width: min(94vw, 26rem);
+    transform-origin: 50% 48%;
+    will-change: transform, opacity;
+}
+.invitation-intro-calendar-card {
+    position: relative;
+    width: 100%;
+    max-height: min(90dvh, 42rem);
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.96);
+    will-change: transform, opacity;
+}
+.invitation-intro-calendar--ready .invitation-intro-calendar-card--idle {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition: opacity 0.5s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.invitation-intro-calendar-card-frame {
+    position: relative;
+    padding: clamp(1.05rem, 3.6vw, 1.55rem) clamp(0.95rem, 3.2vw, 1.35rem) 1.25rem;
+    border-radius: 1.25rem;
+    border: 1px solid rgba(198, 163, 106, 0.62);
+    background:
+        linear-gradient(165deg, rgba(255, 252, 246, 0.97), rgba(245, 236, 220, 0.98));
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.7) inset,
+        0 0 0 1px rgba(255, 255, 255, 0.25) inset,
+        0 22px 60px rgba(40, 26, 12, 0.22),
+        0 2px 0 rgba(198, 163, 106, 0.28);
+}
+.invitation-intro-calendar-card-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0.5rem;
+    border-radius: 0.95rem;
+    border: 1px solid rgba(198, 163, 106, 0.28);
+    pointer-events: none;
+}
+.invitation-intro-calendar-meta {
+    position: relative;
+    z-index: 1;
+    will-change: transform, opacity;
+}
+.invitation-intro-calendar-eyebrow {
+    margin: 0;
+    text-align: center;
+    font-size: 0.66rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(31, 23, 16, 0.58);
+    font-family: system-ui, sans-serif;
+    font-weight: 650;
+}
+.invitation-intro-calendar-hosts {
+    margin: 0.5rem 0 0;
+    text-align: center;
+    font-size: clamp(1.65rem, 5.8vw, 2.35rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+}
+.invitation-intro-calendar-venue {
+    margin: 0.4rem 0 0;
+    text-align: center;
+    font-size: 0.95rem;
+    font-style: italic;
+    color: rgba(31, 23, 16, 0.68);
+}
+.invitation-intro-calendar-mask {
+    position: relative;
+    margin-top: 1rem;
+    height: min(44dvh, 18.5rem);
+    overflow: hidden;
+    border-radius: 0.9rem;
+    background:
+        linear-gradient(180deg, rgba(255, 250, 242, 0.9), rgba(248, 240, 226, 0.82));
+    box-shadow:
+        inset 0 0 0 1px rgba(198, 163, 106, 0.22),
+        inset 0 18px 28px rgba(255, 255, 255, 0.35);
+    transform: translateZ(0);
+    will-change: transform;
+}
+.invitation-intro-calendar-mask-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    height: 2.75rem;
+    pointer-events: none;
+}
+.invitation-intro-calendar-mask-fade--top {
+    top: 0;
+    background: linear-gradient(to bottom, rgba(252, 246, 236, 0.98), transparent);
+}
+.invitation-intro-calendar-mask-fade--bottom {
+    bottom: 0;
+    background: linear-gradient(to top, rgba(252, 246, 236, 0.98), transparent);
+}
+.invitation-intro-calendar-track {
+    position: relative;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+}
+.invitation-intro-calendar-month-slot {
+    height: min(44dvh, 18.5rem);
+    display: grid;
+    place-items: center;
+    padding: 0.95rem 0.8rem 1.05rem;
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+}
+.invitation-intro-calendar-month { width: 100%; }
+.invitation-intro-calendar-month-kicker {
+    margin: 0;
+    text-align: center;
+    font-family: system-ui, sans-serif;
+    font-size: 0.58rem;
+    letter-spacing: 0.28em;
+    color: rgba(154, 122, 62, 0.85);
+    font-weight: 700;
+}
+.invitation-intro-calendar-month-label {
+    margin: 0.15rem 0 0.55rem;
+    text-align: center;
+    font-size: 1.12rem;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+}
+.invitation-intro-calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.15rem;
+    margin-bottom: 0.3rem;
+    text-align: center;
+    font-family: system-ui, sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    color: rgba(31, 23, 16, 0.4);
+    font-weight: 650;
+}
+.invitation-intro-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.22rem 0.16rem;
+}
+.invitation-intro-calendar-cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    font-family: system-ui, sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: rgba(31, 23, 16, 0.78);
+    transform: translateZ(0);
+    overflow: hidden;
+}
+.invitation-intro-calendar-cell.is-empty { visibility: hidden; }
+.invitation-intro-calendar-cell--event {
+    color: #1a120a;
+    font-weight: 750;
+    z-index: 2;
+    background:
+        radial-gradient(circle at 50% 42%, rgba(255, 240, 200, 0.95), rgba(255, 248, 230, 0.25) 72%);
+    box-shadow:
+        0 0 0 1.6px rgba(198, 163, 106, 0.98),
+        0 0 22px rgba(198, 163, 106, 0.42),
+        0 6px 14px rgba(120, 90, 30, 0.18);
+    will-change: transform;
+}
+.invitation-intro-calendar-cell-glow {
+    position: absolute;
+    inset: -28%;
+    border-radius: inherit;
+    background: radial-gradient(circle, rgba(220, 180, 100, 0.55), transparent 68%);
+    pointer-events: none;
+}
+.invitation-intro-calendar-cell-ring {
+    position: absolute;
+    inset: 2px;
+    border-radius: inherit;
+    border: 1px solid rgba(255, 236, 190, 0.85);
+    pointer-events: none;
+}
+.invitation-intro-calendar-cell-shimmer {
+    position: absolute;
+    inset: -40% -60%;
+    width: 45%;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+    opacity: 0;
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+    pointer-events: none;
+}
+.invitation-intro-calendar-cell-num { position: relative; z-index: 1; }
+
+.invitation-intro-calendar-whisper {
+    margin: 0.85rem 0 0;
+    text-align: center;
+    font-size: 0.95rem;
+    font-style: italic;
+    letter-spacing: 0.04em;
+    color: rgba(31, 23, 16, 0.55);
+    opacity: 0;
+    will-change: transform, opacity;
+}
+.invitation-intro-calendar-beacon {
+    margin: 0.55rem auto 0;
+    width: fit-content;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(198, 163, 106, 0.55);
+    background: rgba(255, 248, 232, 0.75);
+    font-family: system-ui, sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    font-weight: 700;
+    color: rgba(120, 90, 35, 0.95);
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.invitation-intro-calendar-open {
+    position: relative;
+    display: flex;
+    margin: 1.05rem auto 0;
+    min-width: 11rem;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 999px;
+    border: 1px solid rgba(198, 163, 106, 0.75);
+    background: linear-gradient(180deg, #d0ae6f, #b08a3f);
+    color: #fffaf0;
+    font-family: system-ui, sans-serif;
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 0.78rem 1.45rem;
+    box-shadow: 0 12px 28px rgba(110, 80, 25, 0.3);
+    cursor: pointer;
+}
+.invitation-intro-calendar-open-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.35) 48%, transparent 62%);
+    transform: translate3d(-120%, 0, 0);
+    animation: invitation-intro-calendar-sheen 2.8s ease-in-out infinite;
+    pointer-events: none;
+}
+.invitation-intro-calendar-open:disabled { opacity: 0.55; cursor: wait; }
+.invitation-intro-calendar-schedule {
+    margin: 0.8rem 0 0;
+    text-align: center;
+    font-size: 0.76rem;
+    letter-spacing: 0.1em;
+    color: rgba(31, 23, 16, 0.5);
+    font-family: system-ui, sans-serif;
+}
+.invitation-intro-calendar-skip {
+    position: absolute;
+    top: max(0.85rem, env(safe-area-inset-top));
+    right: max(0.85rem, env(safe-area-inset-right));
+    z-index: 6;
+    border: 0;
+    background: rgba(255, 250, 242, 0.55);
+    backdrop-filter: blur(10px);
+    color: rgba(31, 23, 16, 0.58);
+    font-family: system-ui, sans-serif;
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 650;
+    padding: 0.45rem 0.75rem;
+    border-radius: 999px;
+    cursor: pointer;
+}
+.invitation-intro-calendar-skip:hover {
+    color: rgba(31, 23, 16, 0.92);
+    background: rgba(255, 250, 242, 0.88);
+}
+
+.invitation-intro-calendar--compact {
+    background: linear-gradient(165deg, #f7f1e7, #ebe2d4);
+    perspective: none;
+}
+.invitation-intro-calendar-card--compact {
+    width: 88%;
+    opacity: 1;
+    transform: none;
+}
+.invitation-intro-calendar-card--compact .invitation-intro-calendar-card-frame {
+    padding: 0.45rem;
+    box-shadow: none;
+}
+.invitation-intro-calendar-card--compact .invitation-intro-calendar-meta,
+.invitation-intro-calendar-card--compact .invitation-intro-calendar-open,
+.invitation-intro-calendar-card--compact .invitation-intro-calendar-schedule,
+.invitation-intro-calendar-card--compact .invitation-intro-calendar-whisper,
+.invitation-intro-calendar-card--compact .invitation-intro-calendar-beacon {
+    display: none;
+}
+.invitation-intro-calendar-card--compact .invitation-intro-calendar-mask {
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+}
+.invitation-intro-calendar-card--compact .invitation-intro-calendar-mask-fade { display: none; }
+.invitation-intro-calendar-card--compact .invitation-intro-calendar-month-slot {
+    height: auto;
+    padding: 0.15rem;
+}
+.invitation-intro-calendar-card--compact .invitation-intro-calendar-month-kicker { font-size: 0.4rem; }
+.invitation-intro-calendar-card--compact .invitation-intro-calendar-month-label {
+    font-size: 0.58rem;
+    margin-bottom: 0.15rem;
+}
+.invitation-intro-calendar-card--compact .invitation-intro-calendar-weekdays { font-size: 0.4rem; }
+.invitation-intro-calendar-card--compact .invitation-intro-calendar-cell { font-size: 0.46rem; }
+.invitation-intro-calendar-card--compact .invitation-intro-calendar-cell--event {
+    box-shadow: 0 0 0 1px rgba(198, 163, 106, 0.95);
+}
+
+@keyframes invitation-intro-calendar-aurora {
+    from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.85; }
+    to { transform: translate3d(1.5%, -1%, 0) scale(1.04); opacity: 1; }
+}
+@keyframes invitation-intro-calendar-sheen {
+    0%, 35% { transform: translate3d(-120%, 0, 0); }
+    60%, 100% { transform: translate3d(140%, 0, 0); }
+}
+
+@media (max-width: 390px) {
+    .invitation-intro-calendar-mask,
+    .invitation-intro-calendar-month-slot {
+        height: min(40dvh, 16.25rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .invitation-intro-calendar-aurora,
+    .invitation-intro-calendar-open-sheen {
+        animation: none !important;
+    }
+    .invitation-intro-calendar-card,
+    .invitation-intro-calendar-track,
+    .invitation-intro-calendar-month-slot,
+    .invitation-intro-calendar-cell--event,
+    .invitation-intro-calendar-stage,
+    .invitation-intro-calendar-bloom {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
 /* ========== 0d. Lilac Seal Envelope — designed lavender stationery reveal ========== */
 .invitation-intro--lilac {
     --intro-copy: #5a3d52;
@@ -10431,7 +10877,7 @@ html.dark #app-boot-skeleton {
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    /* Keep eyebrow → place in the peek zone above the closed flap. */
+    /* Keep eyebrow ? place in the peek zone above the closed flap. */
     padding: 7% 0.85rem 1rem;
     text-align: center;
     color: #3a2a32;
@@ -10606,7 +11052,7 @@ html.dark #app-boot-skeleton {
 
 .invitation-intro-lilac-seal {
     position: absolute;
-    /* V tip ≈ pocket height 58% from bottom → tip at ~63% of stage from top. */
+    /* V tip ˜ pocket height 58% from bottom ? tip at ~63% of stage from top. */
     left: 50%;
     top: 62.5%;
     z-index: 6;
@@ -10737,8 +11183,8 @@ html.dark #app-boot-skeleton {
 
 /*
  * VID_20261127_204429_2.mp4 (~2.81s):
- * 0.00 seal soft pulse → 0.06 top flap tucks fast → 0.22 card rises
- * behind static V-front+seal → ~1.2s site under → zoom/dissolve.
+ * 0.00 seal soft pulse ? 0.06 top flap tucks fast ? 0.22 card rises
+ * behind static V-front+seal ? ~1.2s site under ? zoom/dissolve.
  */
 .invitation-intro-lilac--opening .invitation-intro-lilac-hint {
     opacity: 0;
@@ -12706,7 +13152,7 @@ html.dark #app-boot-skeleton {
     }
 }
 
-/* ── Site section chrome (location / guests / RSVP / core) ─────────── */
+/* -- Site section chrome (location / guests / RSVP / core) ----------- */
 
 .site-section-chrome {
     isolation: isolate;
@@ -13226,7 +13672,7 @@ html.dark #app-boot-skeleton {
     animation: site-core-wish-float 5.5s ease-in-out infinite;
 }
 
-/* ── Leave a wish compose (guest guestbook) ───────────────────────── */
+/* -- Leave a wish compose (guest guestbook) ------------------------- */
 
 .site-wish-compose {
     position: relative;
@@ -13500,7 +13946,7 @@ html.dark #app-boot-skeleton {
     }
 }
 
-/* ── Clean RSVP popup ─────────────────────────────────────────────── */
+/* -- Clean RSVP popup ----------------------------------------------- */
 
 .site-rsvp-overlay {
     isolation: isolate;
@@ -14031,7 +14477,7 @@ select.site-rsvp-input {
     }
 }
 
-/* ── WhatsApp-style emoji picker motion ───────────────────────────── */
+/* -- WhatsApp-style emoji picker motion ----------------------------- */
 
 .emoji-picker-trigger {
     position: relative;

@@ -11,23 +11,35 @@ export const WEDDING_SAMPLE = {
     dateShort: 'Reception · 12 September 2026',
 } as const;
 
+export const WEDDING_SAMPLE_INTL = {
+    kicker: 'Together with their Families',
+    groom: 'Alexander',
+    bride: 'Emma',
+    message: 'Together with our families, we invite you to celebrate the beginning of our forever.',
+    eventLine: 'Reception · 8 August 2026',
+    date: '2026-08-08',
+    dateLabel: 'Saturday, 8 August 2026',
+    dateShort: 'Reception · 8 August 2026',
+} as const;
+
 export function weddingHeroSrc(styleKey: string, device: 'mobile' | 'desktop'): string {
     const file = device === 'desktop' ? `${styleKey}-hero-desktop.jpg` : `${styleKey}-hero-mobile.jpg`;
 
-    return `/images/gallery/previews/wedding/${file}?v=17`;
+    return `/images/gallery/previews/wedding/${file}?v=18`;
 }
 
+/** Mixed Indian + Western order (matches GalleryMarketplace). */
 export const WEDDING_STYLE_KEYS = [
     'glasshouse',
-    'eucalyptus',
-    'black-tie',
-    'tropical',
-    'vintage-botanical',
     'estate',
-    'monochrome',
+    'eucalyptus',
     'golden-hour',
-    'foliage',
+    'black-tie',
     'fairytale',
+    'tropical',
+    'monochrome',
+    'vintage-botanical',
+    'foliage',
     'industrial',
     'castle',
     'harvest',
@@ -647,16 +659,32 @@ const themes: Record<string, WeddingSiteTheme> = {
     },
 };
 
-export function weddingSiteTheme(styleKey: string): WeddingSiteTheme {
+export function weddingSiteTheme(
+    styleKey: string,
+    sample: {
+        bride: string;
+        groom: string;
+        date?: string;
+        dateLabel?: string;
+        dateShort?: string;
+    } = WEDDING_SAMPLE,
+): WeddingSiteTheme {
     const theme = themes[styleKey] ?? themes.glasshouse;
+
+    // Western styles keep their own couple names when the visitor is international —
+    // Indian marketing still uses the shared Ananya & Arjun sample pair.
+    const useThemeCouple =
+        sample.bride === WEDDING_SAMPLE_INTL.bride &&
+        sample.groom === WEDDING_SAMPLE_INTL.groom &&
+        Boolean(theme.bride && theme.groom);
 
     return {
         ...theme,
-        bride: WEDDING_SAMPLE.bride,
-        groom: WEDDING_SAMPLE.groom,
-        date: WEDDING_SAMPLE.date,
-        dateLabel: WEDDING_SAMPLE.dateLabel,
-        dateShort: WEDDING_SAMPLE.dateShort,
+        bride: useThemeCouple ? theme.bride : sample.bride,
+        groom: useThemeCouple ? theme.groom : sample.groom,
+        date: sample.date ?? WEDDING_SAMPLE.date,
+        dateLabel: sample.dateLabel ?? WEDDING_SAMPLE.dateLabel,
+        dateShort: sample.dateShort ?? WEDDING_SAMPLE.dateShort,
     };
 }
 

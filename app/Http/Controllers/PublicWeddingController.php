@@ -44,20 +44,23 @@ class PublicWeddingController extends Controller
         $analytics->recordView(request(), $wedding);
 
         if ($wedding->invitation_mode === 'card') {
-            return Inertia::render('public/card', [
-                'wedding' => $pages->public($wedding, null, request()->query('lang')),
-            ]);
+            $payload = $pages->public($wedding, null, request()->query('lang'));
+
+            return Inertia::render('public/card', $this->withInviteSeo([
+                'wedding' => $payload,
+            ], $payload));
         }
 
         $template = WeddingGalleryPresentation::linkTemplate($wedding);
+        $payload = $pages->public($wedding, null, request()->query('lang'));
 
-        return Inertia::render('public/wedding', [
-            'wedding' => $pages->public($wedding, null, request()->query('lang')),
+        return Inertia::render('public/wedding', $this->withInviteSeo([
+            'wedding' => $payload,
             'preview' => false,
             'gallerySlug' => $template['slug'],
             'galleryDesign' => $template['design'],
             'selectedUserCard' => WeddingGalleryPresentation::selectedUserCard($wedding),
-        ]);
+        ], $payload));
     }
 
     public function card(string $slug, WeddingPageData $pages, InvitationPasscode $passcodes): Response|RedirectResponse
@@ -74,9 +77,11 @@ class PublicWeddingController extends Controller
             return $gate;
         }
 
-        return Inertia::render('public/card', [
-            'wedding' => $pages->public($wedding, null, request()->query('lang')),
-        ]);
+        $payload = $pages->public($wedding, null, request()->query('lang'));
+
+        return Inertia::render('public/card', $this->withInviteSeo([
+            'wedding' => $payload,
+        ], $payload));
     }
 
     public function guest(string $slug, string $token, WeddingPageData $pages, WeddingAnalyticsService $analytics, GuestInvitationService $invitations, InvitationPasscode $passcodes): Response|RedirectResponse
@@ -107,14 +112,15 @@ class PublicWeddingController extends Controller
         $analytics->recordView(request(), $wedding, $guest);
 
         $template = WeddingGalleryPresentation::linkTemplate($wedding);
+        $payload = $pages->public($wedding, $guest, request()->query('lang'));
 
-        return Inertia::render('public/wedding', [
-            'wedding' => $pages->public($wedding, $guest, request()->query('lang')),
+        return Inertia::render('public/wedding', $this->withInviteSeo([
+            'wedding' => $payload,
             'preview' => false,
             'gallerySlug' => $template['slug'],
             'galleryDesign' => $template['design'],
             'selectedUserCard' => WeddingGalleryPresentation::selectedUserCard($wedding),
-        ]);
+        ], $payload));
     }
 
     public function unlock(Request $request, string $slug, InvitationPasscode $passcodes): RedirectResponse
@@ -498,5 +504,33 @@ class PublicWeddingController extends Controller
         }
 
         abort_unless($passcodes->isUnlocked($wedding), 403);
+    }
+
+    /**
+     * Lift invite SEO to the top-level Inertia prop so app.blade.php can emit
+     * og:image for crawlers (WhatsApp does not wait for React hydration).
+     *
+     * @param  array<string, mixed>  $props
+     * @param  array<string, mixed>  $weddingPayload
+     * @return array<string, mixed>
+     */
+    private function withInviteSeo(array $props, array $weddingPayload): array
+    {
+        $seo = is_array($weddingPayload['seo'] ?? null) ? $weddingPayload['seo'] : null;
+
+        if ($seo === null || ! isset($seo['title'])) {
+            return $props;
+        }
+
+        $props['seo'] = [
+            'title' => (string) ($seo['title'] ?? ''),
+            'description' => (string) ($seo['description'] ?? ''),
+            'canonical' => $seo['canonical'] ?? null,
+            'image' => $seo['image'] ?? null,
+            'type' => 'website',
+            'robots' => 'index, follow',
+        ];
+
+        return $props;
     }
 }
