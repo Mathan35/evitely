@@ -82,15 +82,15 @@ class MarketingSeo
         $trialDays = (int) config('billing.trial_days', 30);
 
         return self::page(
-            'Free digital invitations & guest websites',
-            "Create beautiful digital invitation cards free forever. Guest websites free for {$trialDays} days — RSVP, WhatsApp share, schedules, and maps. Start in minutes with Invidora.",
+            'Digital wedding invitations & guest websites',
+            "Free invitation cards forever. Build a beautiful guest website with RSVP, maps, and WhatsApp sharing — free for {$trialDays} days, live in minutes.",
             '/',
             null,
             HomeMarketing::faqs(),
             'website',
             'index, follow',
             true,
-            'Digital invitation cards and guest websites for every celebration',
+            'Digital wedding invitations and guest websites for every celebration',
         );
     }
 

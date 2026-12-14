@@ -17,7 +17,7 @@ class SiteIdentity
 
     public static function tagline(): string
     {
-        return 'Digital invitation cards and guest websites for weddings and celebrations.';
+        return 'Digital wedding invitations and guest websites for celebrations.';
     }
 
     public static function email(): ?string
