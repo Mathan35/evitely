@@ -219,6 +219,8 @@ export type WeddingPage = {
         description: string;
         canonical: string;
         image: string | null;
+        image_width?: number | null;
+        image_height?: number | null;
     };
     guest: {
         name: string;

@@ -107,9 +107,6 @@ class WeddingPageData
         $profile = $type ? EventCatalog::configuration($type->slug) : [];
         $title = $translation['title'] ?? $wedding->displayTitle();
 
-        $description = $seo['description']
-            ?? trim($title.($wedding->city ? ' · '.$wedding->city : ''));
-
         return [
             'id' => $wedding->id,
             'slug' => $wedding->slug,
@@ -286,13 +283,33 @@ class WeddingPageData
             'google_calendar_url' => ($primary = $wedding->events->firstWhere('is_public', true) ?? $wedding->events->first())
                 ? CalendarLinkFactory::google($wedding, $primary)
                 : null,
-            'seo' => [
-                'title' => $seo['title'] ?? $title,
-                'description' => $description,
-                'canonical' => \App\Support\InviteHost::publicUrl($wedding->slug),
-                // Hero first (what guests see), then cover, then template art — not the site logo.
-                'image' => \App\Support\InviteShareImage::absoluteUrl($wedding),
-            ],
+            'seo' => (static function () use ($seo, $title, $wedding, $names): array {
+                $share = \App\Support\InviteShareImage::meta($wedding);
+                $couple = trim(implode(' & ', array_filter([
+                    trim((string) ($names['bride'] ?? '')),
+                    trim((string) ($names['groom'] ?? '')),
+                ])));
+                $city = trim((string) ($wedding->city ?? ''));
+                $customTitle = trim((string) ($seo['title'] ?? ''));
+                $customDescription = trim((string) ($seo['description'] ?? ''));
+
+                return [
+                    // Prefer couple names over template titles like "Golden Hour Sunset · Wedding".
+                    'title' => $customTitle !== ''
+                        ? $customTitle
+                        : ($couple !== '' ? $couple : $title),
+                    'description' => $customDescription !== ''
+                        ? $customDescription
+                        : trim(($couple !== '' ? 'Save the date — celebrate '.$couple : 'You\'re invited')
+                            .($city !== '' ? ' · '.$city : '')
+                            .'.'),
+                    'canonical' => \App\Support\InviteHost::publicUrl($wedding->slug),
+                    // Wide landscape only — portrait heroes make WhatsApp cards look skinny.
+                    'image' => $share['url'] ?? null,
+                    'image_width' => $share['width'] ?? null,
+                    'image_height' => $share['height'] ?? null,
+                ];
+            })(),
             'guest' => $guest ? [
                 'name' => $guest->fullName(),
                 'email' => $guest->email,

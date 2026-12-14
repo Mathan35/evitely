@@ -234,6 +234,12 @@
                 <meta data-inertia="og:description" property="og:description" content="{{ $seo['description'] ?? '' }}">
                 <meta data-inertia="og:url" property="og:url" content="{{ $seo['canonical'] ?? url()->current() }}">
                 <meta data-inertia="og:image" property="og:image" content="{{ $seo['image'] ?? '' }}">
+                @if (! empty($seo['image_width']))
+                    <meta data-inertia="og:image:width" property="og:image:width" content="{{ $seo['image_width'] }}">
+                @endif
+                @if (! empty($seo['image_height']))
+                    <meta data-inertia="og:image:height" property="og:image:height" content="{{ $seo['image_height'] }}">
+                @endif
 
                 <meta data-inertia="twitter:card" name="twitter:card" content="summary_large_image">
                 <meta data-inertia="twitter:title" name="twitter:title" content="{{ $seo['title'] }}">

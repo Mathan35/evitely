@@ -325,6 +325,12 @@ export function WeddingSiteView({
                         <meta property="og:url" content={wedding.seo.canonical} />
                         <meta property="og:type" content="website" />
                         {wedding.seo.image ? <meta property="og:image" content={wedding.seo.image} /> : null}
+                        {wedding.seo.image_width ? (
+                            <meta property="og:image:width" content={String(wedding.seo.image_width)} />
+                        ) : null}
+                        {wedding.seo.image_height ? (
+                            <meta property="og:image:height" content={String(wedding.seo.image_height)} />
+                        ) : null}
                         <meta name="twitter:card" content="summary_large_image" />
                         <meta name="twitter:title" content={wedding.seo.title} />
                         <meta name="twitter:description" content={wedding.seo.description} />

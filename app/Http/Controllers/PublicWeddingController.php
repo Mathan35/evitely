@@ -527,6 +527,8 @@ class PublicWeddingController extends Controller
             'description' => (string) ($seo['description'] ?? ''),
             'canonical' => $seo['canonical'] ?? null,
             'image' => $seo['image'] ?? null,
+            'image_width' => $seo['image_width'] ?? null,
+            'image_height' => $seo['image_height'] ?? null,
             'type' => 'website',
             'robots' => 'index, follow',
         ];
