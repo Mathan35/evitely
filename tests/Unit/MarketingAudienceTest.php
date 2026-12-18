@@ -68,4 +68,28 @@ class MarketingAudienceTest extends TestCase
         $this->assertSame('intl', $audience['region']);
         $this->assertSame('override', $audience['source']);
     }
+
+    public function test_zigzag_interleaves_string_styles(): void
+    {
+        $this->assertSame(
+            ['glasshouse', 'estate', 'eucalyptus', 'golden-hour'],
+            MarketingAudience::zigzag(['glasshouse', 'eucalyptus'], ['estate', 'golden-hour']),
+        );
+    }
+
+    public function test_zigzag_interleaves_hero_rows_without_array_to_string_crash(): void
+    {
+        $fresh = [
+            ['id' => 'hero-estate', 'label' => 'Estate', 'src' => '/estate.jpg', 'event_id' => null],
+        ];
+        $existing = [
+            ['id' => 'hero-tropical', 'label' => 'Tropical', 'src' => '/tropical.jpg', 'event_id' => null],
+            ['id' => 'hero-castle', 'label' => 'Castle', 'src' => '/castle.jpg', 'event_id' => null],
+        ];
+
+        $this->assertSame(
+            ['hero-estate', 'hero-tropical', 'hero-castle'],
+            array_column(MarketingAudience::zigzag($fresh, $existing), 'id'),
+        );
+    }
 }

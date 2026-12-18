@@ -65,9 +65,12 @@ class MarketingAudience
     /**
      * Interleave two lists: A0, B0, A1, B1, …
      *
-     * @param  list<string>  $primary
-     * @param  list<string>  $secondary
-     * @return list<string>
+     * String lists are de-duplicated. Nested arrays (hero picker rows) are
+     * kept as-is — PHP cannot unique them without an Array-to-string crash.
+     *
+     * @param  list<mixed>  $primary
+     * @param  list<mixed>  $secondary
+     * @return list<mixed>
      */
     public static function zigzag(array $primary, array $secondary): array
     {
@@ -75,15 +78,20 @@ class MarketingAudience
         $max = max(count($primary), count($secondary));
 
         for ($i = 0; $i < $max; $i++) {
-            if (isset($primary[$i])) {
+            if (array_key_exists($i, $primary)) {
                 $out[] = $primary[$i];
             }
-            if (isset($secondary[$i])) {
+            if (array_key_exists($i, $secondary)) {
                 $out[] = $secondary[$i];
             }
         }
 
-        return array_values(array_unique($out));
+        $first = $out[0] ?? null;
+        if (is_array($first) || is_object($first)) {
+            return array_values($out);
+        }
+
+        return array_values(array_unique($out, SORT_REGULAR));
     }
 
     /**

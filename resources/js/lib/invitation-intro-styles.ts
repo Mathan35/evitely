@@ -1,5 +1,14 @@
 export const INTRO_STYLE_IDS = [
-    'calendar',
+    'orbit',
+    'polaroid',
+    'inkdrop',
+    'petals',
+    'candles',
+    'tickets',
+    'stars',
+    'lake',
+    'pallu',
+    'film',
     'peacock',
     'gatefold',
     'royal',
@@ -37,9 +46,54 @@ export type IntroStyleOption = {
 /** Premium invitation open experiences — newest cinematic designs first. */
 export const INTRO_STYLE_OPTIONS: IntroStyleOption[] = [
     {
-        id: 'calendar',
-        label: 'Editorial Calendar',
-        description: 'Ivory linen calendar scrolls and zooms into your event date, then the live site',
+        id: 'orbit',
+        label: 'First Dance Orbit',
+        description: 'Monogram orbits in champagne light, then a cinematic dolly into the live site',
+    },
+    {
+        id: 'polaroid',
+        label: 'Polaroid Stack',
+        description: 'Memory frames cascade and fan open into a full-bleed celebration reveal',
+    },
+    {
+        id: 'inkdrop',
+        label: 'Ink Drop Editorial',
+        description: 'A single ink bloom expands across linen as names write, then the page washes clear',
+    },
+    {
+        id: 'petals',
+        label: 'Rain of Petals',
+        description: 'A monsoon of petals parts into a clear sky, then the celebration opens',
+    },
+    {
+        id: 'candles',
+        label: 'Candle Corridor',
+        description: 'A lanterned candle walk recedes into gold, then the corridor opens onto the site',
+    },
+    {
+        id: 'tickets',
+        label: 'Journey Tickets',
+        description: 'Two boarding passes stamp, then tear apart along the perforation',
+    },
+    {
+        id: 'stars',
+        label: 'Constellation Map',
+        description: 'Star-lines draw a heart map of the couple, then the sky dives into the site',
+    },
+    {
+        id: 'lake',
+        label: 'Mirror Lake',
+        description: 'Names rest on still water, ripples bloom, and the reflection rises away',
+    },
+    {
+        id: 'pallu',
+        label: 'Saree Pallu Sweep',
+        description: 'A gold-zari silk pallu sweeps the frame, then lifts to reveal the celebration',
+    },
+    {
+        id: 'film',
+        label: 'Film Leader Countdown',
+        description: 'A 16mm leader counts 3–2–1, then the frame cuts onto the live site',
     },
     {
         id: 'peacock',

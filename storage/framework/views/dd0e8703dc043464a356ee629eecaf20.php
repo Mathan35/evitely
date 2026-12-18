@@ -1,5 +1,8 @@
 <?php
-    $isAdminPage = str_starts_with((string) ($page['component'] ?? ''), 'admin/');
+    $pageComponent = (string) ($page['component'] ?? '');
+    $isAdminPage = str_starts_with($pageComponent, 'admin/');
+    // Live guest invites already open with an intro — skip the festive boot loader.
+    $isPublicLivePage = str_starts_with($pageComponent, 'public/');
     $requestHost = strtolower((string) request()->getHost());
     $isLocalAnalyticsHost =
         in_array($requestHost, ['localhost', '127.0.0.1', '::1'], true)
@@ -20,7 +23,7 @@
     $ldFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP;
 ?>
 <!DOCTYPE html>
-<html lang="<?php echo e(str_replace('_', '-', app()->getLocale())); ?>" class="<?php echo \Illuminate\Support\Arr::toCssClasses(['dark' => ($appearance ?? 'system') == 'dark', 'boot-skeleton-active' => ! $isAdminPage]); ?>">
+<html lang="<?php echo e(str_replace('_', '-', app()->getLocale())); ?>" class="<?php echo \Illuminate\Support\Arr::toCssClasses(['dark' => ($appearance ?? 'system') == 'dark', 'boot-skeleton-active' => ! $isAdminPage && ! $isPublicLivePage]); ?>">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -240,6 +243,12 @@
                 <meta data-inertia="og:description" property="og:description" content="<?php echo e($seo['description'] ?? ''); ?>">
                 <meta data-inertia="og:url" property="og:url" content="<?php echo e($seo['canonical'] ?? url()->current()); ?>">
                 <meta data-inertia="og:image" property="og:image" content="<?php echo e($seo['image'] ?? ''); ?>">
+                <?php if(! empty($seo['image_width'])): ?>
+                    <meta data-inertia="og:image:width" property="og:image:width" content="<?php echo e($seo['image_width']); ?>">
+                <?php endif; ?>
+                <?php if(! empty($seo['image_height'])): ?>
+                    <meta data-inertia="og:image:height" property="og:image:height" content="<?php echo e($seo['image_height']); ?>">
+                <?php endif; ?>
 
                 <meta data-inertia="twitter:card" name="twitter:card" content="summary_large_image">
                 <meta data-inertia="twitter:title" name="twitter:title" content="<?php echo e($seo['title']); ?>">
@@ -308,7 +317,7 @@
                 </address>
             </div>
         <?php endif; ?>
-        <?php if (! ($isAdminPage)): ?>
+        <?php if (! ($isAdminPage || $isPublicLivePage)): ?>
             
             <?php echo $__env->make('partials.boot-skeleton', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
         <?php endif; ?>

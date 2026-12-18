@@ -73,13 +73,56 @@ import {
     IVORY_REVEAL_MS,
 } from '@/components/invitation/invitation-intro-ivory';
 import {
-    InvitationIntroCalendarFx,
-    CALENDAR_OPEN_MS,
-    CALENDAR_OPEN_MS_REDUCED,
-    CALENDAR_REVEAL_MS,
-    CALENDAR_REVEAL_MS_REDUCED,
-} from '@/components/invitation/invitation-intro-calendar';
-import { normalizeEventDateIso } from '@/lib/calendar-intro-months';
+    InvitationIntroOrbitFx,
+    ORBIT_OPEN_MS,
+    ORBIT_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-orbit';
+import {
+    InvitationIntroPolaroidFx,
+    POLAROID_OPEN_MS,
+    POLAROID_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-polaroid';
+import {
+    InvitationIntroInkdropFx,
+    INKDROP_OPEN_MS,
+    INKDROP_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-inkdrop';
+import {
+    InvitationIntroPetalsFx,
+    PETALS_OPEN_MS,
+    PETALS_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-petals';
+import {
+    InvitationIntroCandlesFx,
+    CANDLES_OPEN_MS,
+    CANDLES_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-candles';
+import {
+    InvitationIntroTicketsFx,
+    TICKETS_OPEN_MS,
+    TICKETS_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-tickets';
+import {
+    InvitationIntroStarsFx,
+    STARS_OPEN_MS,
+    STARS_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-stars';
+import {
+    InvitationIntroLakeFx,
+    LAKE_OPEN_MS,
+    LAKE_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-lake';
+import {
+    InvitationIntroPalluFx,
+    PALLU_OPEN_MS,
+    PALLU_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-pallu';
+import {
+    InvitationIntroFilmFx,
+    FILM_OPEN_MS,
+    FILM_REVEAL_MS,
+} from '@/components/invitation/invitation-intro-film';
+import { introSupportsMidReveal, isSpecialtyIntroStyle } from '@/lib/invitation-intro-specialty';
 import { acquireDocumentScrollLock } from '@/lib/document-scroll-lock';
 import { cn } from '@/lib/utils';
 
@@ -103,6 +146,60 @@ const LILAC_OPEN_MS = 2810;
 /** Site under card once rise is clear (~mid video) */
 const LILAC_REVEAL_MS = 1200;
 
+const SPECIALTY_OPEN_MS: Partial<Record<IntroStyleId, number>> = {
+    orbit: ORBIT_OPEN_MS,
+    polaroid: POLAROID_OPEN_MS,
+    inkdrop: INKDROP_OPEN_MS,
+    petals: PETALS_OPEN_MS,
+    candles: CANDLES_OPEN_MS,
+    tickets: TICKETS_OPEN_MS,
+    stars: STARS_OPEN_MS,
+    lake: LAKE_OPEN_MS,
+    pallu: PALLU_OPEN_MS,
+    film: FILM_OPEN_MS,
+    temple: TEMPLE_OPEN_MS,
+    lilac: LILAC_OPEN_MS,
+    saree: SAREE_OPEN_MS,
+    farman: FARMAN_OPEN_MS,
+    peacock: PEACOCK_OPEN_MS,
+    royal: ROYAL_OPEN_MS,
+    silkseal: SILKSEAL_OPEN_MS,
+    proposal: PROPOSAL_OPEN_MS,
+    prism: PRISM_OPEN_MS,
+    beachgold: BEACHGOLD_OPEN_MS,
+    beachdawn: BEACHDAWN_OPEN_MS,
+    olive: OLIVE_OPEN_MS,
+    garnet: GARNET_OPEN_MS,
+    ivory: IVORY_OPEN_MS,
+};
+
+const SPECIALTY_REVEAL_MS: Partial<Record<IntroStyleId, number>> = {
+    orbit: ORBIT_REVEAL_MS,
+    polaroid: POLAROID_REVEAL_MS,
+    inkdrop: INKDROP_REVEAL_MS,
+    petals: PETALS_REVEAL_MS,
+    candles: CANDLES_REVEAL_MS,
+    tickets: TICKETS_REVEAL_MS,
+    stars: STARS_REVEAL_MS,
+    lake: LAKE_REVEAL_MS,
+    pallu: PALLU_REVEAL_MS,
+    film: FILM_REVEAL_MS,
+    temple: TEMPLE_REVEAL_MS,
+    lilac: LILAC_REVEAL_MS,
+    saree: SAREE_REVEAL_MS,
+    farman: FARMAN_REVEAL_MS,
+    peacock: PEACOCK_REVEAL_MS,
+    royal: ROYAL_REVEAL_MS,
+    silkseal: SILKSEAL_REVEAL_MS,
+    proposal: PROPOSAL_REVEAL_MS,
+    prism: PRISM_REVEAL_MS,
+    beachgold: BEACHGOLD_REVEAL_MS,
+    beachdawn: BEACHDAWN_REVEAL_MS,
+    olive: OLIVE_REVEAL_MS,
+    garnet: GARNET_REVEAL_MS,
+    ivory: IVORY_REVEAL_MS,
+};
+
 export type InvitationIntroContent = {
     /** "OUR HONORED GUEST" */
     honoredLabel?: string;
@@ -116,8 +213,6 @@ export type InvitationIntroContent = {
     hostsLine?: string;
     /** Cover date line e.g. "13.12.2026" */
     dateLine?: string;
-    /** ISO event date (YYYY-MM-DD) for calendar / schedule intros */
-    eventDateIso?: string;
     /** Long cover date e.g. "18 NOVEMBER 2026" (temple doors) */
     dateLongLine?: string;
     /** Occasion slug used for event-aware copy / art */
@@ -604,7 +699,6 @@ export function buildInvitationIntroContent(input: {
         hostsLine: hosts,
         eventSlug: (input.eventSlug || 'custom').trim().toLowerCase() || 'custom',
         dateLine: formatIntroDateLine(input.date),
-        eventDateIso: normalizeEventDateIso(input.date) || undefined,
         dateLongLine: formatIntroDateLong(input.date),
         ceremonyLine: ceremony.ceremonyLine,
         coverTitle: ceremony.coverTitle,
@@ -635,22 +729,7 @@ function IntroCoverCopy({
     compact?: boolean;
     styleId?: IntroStyleId;
 }) {
-    if (
-        styleId === 'lilac' ||
-        styleId === 'saree' ||
-        styleId === 'farman' ||
-        styleId === 'peacock' ||
-        styleId === 'royal' ||
-        styleId === 'silkseal' ||
-        styleId === 'proposal' ||
-        styleId === 'prism' ||
-        styleId === 'beachgold' ||
-        styleId === 'beachdawn' ||
-        styleId === 'olive' ||
-        styleId === 'garnet' ||
-        styleId === 'ivory' ||
-        styleId === 'calendar'
-    ) {
+    if (styleId && isSpecialtyIntroStyle(styleId)) {
         // Cover typography lives inside the FX layer.
         return null;
     }
@@ -946,22 +1025,7 @@ function IntroCta({
     const cta = (openCta || 'Open').trim();
     const hint = (openHint || 'tap to open the invitation').trim();
 
-    if (
-        styleId === 'lilac' ||
-        styleId === 'saree' ||
-        styleId === 'farman' ||
-        styleId === 'peacock' ||
-        styleId === 'royal' ||
-        styleId === 'silkseal' ||
-        styleId === 'proposal' ||
-        styleId === 'prism' ||
-        styleId === 'beachgold' ||
-        styleId === 'beachdawn' ||
-        styleId === 'olive' ||
-        styleId === 'garnet' ||
-        styleId === 'ivory' ||
-        styleId === 'calendar'
-    ) {
+    if (isSpecialtyIntroStyle(styleId)) {
         // Seal lives inside the FX stage so it animates with the cover.
         return null;
     }
@@ -1064,36 +1128,8 @@ export function InvitationIntro({
 }) {
     const styleId = resolveIntroStyleId(style);
     const isTemple = styleId === 'temple';
-    const isLilac = styleId === 'lilac';
-    const isSaree = styleId === 'saree';
-    const isFarman = styleId === 'farman';
-    const isPeacock = styleId === 'peacock';
-    const isRoyal = styleId === 'royal';
-    const isSilkseal = styleId === 'silkseal';
-    const isProposal = styleId === 'proposal';
-    const isPrism = styleId === 'prism';
-    const isBeachgold = styleId === 'beachgold';
-    const isBeachdawn = styleId === 'beachdawn';
     const isOlive = styleId === 'olive';
-    const isGarnet = styleId === 'garnet';
-    const isIvory = styleId === 'ivory';
-    const isCalendar = styleId === 'calendar';
-    const isSpecialtyFx =
-        isTemple ||
-        isLilac ||
-        isSaree ||
-        isFarman ||
-        isPeacock ||
-        isRoyal ||
-        isSilkseal ||
-        isProposal ||
-        isPrism ||
-        isBeachgold ||
-        isBeachdawn ||
-        isOlive ||
-        isGarnet ||
-        isIvory ||
-        isCalendar;
+    const isSpecialtyFx = isTemple || isSpecialtyIntroStyle(styleId);
     const [phase, setPhase] = useState<InvitationIntroPhase>(
         active ? (showPreparing ? 'preparing' : 'cover') : 'done',
     );
@@ -1149,76 +1185,8 @@ export function InvitationIntro({
             return;
         }
 
-        const reducedMotion =
-            typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const openMs = isCalendar
-            ? reducedMotion
-                ? CALENDAR_OPEN_MS_REDUCED
-                : CALENDAR_OPEN_MS
-            : isTemple
-              ? TEMPLE_OPEN_MS
-              : isLilac
-                ? LILAC_OPEN_MS
-                : isSaree
-                  ? SAREE_OPEN_MS
-                  : isFarman
-                    ? FARMAN_OPEN_MS
-                    : isPeacock
-                      ? PEACOCK_OPEN_MS
-                      : isRoyal
-                        ? ROYAL_OPEN_MS
-                        : isSilkseal
-                          ? SILKSEAL_OPEN_MS
-                          : isProposal
-                            ? PROPOSAL_OPEN_MS
-                            : isPrism
-                              ? PRISM_OPEN_MS
-                              : isBeachgold
-                                ? BEACHGOLD_OPEN_MS
-                                : isBeachdawn
-                                  ? BEACHDAWN_OPEN_MS
-                                  : isOlive
-                                    ? OLIVE_OPEN_MS
-                                    : isGarnet
-                                      ? GARNET_OPEN_MS
-                                      : isIvory
-                                        ? IVORY_OPEN_MS
-                                        : compact
-                                          ? 950
-                                          : 1350;
-        const revealDelay = isCalendar
-            ? reducedMotion
-                ? CALENDAR_REVEAL_MS_REDUCED
-                : CALENDAR_REVEAL_MS
-            : isTemple
-              ? TEMPLE_REVEAL_MS
-              : isLilac
-                ? LILAC_REVEAL_MS
-                : isSaree
-                  ? SAREE_REVEAL_MS
-                  : isFarman
-                    ? FARMAN_REVEAL_MS
-                    : isPeacock
-                      ? PEACOCK_REVEAL_MS
-                      : isRoyal
-                        ? ROYAL_REVEAL_MS
-                        : isSilkseal
-                          ? SILKSEAL_REVEAL_MS
-                          : isProposal
-                            ? PROPOSAL_REVEAL_MS
-                            : isPrism
-                              ? PRISM_REVEAL_MS
-                              : isBeachgold
-                                ? BEACHGOLD_REVEAL_MS
-                                : isBeachdawn
-                                  ? BEACHDAWN_REVEAL_MS
-                                  : isOlive
-                                    ? OLIVE_REVEAL_MS
-                                    : isGarnet
-                                      ? GARNET_REVEAL_MS
-                                      : isIvory
-                                        ? IVORY_REVEAL_MS
-                                        : undefined;
+        const openMs = SPECIALTY_OPEN_MS[styleId] ?? (compact ? 950 : 1350);
+        const revealDelay = SPECIALTY_REVEAL_MS[styleId];
         const revealTimer =
             revealDelay !== undefined && onReveal
                 ? window.setTimeout(() => {
@@ -1248,21 +1216,7 @@ export function InvitationIntro({
         loop,
         showPreparing,
         compact,
-        isTemple,
-        isLilac,
-        isSaree,
-        isFarman,
-        isPeacock,
-        isRoyal,
-        isSilkseal,
-        isProposal,
-        isPrism,
-        isBeachgold,
-        isBeachdawn,
-        isOlive,
-        isGarnet,
-        isIvory,
-        isCalendar,
+        styleId,
     ]);
 
     useEffect(() => {
@@ -1284,19 +1238,6 @@ export function InvitationIntro({
         setPhase('opening');
     }
 
-    /** Skip cover or mid-open calendar timeline and land on the live site. */
-    function skipIntro(): void {
-        if (phase === 'done') {
-            return;
-        }
-        onReveal?.();
-        if (loop) {
-            setPhase(showPreparing ? 'preparing' : 'cover');
-            return;
-        }
-        setPhase('done');
-        onOpened?.();
-    }
 
     const opening = phase === 'opening';
     const pad = compact ? 'px-3' : 'px-6';
@@ -1374,39 +1315,12 @@ export function InvitationIntro({
                     <div
                         className={cn(
                             'invitation-intro-fx absolute inset-0 z-0',
-                            styleId === 'lilac' ||
-                            styleId === 'saree' ||
-                            styleId === 'farman' ||
-                            styleId === 'peacock' ||
-                            styleId === 'royal' ||
-                            styleId === 'silkseal' ||
-                            styleId === 'proposal' ||
-                            styleId === 'prism' ||
-                            styleId === 'beachgold' ||
-                            styleId === 'beachdawn' ||
-                            styleId === 'olive' ||
-                            styleId === 'garnet' ||
-                            styleId === 'ivory' ||
-                            styleId === 'calendar'
+                            isSpecialtyIntroStyle(styleId)
                                 ? 'pointer-events-auto'
                                 : 'pointer-events-none',
                         )}
                         aria-hidden={
-                            (styleId === 'lilac' ||
-                                styleId === 'saree' ||
-                                styleId === 'farman' ||
-                                styleId === 'peacock' ||
-                                styleId === 'royal' ||
-                                styleId === 'silkseal' ||
-                                styleId === 'proposal' ||
-                                styleId === 'prism' ||
-                                styleId === 'beachgold' ||
-                                styleId === 'beachdawn' ||
-                                styleId === 'olive' ||
-                                styleId === 'garnet' ||
-                                styleId === 'ivory' ||
-                                styleId === 'calendar') &&
-                            !compact
+                            isSpecialtyIntroStyle(styleId) && !compact
                                 ? undefined
                                 : true
                         }
@@ -1601,13 +1515,93 @@ export function InvitationIntro({
                             />
                         ) : null}
 
-                        {styleId === 'calendar' ? (
-                            <InvitationIntroCalendarFx
+                        {styleId === 'orbit' ? (
+                            <InvitationIntroOrbitFx
                                 content={content}
                                 opening={opening}
                                 compact={compact}
                                 onOpen={open}
-                                onSkip={skipIntro}
+                            />
+                        ) : null}
+
+                        {styleId === 'polaroid' ? (
+                            <InvitationIntroPolaroidFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'inkdrop' ? (
+                            <InvitationIntroInkdropFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'petals' ? (
+                            <InvitationIntroPetalsFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'candles' ? (
+                            <InvitationIntroCandlesFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'tickets' ? (
+                            <InvitationIntroTicketsFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'stars' ? (
+                            <InvitationIntroStarsFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'lake' ? (
+                            <InvitationIntroLakeFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'pallu' ? (
+                            <InvitationIntroPalluFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
+                            />
+                        ) : null}
+
+                        {styleId === 'film' ? (
+                            <InvitationIntroFilmFx
+                                content={content}
+                                opening={opening}
+                                compact={compact}
+                                onOpen={open}
                             />
                         ) : null}
 
@@ -1799,20 +1793,7 @@ export function InvitationIntro({
                                     : 'px-6'
                                 : pad,
                             isTemple && !compact && !opening && 'cursor-pointer',
-                            (isLilac ||
-                                isSaree ||
-                                isFarman ||
-                                isPeacock ||
-                                isRoyal ||
-                                isSilkseal ||
-                                isProposal ||
-                                isPrism ||
-                                isBeachgold ||
-                                isBeachdawn ||
-                                isOlive ||
-                                isGarnet ||
-                                isIvory ||
-                                isCalendar) &&
+                            isSpecialtyIntroStyle(styleId) &&
                                 !compact &&
                                 'invitation-intro-panel--lilac',
                             opening && 'invitation-intro-panel--opening',
@@ -2041,21 +2022,7 @@ export function InvitationIntroGate({
                     autoOpenMs={autoOpenMs}
                     fullscreen={fullscreen}
                     onReveal={
-                        styleId === 'temple' ||
-                        styleId === 'lilac' ||
-                        styleId === 'saree' ||
-                        styleId === 'farman' ||
-                        styleId === 'peacock' ||
-                        styleId === 'royal' ||
-                        styleId === 'silkseal' ||
-                        styleId === 'proposal' ||
-                        styleId === 'prism' ||
-                        styleId === 'beachgold' ||
-                        styleId === 'beachdawn' ||
-                        styleId === 'olive' ||
-                        styleId === 'garnet' ||
-                        styleId === 'ivory' ||
-                        styleId === 'calendar'
+                        introSupportsMidReveal(styleId)
                             ? handleReveal
                             : undefined
                     }

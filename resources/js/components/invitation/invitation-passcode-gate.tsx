@@ -32,6 +32,13 @@ const DARK_INTRO_STYLES: IntroStyleId[] = [
     'velvet',
     'vault',
     'celeste',
+    'orbit',
+    'candles',
+    'tickets',
+    'stars',
+    'lake',
+    'pallu',
+    'film',
 ];
 
 function GateCartoons() {
