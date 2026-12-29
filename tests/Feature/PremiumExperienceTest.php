@@ -117,14 +117,15 @@ class PremiumExperienceTest extends TestCase
         $this->assertSame('Priya Sharma', session('rsvp_thank_you.guest_name'));
     }
 
-    public function test_home_marketing_includes_flagships(): void
+    public function test_home_marketing_includes_samples(): void
     {
         $payload = \App\Support\HomeMarketing::payload();
 
-        $this->assertArrayHasKey('flagships', $payload);
-        $this->assertNotEmpty($payload['flagships']);
-        $this->assertArrayHasKey('title', $payload['flagships'][0]);
-        $this->assertArrayHasKey('href', $payload['flagships'][0]);
+        $this->assertArrayHasKey('samples', $payload);
+        $this->assertNotEmpty($payload['samples']);
+        $this->assertArrayHasKey('title', $payload['samples'][0]);
+        $this->assertArrayHasKey('href', $payload['samples'][0]);
+        $this->assertArrayNotHasKey('flagships', $payload);
     }
 
     public function test_itinerary_presets_catalog_is_complete(): void

@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 class HomeMarketing
 {
-    private const CACHE_PREFIX = 'home.marketing.payload.v16.';
+    private const CACHE_PREFIX = 'home.marketing.payload.v17.';
 
     public static function flushCache(): void
     {
@@ -36,124 +36,10 @@ class HomeMarketing
             return [
                 'designs' => self::designStrip($audience),
                 'samples' => self::samples($audience),
-                'flagships' => self::flagships($audience),
                 'pricing' => self::pricing(),
                 'faqs' => self::faqs(),
             ];
         });
-    }
-
-    /**
-     * Curated “open a real invite” demos for marketing trust.
-     *
-     * @return list<array{id: string, title: string, blurb: string, occasion: string, href: string, image: string}>
-     */
-    public static function flagships(?array $audience = null): array
-    {
-        $audience ??= MarketingAudience::detect();
-        $fromLive = collect(self::samples($audience))
-            ->take(3)
-            ->values()
-            ->map(function (array $sample, int $i): array {
-                $eyebrow = (string) ($sample['eyebrow'] ?? 'Live invite');
-
-                return [
-                    'id' => 'live-'.$i,
-                    'title' => (string) ($sample['title'] ?? 'Live celebration'),
-                    'blurb' => (string) ($sample['text'] ?? 'Open the guest site — mobile-perfect.'),
-                    'occasion' => Str::after($eyebrow, 'Live ') ?: 'Celebration',
-                    'href' => (string) ($sample['href'] ?? '/designs'),
-                    'image' => (string) ($sample['image'] ?? '/images/home/ui-timeline.jpg'),
-                ];
-            })
-            ->all();
-
-        if (count($fromLive) >= 3) {
-            return $fromLive;
-        }
-
-        $catalog = ($audience['prefers_indian'] ?? true)
-            ? [
-                [
-                    'id' => 'flag-black-tie',
-                    'title' => 'Black Tie & candlelight',
-                    'blurb' => 'Formal night wedding — seal intro, countdown, RSVP.',
-                    'occasion' => 'Wedding',
-                    'href' => '/designs/wedding',
-                    'image' => '/images/home/ui-timeline.jpg',
-                ],
-                [
-                    'id' => 'flag-mehendi',
-                    'title' => 'Mehendi to reception',
-                    'blurb' => 'Multi-day Indian itinerary on one guest link.',
-                    'occasion' => 'Wedding',
-                    'href' => '/designs/wedding',
-                    'image' => '/images/home/ui-share.jpg',
-                ],
-                [
-                    'id' => 'flag-estate',
-                    'title' => 'Classic estate vows',
-                    'blurb' => 'Oak-aisle Western romance mixed with Indian favourites.',
-                    'occasion' => 'Wedding',
-                    'href' => '/designs/wedding?tab=links',
-                    'image' => '/images/gallery/previews/wedding/estate-hero-desktop.jpg?v=18',
-                ],
-            ]
-            : [
-                [
-                    'id' => 'flag-estate',
-                    'title' => 'Classic estate vows',
-                    'blurb' => 'Oak-aisle ceremony — countdown, story, and RSVP.',
-                    'occasion' => 'Wedding',
-                    'href' => '/designs/wedding?tab=links',
-                    'image' => '/images/gallery/previews/wedding/estate-hero-desktop.jpg?v=18',
-                ],
-                [
-                    'id' => 'flag-golden-hour',
-                    'title' => 'Golden hour garden',
-                    'blurb' => 'Sunset arch romance guests open on any phone.',
-                    'occasion' => 'Wedding',
-                    'href' => '/designs/wedding?tab=links',
-                    'image' => '/images/gallery/previews/wedding/golden-hour-hero-desktop.jpg?v=18',
-                ],
-                [
-                    'id' => 'flag-fairytale',
-                    'title' => 'Ballroom fairytale',
-                    'blurb' => 'Chandelier glow with save-the-date polish.',
-                    'occasion' => 'Wedding',
-                    'href' => '/designs/wedding?tab=links',
-                    'image' => '/images/gallery/previews/wedding/fairytale-hero-desktop.jpg?v=18',
-                ],
-            ];
-
-        $catalog = array_merge($catalog, [
-            [
-                'id' => 'flag-garden',
-                'title' => 'Garden brunch vows',
-                'blurb' => 'Soft daylight site with photo wall and music.',
-                'occasion' => 'Wedding',
-                'href' => '/designs/wedding',
-                'image' => '/images/home/ui-timeline.jpg',
-            ],
-            [
-                'id' => 'flag-midnight',
-                'title' => 'Midnight birthday',
-                'blurb' => 'Neon party site guests actually forward.',
-                'occasion' => 'Birthday',
-                'href' => '/designs/birthday',
-                'image' => '/images/home/ui-share.jpg',
-            ],
-            [
-                'id' => 'flag-naming',
-                'title' => 'Baby naming morning',
-                'blurb' => 'Warm family site with wishes wall.',
-                'occasion' => 'Baby shower',
-                'href' => '/designs/baby-shower',
-                'image' => '/images/home/ui-timeline.jpg',
-            ],
-        ]);
-
-        return array_values(array_merge($fromLive, array_slice($catalog, 0, 5 - count($fromLive))));
     }
 
     /**
