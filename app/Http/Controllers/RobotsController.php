@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\MarketingSeo;
 use Illuminate\Http\Response;
 
 class RobotsController extends Controller
 {
     public function __invoke(): Response
     {
-        $sitemap = url('/sitemap.xml');
+        $sitemap = MarketingSeo::absoluteUrl('/sitemap.xml');
 
         $body = implode("\n", [
             'User-agent: *',

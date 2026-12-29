@@ -24,7 +24,7 @@ class HomeMarketing
         $audience ??= MarketingAudience::detect();
         $region = (string) ($audience['region'] ?? MarketingAudience::REGION_IN);
 
-        return Cache::remember('home.marketing.payload.v14.'.$region, 120, static function () use ($audience): array {
+        return Cache::remember('home.marketing.payload.v15.'.$region, 120, static function () use ($audience): array {
             return [
                 'designs' => self::designStrip($audience),
                 'samples' => self::samples($audience),
@@ -206,23 +206,38 @@ class HomeMarketing
         $audience ??= MarketingAudience::detect();
         $featuredWedding = 'wedding-link-'.(($audience['featured_wedding_styles'][0] ?? null) ?: 'glasshouse');
 
-        $published = Wedding::query()
-            ->where('status', WeddingStatus::Published)
-            ->whereIn('invitation_mode', ['link', 'both'])
-            ->with([
-                'eventType:id,slug,name',
-                'setting:id,event_id,details',
-                'hosts',
-                'events',
-            ])
-            ->latest('published_at')
-            ->limit(8)
-            ->get();
+        try {
+            $published = Wedding::query()
+                ->where('status', WeddingStatus::Published)
+                ->whereIn('invitation_mode', ['link', 'both'])
+                ->with([
+                    'eventType:id,slug,name',
+                    'setting:id,event_id,details',
+                    'hosts',
+                    'events',
+                ])
+                ->latest('published_at')
+                ->limit(24)
+                ->get()
+                ->filter(fn (Wedding $wedding): bool => self::isTrustworthySample($wedding))
+                ->values();
+        } catch (\Throwable) {
+            $published = collect();
+        }
 
         $samples = [];
         $usedIds = [];
 
-        $wedding = $published->first(function (Wedding $wedding): bool {
+        $preferredWedding = Str::lower((string) config('wedding.marketing_demo_wedding_slug', ''));
+        $wedding = $published->first(function (Wedding $wedding) use ($preferredWedding): bool {
+            if ($preferredWedding === '') {
+                return false;
+            }
+
+            $slug = Str::lower($wedding->slug);
+
+            return $slug === $preferredWedding || str_starts_with($slug, $preferredWedding.'-');
+        }) ?? $published->first(function (Wedding $wedding): bool {
             $slug = Str::lower((string) ($wedding->eventType?->slug ?? ''));
 
             return str_contains($slug, 'wedding') || str_contains(Str::lower($wedding->title), 'wedding');
@@ -255,7 +270,16 @@ class HomeMarketing
             }
         }
 
-        $second = $published->first(function (Wedding $wedding) use ($usedIds): bool {
+        $preferredCorporate = Str::lower((string) config('wedding.marketing_demo_corporate_slug', ''));
+        $second = $published->first(function (Wedding $wedding) use ($usedIds, $preferredCorporate): bool {
+            if (in_array($wedding->id, $usedIds, true) || $preferredCorporate === '') {
+                return false;
+            }
+
+            $slug = Str::lower($wedding->slug);
+
+            return $slug === $preferredCorporate || str_starts_with($slug, $preferredCorporate.'-');
+        }) ?? $published->first(function (Wedding $wedding) use ($usedIds): bool {
             if (in_array($wedding->id, $usedIds, true)) {
                 return false;
             }
@@ -323,6 +347,27 @@ class HomeMarketing
         }
 
         return array_values(array_slice($samples, 0, 3));
+    }
+
+    public static function sampleInviteHref(?array $audience = null): string
+    {
+        $samples = self::payload($audience)['samples'] ?? [];
+        $href = (string) ($samples[0]['href'] ?? '');
+
+        return $href !== '' ? $href : '/designs/wedding';
+    }
+
+    public static function isTrustworthySample(Wedding $wedding): bool
+    {
+        if (! $wedding->isGuestAccessible()) {
+            return false;
+        }
+
+        if ($wedding->starts_on === null) {
+            return true;
+        }
+
+        return $wedding->starts_on->toDateString() >= now()->toDateString();
     }
 
     /**

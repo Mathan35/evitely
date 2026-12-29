@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\HomeMarketing;
 use App\Support\MarketingSeo;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -14,6 +15,8 @@ class SeoPageController extends Controller
         abort_unless(isset($pages[$page]), 404);
 
         $payload = $pages[$page];
+        $payload['sample_href'] = HomeMarketing::sampleInviteHref();
+        $payload['sample_label'] = (string) ($payload['sample_label'] ?? 'Open a live sample');
 
         return Inertia::render('seo/landing', [
             'page' => $payload,
@@ -28,23 +31,50 @@ class SeoPageController extends Controller
     public static function pages(): array
     {
         return [
-            'wedding-invitation' => self::page(
-                'Wedding invitations that feel like the day itself',
-                'A wedding invitation, a wedding website, and a guest experience — one link your family can open on any phone.',
-                'Most digital invitations stop at a card. This one carries the whole celebration: the names, the hours, the venues, the map, the photographs, and a reply that does not get lost in a chat thread.',
-                ['One address for every guest', 'Events, travel, and stay in the same place', 'RSVP without asking anyone to create an account'],
-                'Wedding invitation',
-                'classic',
-                self::preview('Ava', 'Julian', '12 June 2027', 'Lake Como · Italy', ['Ceremony', 'Reception'], 'Worldwide'),
+            'wedding-invitation' => self::moneyPage(
+                self::page(
+                    'Wedding invitations that feel like the day itself',
+                    'A wedding invitation, a wedding website, and a guest experience — one link your family can open on any phone.',
+                    'Most digital invitations stop at a card. This one carries the whole celebration: the names, the hours, the venues, the map, the photographs, and a reply that does not get lost in a chat thread.',
+                    ['One address for every guest', 'Events, travel, and stay in the same place', 'RSVP without asking anyone to create an account'],
+                    'Wedding invitation',
+                    'classic',
+                    self::preview('Ava', 'Julian', '12 June 2027', 'Lake Como · Italy', ['Ceremony', 'Reception'], 'Worldwide'),
+                ),
+                [
+                    'A guest opens the invite on a phone, sees the day, and replies. Hosts keep cards free forever, then publish a guest website on a 30-day trial when they want RSVP, maps, and a live schedule.',
+                    'Share personal WhatsApp links from your phone at no extra cost. Use the live sample first if you want to see the guest experience before you start a draft.',
+                ],
+                [
+                    ['/indian-wedding-invitation', 'Indian wedding invitations'],
+                    ['/whatsapp-wedding-invitation', 'WhatsApp wedding invitations'],
+                    ['/free-wedding-invitation', 'Free wedding invitations'],
+                    ['/designs/wedding', 'Wedding designs'],
+                    ['/wedding-website', 'Wedding website'],
+                ],
             ),
-            'indian-wedding-invitation' => self::page(
-                'Indian wedding invitations, without flattening the celebration',
-                'Mehendi, haldi, sangeet, ceremony, reception — each with its own time and place, in the language your family actually reads.',
-                'An Indian wedding is rarely one evening. The invitation should be able to hold a week of gatherings, a dress code that changes by night, and a second language beside English. Choose an Indian, fusion, or custom style. Nothing is assumed from the city you type.',
-                ['Optional Indian, fusion, or international styling', 'Suggested ceremonies you can rename or ignore', 'English beside Tamil, Hindi, Telugu, and seven more languages'],
-                'Indian weddings',
-                'royal',
-                self::preview('Ananya', 'Rohan', '18 Nov 2027', 'Mumbai · Dubai · London', ['Mehendi', 'Wedding', 'Reception'], 'Global Indian'),
+            'indian-wedding-invitation' => self::moneyPage(
+                self::page(
+                    'Indian wedding invitations, without flattening the celebration',
+                    'Mehendi, haldi, sangeet, ceremony, reception — each with its own time and place, in the language your family actually reads.',
+                    'An Indian wedding is rarely one evening. The invitation should be able to hold a week of gatherings, a dress code that changes by night, and a second language beside English. Choose an Indian, fusion, or custom style. Nothing is assumed from the city you type.',
+                    ['Optional Indian, fusion, or international styling', 'Suggested ceremonies you can rename or ignore', 'English beside Tamil, Hindi, Telugu, and seven more languages'],
+                    'Indian weddings',
+                    'royal',
+                    self::preview('Ananya', 'Rohan', '18 Nov 2027', 'Mumbai · Dubai · London', ['Mehendi', 'Wedding', 'Reception'], 'Global Indian'),
+                ),
+                [
+                    'Families in Mumbai, Dubai, and London can open the same link. Each function keeps its own hour, venue, and dress note, so the mehendi night is not buried under the reception.',
+                    'Start with a free invitation card. When you publish a guest website, the first 30 days are a trial. Personal WhatsApp sharing from your phone stays free.',
+                ],
+                [
+                    ['/tamil-wedding-invitation', 'Tamil weddings'],
+                    ['/hindi-wedding-invitation', 'Hindi weddings'],
+                    ['/whatsapp-wedding-invitation', 'Share on WhatsApp'],
+                    ['/designs/wedding', 'Wedding designs'],
+                    ['/free-wedding-invitation', 'Start free'],
+                ],
+                'Open a live wedding sample',
             ),
             'tamil-wedding-invitation' => self::page(
                 'Tamil wedding invitations with a proper bilingual page',
@@ -73,14 +103,28 @@ class SeoPageController extends Controller
                 'modern',
                 self::preview('Nora', 'Mateo', '4 Sep 2027', 'Barcelona · Spain', ['Welcome', 'Vows'], 'Digital'),
             ),
-            'whatsapp-wedding-invitation' => self::page(
-                'WhatsApp wedding invitations with a link worth opening',
-                'Send a personal invitation link in WhatsApp. Guests open the wedding, not a compressed photograph.',
-                'WhatsApp is how the invitation travels. It should not be the invitation. Each guest can receive their own link. You see who opened it. They reply on the page. Instagram gets a copied link, because that network does not accept a prefilled share the way WhatsApp does.',
-                ['Prefilled WhatsApp message', 'Personal guest links', 'QR codes for cards, tables, and the entrance'],
-                'WhatsApp',
-                'modern',
-                self::preview('Lina', 'Omar', '30 Apr 2027', 'Dubai · Worldwide', ['Share', 'RSVP'], 'WhatsApp ready'),
+            'whatsapp-wedding-invitation' => self::moneyPage(
+                self::page(
+                    'WhatsApp wedding invitations with a link worth opening',
+                    'Send a personal invitation link in WhatsApp. Guests open the wedding, not a compressed photograph.',
+                    'WhatsApp is how the invitation travels. It should not be the invitation. Each guest can receive their own link. You see who opened it. They reply on the page. Instagram gets a copied link, because that network does not accept a prefilled share the way WhatsApp does.',
+                    ['Prefilled WhatsApp message', 'Personal guest links', 'QR codes for cards, tables, and the entrance'],
+                    'WhatsApp',
+                    'modern',
+                    self::preview('Lina', 'Omar', '30 Apr 2027', 'Dubai · Worldwide', ['Share', 'RSVP'], 'WhatsApp ready'),
+                ),
+                [
+                    'A JPEG in a family chat loses the map, the RSVP, and the second language. A personal Invidora link keeps those on the page the guest actually opens.',
+                    'Sharing that link yourself from WhatsApp is free. Optional message credits are only for bulk sends Invidora delivers for you. Cards stay free forever; guest websites include a 30-day trial on publish.',
+                ],
+                [
+                    ['/wedding-invitation', 'Wedding invitations'],
+                    ['/indian-wedding-invitation', 'Indian weddings'],
+                    ['/free-wedding-invitation', 'Free to start'],
+                    ['/designs/wedding', 'Wedding designs'],
+                    ['/wedding-rsvp', 'Wedding RSVP'],
+                ],
+                'Open a live WhatsApp-ready sample',
             ),
             'wedding-website' => self::page(
                 'A wedding website your guests can use on the way there',
@@ -91,14 +135,28 @@ class SeoPageController extends Controller
                 'classic',
                 self::preview('Elena', 'James', '16 May 2027', 'New York · Lisbon', ['Schedule', 'Map', 'RSVP'], 'Guest site'),
             ),
-            'free-wedding-invitation' => self::page(
-                'Start a wedding invitation for free',
-                'Create the draft, invite your own guests, and publish when the wording is ready. No guest accounts.',
-                'The free plan is enough for a real wedding invitation: design, one event, guests, RSVP, gallery, and a public link (path or custom subdomain). Publish starts a '.(int) config('billing.trial_days', 30).'-day free guest-site trial (up to '.(int) config('billing.trial.guest_limit', 100).' guests). Share personal WhatsApp links free from your phone. Paid site packs extend the live window, unlock styles, and optional message credits.',
-                ['Unlimited editing while it is a draft', (int) config('billing.trial_days', 30).'-day free guest site on publish', 'Share WhatsApp links free from your phone', 'Your guests never need to register'],
-                'Free to start',
-                'classic',
-                self::preview('Sofia', 'Noah', '7 Aug 2027', 'Anywhere you celebrate', ['Draft', 'Publish'], 'Free plan'),
+            'free-wedding-invitation' => self::moneyPage(
+                self::page(
+                    'Start a wedding invitation for free',
+                    'Create the draft, invite your own guests, and publish when the wording is ready. No guest accounts.',
+                    'The free plan is enough for a real wedding invitation: design, one event, guests, RSVP, gallery, and a public link (path or custom subdomain). Publish starts a '.(int) config('billing.trial_days', 30).'-day free guest-site trial (up to '.(int) config('billing.trial.guest_limit', 100).' guests). Share personal WhatsApp links free from your phone. Paid site packs extend the live window, unlock styles, and optional message credits.',
+                    ['Unlimited editing while it is a draft', (int) config('billing.trial_days', 30).'-day free guest site on publish', 'Share WhatsApp links free from your phone', 'Your guests never need to register'],
+                    'Free to start',
+                    'classic',
+                    self::preview('Sofia', 'Noah', '7 Aug 2027', 'Anywhere you celebrate', ['Draft', 'Publish'], 'Free plan'),
+                ),
+                [
+                    'Free means invitation cards stay free forever. A published guest website is free for 30 days, then a day pack keeps it live if you still need the link. The whole product is not an unlimited free website.',
+                    'Open the live sample before you register. You can draft without confirming email first, then publish when the names, date, and venue are ready.',
+                ],
+                [
+                    ['/wedding-invitation', 'Wedding invitations'],
+                    ['/designs/wedding', 'Wedding designs'],
+                    ['/whatsapp-wedding-invitation', 'WhatsApp sharing'],
+                    ['/indian-wedding-invitation', 'Indian weddings'],
+                    ['/', 'Invidora home'],
+                ],
+                'Open a free live sample',
             ),
             'online-wedding-invitation' => self::page(
                 'Online wedding invitations for families in more than one country',
@@ -109,14 +167,28 @@ class SeoPageController extends Controller
                 'modern',
                 self::preview('Meera', 'Arjun', '21 Mar 2027', 'Singapore · Dubai · NYC', ['Countdown', 'RSVP'], 'Multi-city'),
             ),
-            'wedding-rsvp' => self::page(
-                'Wedding RSVP that stays attached to the guest',
-                'Yes, sorry, or maybe. Party size, meals, and which events they will actually attend.',
-                'A reply in a group chat disappears. Here the guest confirms once. If they write again with the same email, the original reply is updated. You see invited, viewed, responded, attending, and still pending — without exporting a spreadsheet to find out.',
-                ['Yes, sorry, and maybe', 'Per-event attendance', 'Counts on the wedding, not in a separate tool'],
-                'Replies',
-                'modern',
-                self::preview('Ananya', 'Arjun', '14 Feb 2027', 'London · Berlin', ['Yes', 'Maybe', 'Sorry'], 'RSVP'),
+            'wedding-rsvp' => self::moneyPage(
+                self::page(
+                    'Wedding RSVP that stays attached to the guest',
+                    'Yes, sorry, or maybe. Party size, meals, and which events they will actually attend.',
+                    'A reply in a group chat disappears. Here the guest confirms once. If they write again with the same email, the original reply is updated. You see invited, viewed, responded, attending, and still pending — without exporting a spreadsheet to find out.',
+                    ['Yes, sorry, and maybe', 'Per-event attendance', 'Counts on the wedding, not in a separate tool'],
+                    'Replies',
+                    'modern',
+                    self::preview('Ananya', 'Arjun', '14 Feb 2027', 'London · Berlin', ['Yes', 'Maybe', 'Sorry'], 'RSVP'),
+                ),
+                [
+                    'Guests reply from the invitation link. They do not create an account. Hosts keep invitation cards free forever; a published guest website includes a 30-day trial, then a day pack if the RSVP link still needs to stay open.',
+                    'Open the live sample to see the reply form a guest actually uses, then start a draft when the names and events are ready.',
+                ],
+                [
+                    ['/wedding-invitation', 'Wedding invitations'],
+                    ['/whatsapp-wedding-invitation', 'WhatsApp sharing'],
+                    ['/free-wedding-invitation', 'Start free'],
+                    ['/designs/wedding', 'Wedding designs'],
+                    ['/', 'Invidora home'],
+                ],
+                'Open a live RSVP sample',
             ),
             'telugu-wedding-invitation' => self::page(
                 'Telugu wedding invitations with the muhurtham intact',
@@ -305,6 +377,21 @@ class SeoPageController extends Controller
             ),
             'faqs' => MarketingSeo::defaultLandingFaqs(),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $page
+     * @param  list<string>  $more
+     * @param  list<array{0: string, 1: string}>  $related
+     * @return array<string, mixed>
+     */
+    private static function moneyPage(array $page, array $more, array $related, string $sampleLabel = 'Open a live sample'): array
+    {
+        $page['body_more'] = $more;
+        $page['related'] = $related;
+        $page['sample_label'] = $sampleLabel;
+
+        return $page;
     }
 
     /**

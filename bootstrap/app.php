@@ -4,6 +4,7 @@ use App\Http\Middleware\AgentReadiness;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectWwwToApex;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -49,6 +50,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Intentionally omit AddLinkHeadersForPreloadedAssets: Vite font
         // preloads emit a ~10KB Link header that Herd/nginx rejects as
         // "upstream sent too big header" (500/502 on *.test).
+        $middleware->web(prepend: [
+            RedirectWwwToApex::class,
+        ]);
+
         $middleware->web(append: [
             HandleAppearance::class,
             // Outside HandleInertiaRequests so it sees the final response (Vary, etc.).

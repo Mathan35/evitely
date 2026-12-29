@@ -40,7 +40,7 @@ import { resolveCountdownClock, resolveCountdownDate } from '@/lib/preview-count
 import { useAllowRsvp } from '@/components/marketing/site-previews/preview-interactions';
 import { useInvitationCopy } from '@/hooks/use-invitation-copy';
 import { localizedSiteNav } from '@/lib/invitation-copy';
-import { resolveLiveSiteCopy, splitHeadingLines } from '@/lib/live-site-copy';
+import { resolveLiveSiteCopy, resolvePreviewContactPhone, splitHeadingLines } from '@/lib/live-site-copy';
 import { usePreviewReveal } from '@/hooks/use-preview-reveal';
 import { usePreviewHeaderScrolled } from '@/hooks/use-preview-header-scrolled';
 import { useSiteSectionScroll } from '@/hooks/use-site-section-scroll';
@@ -149,8 +149,8 @@ export function PartyWebsitePreview({
     const [rsvpOpen, setRsvpOpen] = useState(false);
     const [rsvpSent, setRsvpSent] = useState(false);
     const { copied, copyText } = useFlashCopy();
-    const contactPhone = copy.contactPhone || live?.contactPhone || '+1 (555) 014-2218';
-    const contactTel = contactPhone.replace(/[^\d+]/g, '') || '+15550142218';
+    const contactPhone = resolvePreviewContactPhone(live, copy.contactPhone);
+    const contactTel = contactPhone.replace(/[^\d+]/g, '');
     const galleryFingerprint = gallerySlotsFingerprint(live?.gallery);
     const gallery = useMemo(
         () => resolveLiveGallery(live?.gallery, partyGalleryPhotos(design.style_key)),
@@ -424,7 +424,7 @@ export function PartyWebsitePreview({
                     desktop={desktop}
                     eyebrow={`${sample.name} ${sample.eventName}`}
                     subtitle={
-                        <p className="font-serif text-[16px] font-light text-[var(--w-muted)]">{sample.dateLabel} ? Call / WhatsApp {copy.contactPhone}</p>
+                        <p className="font-serif text-[16px] font-light text-[var(--w-muted)]">{contactPhone ? `${sample.dateLabel} · Call / WhatsApp ${contactPhone}` : sample.dateLabel}</p>
                     }
                     cta={
                         <button
@@ -437,8 +437,12 @@ export function PartyWebsitePreview({
                         </button>
                     }
                 >
-                    <ActionCard icon={<Phone className="h-5 w-5" />} title={ui.callUs} subtitle={contactPhone} href={`tel:${contactTel}`} />
-                    <ActionCard icon={<MessageCircle className="h-5 w-5" />} title={ui.whatsapp} subtitle={contactPhone} href={`https://wa.me/${contactTel.replace(/^\+/, '')}`} />
+                    {contactPhone ? (
+                        <>
+                            <ActionCard icon={<Phone className="h-5 w-5" />} title={ui.callUs} subtitle={contactPhone} href={`tel:${contactTel}`} />
+                            <ActionCard icon={<MessageCircle className="h-5 w-5" />} title={ui.whatsapp} subtitle={contactPhone} href={`https://wa.me/${contactTel.replace(/^\+/, '')}`} />
+                        </>
+                    ) : null}
                     <ActionCard icon={<CalendarPlus className="h-5 w-5" />} title={ui.calendar} subtitle={`${sample.dateLabel} ? ${theme.venue}`} onClick={addToCalendar} />
                     <ActionCard icon={<MapPin className="h-5 w-5" />} title="Party Map" subtitle={`${party.name}, ${theme.city}`} href={party.maps} />
                     <ActionCard icon={<MapPin className="h-5 w-5" />} title="Afterparty Map" subtitle={`${afterparty.name}, ${theme.city}`} href={afterparty.maps} />

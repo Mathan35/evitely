@@ -38,7 +38,7 @@ class DatabaseSeeder extends Seeder
             'event_type_id' => EventType::query()->where('slug', 'wedding')->value('id'),
             'headline' => 'with their families, request the pleasure of your company',
             'story' => "Priya and Arun met at a friend's house in Chennai, argued about the best filter coffee in Mylapore, and have been choosing each other ever since. They will be married on a Monday in December, with the people who raised them and the people who grew up beside them.",
-            'starts_on' => '2026-12-15',
+            'starts_on' => '2027-12-15',
             'starts_at' => '09:30',
             'timezone' => 'Asia/Kolkata',
             'venue_name' => 'The Leela Palace',
@@ -71,11 +71,11 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $events = [
-            ['Mehendi', 'mehendi', '2026-12-13', '16:00', '19:00', 'Garden lawn', 'Floral, comfortable'],
-            ['Haldi', 'haldi', '2026-12-14', '10:00', '12:30', 'Pool pavilion', 'Yellow welcome'],
-            ['Sangeet', 'sangeet', '2026-12-14', '19:00', '23:00', 'Grand ballroom', 'Festive, dance-ready'],
-            ['Wedding Ceremony', 'wedding', '2026-12-15', '09:30', '12:30', 'The Leela Palace', 'Traditional silk'],
-            ['Reception', 'reception', '2026-12-15', '19:00', '23:00', 'Grand ballroom', 'Black tie or silk'],
+            ['Mehendi', 'mehendi', '2027-12-13', '16:00', '19:00', 'Garden lawn', 'Floral, comfortable'],
+            ['Haldi', 'haldi', '2027-12-14', '10:00', '12:30', 'Pool pavilion', 'Yellow welcome'],
+            ['Sangeet', 'sangeet', '2027-12-14', '19:00', '23:00', 'Grand ballroom', 'Festive, dance-ready'],
+            ['Wedding Ceremony', 'wedding', '2027-12-15', '09:30', '12:30', 'The Leela Palace', 'Traditional silk'],
+            ['Reception', 'reception', '2027-12-15', '19:00', '23:00', 'Grand ballroom', 'Black tie or silk'],
         ];
 
         foreach ($events as $index => [$title, $type, $date, $start, $end, $venue, $dress]) {
@@ -231,7 +231,7 @@ SVG);
             'invitation_mode' => 'both',
             'event_type_id' => $birthdayType,
             'description' => 'Join us for cake, games, and a long lunch.',
-            'starts_on' => '2026-11-02',
+            'starts_on' => '2027-11-02',
             'starts_at' => '16:00',
             'city' => 'Chennai',
             'country' => 'India',

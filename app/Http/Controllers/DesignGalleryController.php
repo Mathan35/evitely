@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\DesignGallery;
+use App\Support\HomeMarketing;
 use App\Support\MarketingSeo;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -24,6 +25,7 @@ class DesignGalleryController extends Controller
             'tab' => $tab,
             'occasions' => DesignGallery::nav(),
             'canRegister' => Features::enabled(Features::registration()),
+            'sampleHref' => $event === 'wedding' ? HomeMarketing::sampleInviteHref() : null,
             'seo' => MarketingSeo::designOccasion($event, is_array($gallery) ? $gallery : null),
         ]);
     }

@@ -60,6 +60,48 @@ class MarketingSeoTest extends TestCase
                 ->has('seo.json_ld.0')
                 ->has('seo.faqs.0.q')
                 ->where('seo.canonical', url('/indian-wedding-invitation'))
-                ->where('seo.json_ld.0.@type', 'FAQPage'));
+                ->where('seo.json_ld.0.@type', 'FAQPage')
+                ->has('page.body_more')
+                ->has('page.sample_href')
+                ->where('page.sample_label', 'Open a live wedding sample'));
+    }
+
+    public function test_money_landers_include_sample_links_and_honest_pricing(): void
+    {
+        foreach ([
+            'whatsapp-wedding-invitation',
+            'free-wedding-invitation',
+            'wedding-invitation',
+            'wedding-rsvp',
+        ] as $slug) {
+            $this->get('/'.$slug)
+                ->assertOk()
+                ->assertInertia(fn ($page) => $page
+                    ->component('seo/landing')
+                    ->has('page.body_more')
+                    ->has('page.related')
+                    ->has('page.sample_href')
+                    ->where('seo.canonical', url('/'.$slug)));
+        }
+
+        $this->get('/designs/wedding')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('marketing/event-gallery')
+                ->has('sampleHref'));
+
+        $this->get('/indian-wedding-invitation')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('page.sample_href'));
+    }
+
+    public function test_homepage_payload_includes_live_sample_links(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('welcome')
+                ->has('home.samples'));
     }
 }

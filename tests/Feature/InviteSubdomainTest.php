@@ -45,7 +45,7 @@ class InviteSubdomainTest extends TestCase
         $this->publishedWedding('www');
 
         $this->get('http://www.invidora.test/')
-            ->assertNotFound();
+            ->assertRedirect('http://invidora.test/');
     }
 
     public function test_reserved_labels_cannot_be_claimed_as_slug(): void

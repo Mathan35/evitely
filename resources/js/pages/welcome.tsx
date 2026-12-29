@@ -345,13 +345,19 @@ export default function Welcome({
                                     </button>
                                 ))}
                             </div>
-                            <div className="mt-6 flex justify-center">
+                            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                                <Link
+                                    href={sampleInviteHref}
+                                    className="inline-flex items-center gap-2 rounded-full bg-[#241c16] px-5 py-2.5 text-sm text-[#f6f1e8] shadow-sm transition hover:bg-[#3a3128]"
+                                >
+                                    Open a live sample
+                                </Link>
                                 <Link
                                     href={occasion.moreHref}
                                     className="inline-flex items-center gap-2 rounded-full border border-[#c6a36a]/50 bg-white/90 px-5 py-2.5 text-sm shadow-sm backdrop-blur-[4px] transition hover:border-[#c6a36a] hover:bg-[#fbf8f3]"
                                 >
                                     <LayoutGrid className="h-4 w-4 text-[#c6a36a]" aria-hidden />
-                                    {filter === 'All Events' ? 'Explore all designs' : `Explore ${occasion.galleryName} designs`}
+                                    {filter === 'All Events' ? 'Browse all designs' : `Browse ${occasion.galleryName} designs`}
                                 </Link>
                             </div>
                             <EventTypeHero occasion={occasion} direction={direction} />
@@ -469,10 +475,10 @@ export default function Welcome({
                         </div>
                         <div>
                             <p className="text-center text-xs tracking-[0.22em] text-[#8a7d6e] uppercase">Hosts and guests</p>
-                            <h2 className="mt-3 text-center font-serif text-4xl leading-tight">Loved by Hosts and Guests</h2>
+                            <h2 className="mt-3 text-center font-serif text-4xl leading-tight">Built for hosts and guests</h2>
                             <div className="mt-6 grid gap-4">
-                                <Quote name="Sam Morrison" role="Wedding host" photo="/images/home/avatar-sam.jpg" text="One link carried the week of events. Guests replied without creating an account." />
-                                <Quote name="Elena Takan" role="Birthday host" photo="/images/home/avatar-elena.jpg" text="The card went out on WhatsApp, and the page showed the hour, the house, and who was coming." />
+                                <Quote name="Wedding hosts" role="Guest website" photo="/images/home/avatar-sam.jpg" text="One link can carry the week of events. Guests reply without creating an account." />
+                                <Quote name="WhatsApp sharing" role="Personal guest links" photo="/images/home/avatar-elena.jpg" text="The card can go out on WhatsApp, and the page shows the hour, the venue, and who is coming." />
                             </div>
                         </div>
                     </section>
@@ -657,7 +663,7 @@ function Quote({ name, role, text, photo }: { name: string; role: string; text: 
                     <span className="font-medium">{name}</span>
                     <span className="block text-xs text-[#5e554c]">{role}</span>
                 </figcaption>
-                <p className="ml-auto text-[#c6a36a]" aria-label="5 stars">★★★★★</p>
+                <p className="ml-auto text-[10px] tracking-[0.18em] text-[#c6a36a] uppercase">Invidora</p>
             </div>
             <blockquote className="mt-3 text-sm leading-6">{text}</blockquote>
         </figure>
@@ -697,18 +703,20 @@ function SampleInvites({ samples }: { samples: HomeSample[] }) {
                         <article key={sample.href + sample.title} className="flex flex-col overflow-hidden rounded-[28px] bg-white shadow-sm">
                             <div
                                 className={
-                                    hasCard || hasSite
-                                        ? 'flex aspect-[4/3] items-center justify-center bg-[#f6f1e8] p-4'
-                                        : 'aspect-[4/3] overflow-hidden bg-[#efe6d8]'
+                                    hasCard
+                                        ? 'flex min-h-[400px] items-center justify-center bg-[#f6f1e8] p-5'
+                                        : hasSite
+                                          ? 'flex min-h-[340px] items-center justify-center bg-[#f6f1e8] p-5'
+                                          : 'aspect-[4/3] overflow-hidden bg-[#efe6d8]'
                                 }
                             >
                                 {hasCard && sample.card ? (
-                                    <div className="w-full max-w-[180px] [&>*]:!mx-auto [&>*]:!max-w-none">
-                                        <CardPreview design={sample.card} />
+                                    <div className="w-full max-w-[280px] [&>*]:!mx-auto [&>*]:!max-w-none">
+                                        <CardPreview design={sample.card} large />
                                     </div>
                                 ) : hasSite && sample.site ? (
-                                    <div className="w-full max-w-[168px] [&>*]:!mx-auto [&>*]:!max-w-none">
-                                        <LinkPreview design={sample.site} />
+                                    <div className="w-full max-w-[220px] [&>*]:!mx-auto [&>*]:!max-w-none">
+                                        <LinkPreview design={sample.site} large />
                                     </div>
                                 ) : (
                                     <img

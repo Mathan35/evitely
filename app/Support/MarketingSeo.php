@@ -12,7 +12,7 @@ class MarketingSeo
      */
     public static function defaultImage(): string
     {
-        return url('/images/gallery/wedding/card-black-tie-desktop.jpg');
+        return self::absoluteUrl('/images/gallery/wedding/card-black-tie-desktop.jpg');
     }
 
     /**
@@ -194,18 +194,18 @@ class MarketingSeo
         $legal = LegalController::UPDATED;
 
         $entries = [
-            ['loc' => url('/'), 'lastmod' => $home, 'changefreq' => 'weekly', 'priority' => '1.0'],
-            ['loc' => url('/designs'), 'lastmod' => $gallery, 'changefreq' => 'weekly', 'priority' => '0.9'],
-            ['loc' => url('/designs/weddings'), 'lastmod' => $gallery, 'changefreq' => 'monthly', 'priority' => '0.8'],
-            ['loc' => url('/about'), 'lastmod' => $about, 'changefreq' => 'monthly', 'priority' => '0.6'],
-            ['loc' => url('/contact'), 'lastmod' => $contact, 'changefreq' => 'monthly', 'priority' => '0.6'],
-            ['loc' => url('/privacy'), 'lastmod' => $legal['privacy'], 'changefreq' => 'yearly', 'priority' => '0.3'],
-            ['loc' => url('/terms'), 'lastmod' => $legal['terms'], 'changefreq' => 'yearly', 'priority' => '0.3'],
-            ['loc' => url('/cookies'), 'lastmod' => $legal['cookies'], 'changefreq' => 'yearly', 'priority' => '0.3'],
-            ['loc' => url('/refund'), 'lastmod' => $legal['refund'], 'changefreq' => 'yearly', 'priority' => '0.3'],
-            ['loc' => url('/cancellation'), 'lastmod' => $legal['cancellation'], 'changefreq' => 'yearly', 'priority' => '0.3'],
-            ['loc' => url('/coupons'), 'lastmod' => $coupons, 'changefreq' => 'weekly', 'priority' => '0.5'],
-            ['loc' => url('/support'), 'lastmod' => $support, 'changefreq' => 'monthly', 'priority' => '0.5'],
+            ['loc' => self::absoluteUrl('/'), 'lastmod' => $home, 'changefreq' => 'weekly', 'priority' => '1.0'],
+            ['loc' => self::absoluteUrl('/designs'), 'lastmod' => $gallery, 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => self::absoluteUrl('/designs/weddings'), 'lastmod' => $gallery, 'changefreq' => 'monthly', 'priority' => '0.8'],
+            ['loc' => self::absoluteUrl('/about'), 'lastmod' => $about, 'changefreq' => 'monthly', 'priority' => '0.6'],
+            ['loc' => self::absoluteUrl('/contact'), 'lastmod' => $contact, 'changefreq' => 'monthly', 'priority' => '0.6'],
+            ['loc' => self::absoluteUrl('/privacy'), 'lastmod' => $legal['privacy'], 'changefreq' => 'yearly', 'priority' => '0.3'],
+            ['loc' => self::absoluteUrl('/terms'), 'lastmod' => $legal['terms'], 'changefreq' => 'yearly', 'priority' => '0.3'],
+            ['loc' => self::absoluteUrl('/cookies'), 'lastmod' => $legal['cookies'], 'changefreq' => 'yearly', 'priority' => '0.3'],
+            ['loc' => self::absoluteUrl('/refund'), 'lastmod' => $legal['refund'], 'changefreq' => 'yearly', 'priority' => '0.3'],
+            ['loc' => self::absoluteUrl('/cancellation'), 'lastmod' => $legal['cancellation'], 'changefreq' => 'yearly', 'priority' => '0.3'],
+            ['loc' => self::absoluteUrl('/coupons'), 'lastmod' => $coupons, 'changefreq' => 'weekly', 'priority' => '0.5'],
+            ['loc' => self::absoluteUrl('/support'), 'lastmod' => $support, 'changefreq' => 'monthly', 'priority' => '0.5'],
         ];
 
         foreach (DesignGallery::occasions() as $occasion) {
@@ -214,7 +214,7 @@ class MarketingSeo
                 continue;
             }
             $entries[] = [
-                'loc' => url('/designs/'.$slug),
+                'loc' => self::absoluteUrl('/designs/'.$slug),
                 'lastmod' => $gallery,
                 'changefreq' => 'weekly',
                 'priority' => '0.8',
@@ -223,7 +223,7 @@ class MarketingSeo
 
         foreach (array_keys(SeoPageController::pages()) as $page) {
             $entries[] = [
-                'loc' => url('/'.$page),
+                'loc' => self::absoluteUrl('/'.$page),
                 'lastmod' => $landing,
                 'changefreq' => 'monthly',
                 'priority' => '0.85',
@@ -258,12 +258,26 @@ class MarketingSeo
 
     public static function canonical(string $path): string
     {
+        return self::absoluteUrl($path);
+    }
+
+    /**
+     * Absolute marketing URL pinned to APP_URL outside local/testing so www
+     * requests cannot leak a second canonical host into SEO tags or the sitemap.
+     */
+    public static function absoluteUrl(string $path): string
+    {
         $path = '/'.ltrim($path, '/');
-        if ($path === '/') {
-            return url('/');
+        if ($path === '//') {
+            $path = '/';
         }
 
-        return url($path);
+        $root = rtrim((string) config('app.url'), '/');
+        if ($root !== '' && ! app()->environment(['local', 'testing'])) {
+            return $path === '/' ? $root : $root.$path;
+        }
+
+        return $path === '/' ? url('/') : url($path);
     }
 
     /**

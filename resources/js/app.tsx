@@ -64,6 +64,8 @@ function resolveLayout(name: string): ComponentType<{ children: ReactNode }> | C
     }
 }
 
+// Keep this a top-level statement: @inertiajs/vite only generates the SSR render
+// export when createInertiaApp() is not nested in an `if` or assigned to a variable.
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => resolveLayout(name),
@@ -92,22 +94,20 @@ void createInertiaApp({
     clearBootSkeleton();
 });
 
-// Failsafe: never leave the fullscreen boot sheet blocking taps forever.
 if (typeof window !== 'undefined') {
+    // Failsafe: never leave the fullscreen boot sheet blocking taps forever.
     window.setTimeout(clearBootSkeleton, 12000);
-}
 
-const onAdmin = isAdminPath();
+    if (! isAdminPath()) {
+        // WebMCP: expose read-only tools to in-browser agents as soon as the page loads.
+        registerWebMcpTools();
 
-if (! onAdmin) {
-    // WebMCP: expose read-only tools to in-browser agents as soon as the page loads.
-    registerWebMcpTools();
-
-    // Studio-only: theme + ripple + PWA. Admin stays lean for fast loads.
-    initializeTheme();
-    installUiRipple();
-    // Captures beforeinstallprompt + registers the service worker immediately.
-    capturePwaInstallPrompt();
-} else {
-    clearBootSkeleton();
+        // Studio-only: theme + ripple + PWA. Admin stays lean for fast loads.
+        initializeTheme();
+        installUiRipple();
+        // Captures beforeinstallprompt + registers the service worker immediately.
+        capturePwaInstallPrompt();
+    } else {
+        clearBootSkeleton();
+    }
 }

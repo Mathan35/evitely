@@ -36,11 +36,15 @@ export default function SeoLanding({
         title: string;
         description: string;
         body: string;
+        body_more?: string[];
         points: string[];
         kicker?: string;
         theme?: string;
         preview?: SeoPreview;
         faqs?: Array<{ q: string; a: string }>;
+        sample_href?: string;
+        sample_label?: string;
+        related?: Array<[string, string]>;
     };
     themes?: ThemeSwatch[];
     seo?: MarketingSeoPayload;
@@ -48,6 +52,8 @@ export default function SeoLanding({
     const theme = themes.find((item) => item.id === page.theme) ?? themes[0];
     const preview = page.preview ?? {};
     const faqs = page.faqs ?? seo?.faqs ?? [];
+    const relatedLinks = page.related?.length ? page.related : related;
+    const sampleHref = page.sample_href || '/designs/wedding';
 
     return (
         <>
@@ -87,16 +93,27 @@ export default function SeoLanding({
                                 </h1>
                                 <p className="mt-5 max-w-xl text-lg leading-8 text-[#3a3128]">{page.description}</p>
                                 <p className="mt-4 max-w-xl text-[15px] leading-7 text-[#5e554c]">{page.body}</p>
+                                {(page.body_more ?? []).map((paragraph) => (
+                                    <p key={paragraph} className="mt-4 max-w-xl text-[15px] leading-7 text-[#5e554c]">
+                                        {paragraph}
+                                    </p>
+                                ))}
 
                                 <div className="mt-8 flex flex-wrap items-center gap-3">
                                     <Link
-                                        href={register()}
+                                        href={sampleHref}
                                         className="inline-flex items-center justify-center rounded-xl bg-[#241c16] px-5 py-3 text-sm font-medium text-[#f6f1e8] transition hover:bg-[#3a3128]"
+                                    >
+                                        {page.sample_label ?? 'Open a live sample'}
+                                    </Link>
+                                    <Link
+                                        href={register()}
+                                        className="inline-flex items-center justify-center rounded-xl px-4 py-3 text-sm font-medium text-[#241c16] ring-1 ring-[#241c16]/15 transition hover:bg-[#241c16]/5"
                                     >
                                         Create your invitation
                                     </Link>
                                     <Link
-                                        href="/designs"
+                                        href="/designs/wedding"
                                         className="inline-flex items-center justify-center rounded-xl px-4 py-3 text-sm font-medium text-[#241c16] ring-1 ring-[#241c16]/15 transition hover:bg-[#241c16]/5"
                                     >
                                         Browse designs
@@ -104,7 +121,7 @@ export default function SeoLanding({
                                 </div>
 
                                 <p className="mt-5 text-[12px] leading-5 text-[#8a7d6e]">
-                                    Works for celebrations anywhere — share one link with guests across cities and countries.
+                                    Cards stay free forever. Guest websites include a 30-day trial on publish. Personal WhatsApp share from your phone stays free.
                                 </p>
                             </div>
 
@@ -176,7 +193,7 @@ export default function SeoLanding({
                                 Explore worldwide
                             </p>
                             <div className="mt-4 flex flex-wrap gap-2.5">
-                                {related.map(([href, label]) => (
+                                {relatedLinks.map(([href, label]) => (
                                     <Link
                                         key={href}
                                         href={href}

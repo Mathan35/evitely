@@ -51,7 +51,7 @@ import { HomeReturnSkeleton } from '@/components/marketing/site-previews/home-re
 import { previewHostsFromSample } from '@/lib/gallery-template-seed';
 import { useInvitationCopy } from '@/hooks/use-invitation-copy';
 import { localizedSiteNav } from '@/lib/invitation-copy';
-import { resolveLiveSiteCopy, splitHeadingLines } from '@/lib/live-site-copy';
+import { resolveLiveSiteCopy, resolvePreviewContactPhone, splitHeadingLines } from '@/lib/live-site-copy';
 import { resolveCountdownClock, resolveCountdownDate } from '@/lib/preview-countdown';
 import type { CustomSiteText } from '@/lib/template-preview-model';
 import { filterSiteNavItems } from '@/lib/site-section-visibility';
@@ -230,8 +230,8 @@ export function WeddingWebsitePreview({
     );
     const guests = useLiveShowcaseGuests();
     const visibleNav = filterSiteNavItems(navItems, live?.sections);
-    const contactPhone = copy.contactPhone || live?.contactPhone || '+1 (555) 014-2218';
-    const contactTel = contactPhone.replace(/[^\d+]/g, '') || '+15550142218';
+    const contactPhone = resolvePreviewContactPhone(live, copy.contactPhone);
+    const contactTel = contactPhone.replace(/[^\d+]/g, '');
     const target = useMemo(
         () => resolveCountdownDate(theme.date, Boolean(live?.date)),
         [theme.date, live?.date],
@@ -629,7 +629,7 @@ export function WeddingWebsitePreview({
                     eyebrow={names}
                     subtitle={
                         <p className="font-serif text-[16px] leading-relaxed font-light text-[var(--w-muted)]">
-                            {theme.dateLabel} · Call / WhatsApp {contactPhone}
+                            {contactPhone ? `${theme.dateLabel} · Call / WhatsApp ${contactPhone}` : theme.dateLabel}
                         </p>
                     }
                     cta={
@@ -647,13 +647,17 @@ export function WeddingWebsitePreview({
                         </button>
                     }
                 >
-                    <ActionCard icon={<Phone className="h-5 w-5" />} title={ui.callUs} subtitle={contactPhone} href={`tel:${contactTel}`} />
-                    <ActionCard
-                        icon={<MessageCircle className="h-5 w-5" />}
-                        title={ui.whatsapp}
-                        subtitle={contactPhone}
-                        href={`https://wa.me/${contactTel.replace(/^\+/, '')}`}
-                    />
+                    {contactPhone ? (
+                        <>
+                            <ActionCard icon={<Phone className="h-5 w-5" />} title={ui.callUs} subtitle={contactPhone} href={`tel:${contactTel}`} />
+                            <ActionCard
+                                icon={<MessageCircle className="h-5 w-5" />}
+                                title={ui.whatsapp}
+                                subtitle={contactPhone}
+                                href={`https://wa.me/${contactTel.replace(/^\+/, '')}`}
+                            />
+                        </>
+                    ) : null}
                     <ActionCard
                         icon={<CalendarPlus className="h-5 w-5" />}
                         title={ui.calendar}

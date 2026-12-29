@@ -79,6 +79,7 @@ export default function EventGalleryPage({
     tab = 'cards',
     occasions = [],
     seo,
+    sampleHref = null,
 }: {
     gallery: EventGallery | null;
     slug: string;
@@ -86,6 +87,7 @@ export default function EventGalleryPage({
     occasions?: { slug: string; name: string; href: string }[];
     canRegister?: boolean;
     seo?: MarketingSeoPayload;
+    sampleHref?: string | null;
 }) {
     const [activeTab, setActiveTab] = useState<'links' | 'cards'>(tab === 'links' ? 'links' : 'cards');
     const [direction, setDirection] = useState<1 | -1>(1);
@@ -245,6 +247,19 @@ export default function EventGalleryPage({
                             <p key={`${activeTab}-copy`} className={`occasion-sub mx-auto mt-3 max-w-3xl text-center text-sm leading-6 text-[#6d645b]`}>
                                 {description}
                             </p>
+                            {sampleHref && (
+                                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                                    <Link
+                                        href={sampleHref}
+                                        className="inline-flex rounded-full bg-[#2b241c] px-5 py-2.5 text-sm text-[#f4efe6]"
+                                    >
+                                        Open a live wedding sample
+                                    </Link>
+                                    <p className="max-w-xl text-center text-xs leading-5 text-[#6d645b]">
+                                        Cards free forever · guest websites free for 30 days on publish · WhatsApp share from your phone stays free
+                                    </p>
+                                </div>
+                            )}
 
                             <div className="mt-6 flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="Event types">
                                 <Link

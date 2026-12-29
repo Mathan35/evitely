@@ -18,9 +18,11 @@ const moreCards = [
 
 export default function WeddingFormats({
     canRegister = true,
+    sampleHref = '/designs/wedding',
     seo,
 }: {
     canRegister?: boolean;
+    sampleHref?: string;
     seo?: MarketingSeoPayload;
 }) {
     const start = canRegister ? register() : '/login';
@@ -54,7 +56,12 @@ export default function WeddingFormats({
                     <p className="mx-auto mt-3 max-w-2xl text-center text-sm leading-6 text-[#5e554c] sm:text-base">
                         Digital cards are free forever. Guest sites include a 30-day free try when you publish — share on WhatsApp first, then extend with a day pack if you need more time.
                     </p>
-                    <WeddingColumns start={start} />
+                    <div className="mt-6 flex justify-center">
+                        <Link href={sampleHref} className="rounded-full bg-[#241c16] px-5 py-2.5 text-sm text-[#f6f1e8]">
+                            Open a live wedding sample
+                        </Link>
+                    </div>
+                    <WeddingColumns start={start} sampleHref={sampleHref} />
                     <MoreDesigns start={start} />
                 </main>
                 <SiteFooter />
@@ -82,7 +89,7 @@ export function WeddingTypeHero() {
     );
 }
 
-export function WeddingColumns({ start, moreHref }: { start: ReturnType<typeof register> | string; moreHref?: string }) {
+export function WeddingColumns({ start, moreHref, sampleHref = '/designs/wedding' }: { start: ReturnType<typeof register> | string; moreHref?: string; sampleHref?: string }) {
     const [compare, setCompare] = useState(false);
     const [active, setActive] = useState<'cards' | 'links' | 'both'>('both');
 
@@ -132,7 +139,7 @@ export function WeddingColumns({ start, moreHref }: { start: ReturnType<typeof r
                         <p className="mt-1 text-sm text-[#5e554c]">Responsive mobile screens in device frames showcasing rich guest modules.</p>
                         <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8">
                             <PhoneBlock label="Interactive RSVP & Guest Hub">
-                                <RsvpPhone />
+                                <RsvpPhone sampleHref={sampleHref} />
                             </PhoneBlock>
                             <PhoneBlock label="Travel & Multi-Day Itinerary">
                                 <ItineraryPhone />
@@ -256,7 +263,7 @@ function Phone({ children }: { children: ReactNode }) {
     );
 }
 
-function RsvpPhone() {
+function RsvpPhone({ sampleHref = '/designs/wedding' }: { sampleHref?: string }) {
     const [meal, setMeal] = useState('Herb crust salmon');
     const [guests, setGuests] = useState(1);
     const meals = ['Herb crust salmon', 'Truffle risotto', 'Special bag'];
@@ -266,7 +273,7 @@ function RsvpPhone() {
             <p className="text-center font-serif text-sm leading-tight">The Wedding of Ananya & Arjun</p>
             <p className="mt-2 text-center text-[10px] tracking-wide text-[#8a7d6e] uppercase">Animated countdown</p>
             <p className="text-center font-serif text-2xl">54d : 12h</p>
-            <Link href="/invite/arun-priya" className="mt-2 block rounded-full bg-[#c6a36a] py-1.5 text-center text-xs text-white">
+            <Link href={sampleHref} className="mt-2 block rounded-full bg-[#c6a36a] py-1.5 text-center text-xs text-white">
                 RSVP NOW
             </Link>
             <p className="mt-3 text-[11px] font-medium">Meal preferences</p>

@@ -30,6 +30,22 @@ const DEFAULTS: LiveSiteCopy = {
     contactPhone: '+1 (555) 014-2218',
 };
 
+const SAMPLE_CONTACT_PHONE = DEFAULTS.contactPhone;
+
+/** Live sites keep an empty phone; catalog previews may still show the sample number. */
+export function resolvePreviewContactPhone(
+    live: PreviewLiveContent | null | undefined,
+    copyPhone?: string | null,
+): string {
+    const fromCopy = (copyPhone || '').trim();
+
+    if (live) {
+        return fromCopy || (live.contactPhone || '').trim();
+    }
+
+    return fromCopy || SAMPLE_CONTACT_PHONE;
+}
+
 function pick(live: string | undefined | null, fallback: string): string {
     if (live === undefined || live === null) {
         return fallback;

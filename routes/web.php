@@ -82,6 +82,7 @@ Route::get('designs', function () {
 Route::get('designs/weddings', function () {
     return Inertia::render('marketing/wedding-formats', [
         'canRegister' => Features::enabled(Features::registration()),
+        'sampleHref' => \App\Support\HomeMarketing::sampleInviteHref(),
         'seo' => MarketingSeo::weddingFormats(),
     ]);
 })->name('designs.weddings');
