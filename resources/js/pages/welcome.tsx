@@ -9,6 +9,9 @@ import { MarketingHeader } from '@/components/marketing/marketing-header';
 import { MarketingSeoHead, type MarketingSeoPayload } from '@/components/marketing/marketing-seo-head';
 import { SiteFooter } from '@/components/marketing/site-footer';
 import { OccasionIcon, OccasionMark } from '@/components/marketing/occasion-icon';
+import { useMarketingAudience } from '@/hooks/use-marketing-audience';
+import { INR_CHARGE_NOTE } from '@/lib/price-hint';
+import { regionalImage } from '@/lib/regional-images';
 import { register } from '@/routes';
 import type { Auth } from '@/types';
 import type { GalleryDesign } from '@/types/gallery';
@@ -56,7 +59,7 @@ const occasionHeroes: Record<Filter, OccasionHero> = {
         cardsLabel: '2. Classic digital cards & envelopes',
         phones: '/images/wedding/hero-phones.jpg',
         envelopes: '/images/wedding/hero-envelopes.jpg',
-        phonesAlt: 'Ananya and Arjun countdown, wedding itinerary and map, and registry with guest wall',
+        phonesAlt: 'Sophia and Daniel countdown, wedding itinerary and map, and registry with guest wall',
         envelopesAlt: 'Ethereal Floral, Modern Minimalist Luxe, and Black Tie Gala envelopes',
         step: 'Select between an interactive web link or a classic digital envelope and card template.',
     },
@@ -126,7 +129,7 @@ const occasionHeroes: Record<Filter, OccasionHero> = {
         cardsLabel: '2. Classic graduation cards & envelopes',
         phones: '/images/home/occasions/graduation-phones.jpg',
         envelopes: '/images/home/occasions/graduation-envelopes.jpg',
-        phonesAlt: 'Class of 2026 countdown, ceremony itinerary with campus map, and memory wall',
+        phonesAlt: 'Hannah’s Class of 2026 countdown, ceremony itinerary with campus map, and memory wall',
         envelopesAlt: 'Navy, maroon, and black graduation envelope suites',
         step: 'Choose a gold-foil graduate card, a ceremony website, or both.',
     },
@@ -174,6 +177,28 @@ const occasionHeroes: Record<Filter, OccasionHero> = {
     },
 };
 
+/** Wording that differs from the text above for visitors outside India, or matches the Indian pictures. */
+const regionalHeroes: Record<'in' | 'intl', Partial<Record<Filter, Partial<OccasionHero>>>> = {
+    in: {
+        Weddings: { phonesAlt: 'Ananya and Arjun countdown, wedding itinerary and map, and registry with guest wall' },
+        Birthdays: { phonesAlt: 'Aarav’s 30th countdown, rooftop itinerary, and photo wall with song requests' },
+        Graduations: { phonesAlt: 'Ananya’s Class of 2026 countdown, ceremony itinerary with campus map, and memory wall' },
+    },
+    intl: {
+        Bridals: {
+            sub: 'Brunch, games, and the registry on one link—plus cards guests keep on their phones.',
+            phonesAlt: 'Charlotte’s bridal countdown, brunch itinerary, and registry with memory wall',
+            envelopesAlt: 'Blush brunch, ivory garden party, and dusty rose bridal envelopes',
+        },
+    },
+};
+
+function heroFor(filter: Filter, indian: boolean): OccasionHero {
+    const hero = { ...occasionHeroes[filter], ...regionalHeroes[indian ? 'in' : 'intl'][filter] };
+
+    return { ...hero, phones: regionalImage(hero.phones, indian), envelopes: regionalImage(hero.envelopes, indian) };
+}
+
 type HomeDesign = HomeSiteDesign & {
     card?: GalleryDesign;
 };
@@ -196,6 +221,7 @@ type HomeDayPack = {
     tagline?: string;
     days: number;
     price: string;
+    price_hint?: string | null;
     per_day?: string | null;
     credits: number;
     popular?: boolean;
@@ -206,6 +232,7 @@ type HomeCreditOption = {
     name: string;
     credits: number;
     price: string;
+    price_hint?: string | null;
     note?: string;
 };
 
@@ -213,6 +240,7 @@ type HomePrice = {
     name: string;
     tagline?: string;
     price: string;
+    price_hint?: string | null;
     period?: string;
     note?: string;
     points: string[];
@@ -227,6 +255,7 @@ type HomePrice = {
         tagline?: string;
         range: string;
         per_day?: string | null;
+        per_day_hint?: string | null;
     };
 };
 
@@ -255,7 +284,8 @@ export default function Welcome({
     const signedIn = Boolean(auth?.user);
     const start = signedIn ? '/events?create=1' : canRegister ? register() : '/login';
     const startHref = signedIn ? '/events?create=1' : canRegister ? '/register' : '/login';
-    const occasion = occasionHeroes[filter];
+    const { prefers_indian: indian } = useMarketingAudience();
+    const occasion = heroFor(filter, indian);
     const designs = home?.designs ?? [];
     const samples = home?.samples ?? [];
     const pricing = home?.pricing ?? [];
@@ -382,7 +412,7 @@ export default function Welcome({
                             <SuiteCard id="timeline" href="/designs/weddings" title="Schedule & Venue" text="Publish ceremony, reception, and day-of timing with maps guests can open." visual={<Shot src="/images/home/ui-timeline.jpg" alt="Event timeline with map pins" />} />
                             <SuiteCard id="rsvp" href="/events?create=1" title="RSVP inbox" text="Live replies with party size, meals, and notes — export CSV for catering." visual={<Shot src="/images/home/ui-rsvp.jpg" alt="RSVP counts and guest list" />} />
                             <SuiteCard id="wall" href="/events?create=1" title="Guest Wishes Wall" text="Collect messages on your invite; approve them before they go live." visual={<Shot src="/images/home/ui-wall.jpg" alt="Guest messages on the wall" />} />
-                            <SuiteCard id="registry" href="/designs" title="Gifts, UPI & registry" text="Share gift preferences, UPI, or registry links right on your event website." visual={<Shot src="/images/home/ui-registry.jpg" alt="Gift registry cards" />} />
+                            <SuiteCard id="registry" href="/designs" title={indian ? 'Gifts, UPI & registry' : 'Gifts & registry'} text={indian ? 'Share gift preferences, UPI, or registry links right on your event website.' : 'Share gift preferences or registry links right on your event website.'} visual={<Shot src="/images/home/ui-registry.jpg" alt="Gift registry cards" />} />
                             <SuiteCard id="analytics" href="/analytics" title="Invite Analytics" text="See views, shares, and replies so you know who opened and who responded." visual={<Shot src="/images/home/ui-cohost.jpg" alt="Analytics overview" />} />
                         </div>
                     </section>
@@ -483,9 +513,9 @@ function CrossfadeImage({ src, alt, direction }: { src: string; alt: string; dir
     return (
         <span className="relative block overflow-hidden">
             {back && (
-                <img src={back.src} alt="" className="occasion-out absolute inset-0 h-full w-full object-cover" />
+                <img src={back.src} alt="" width={1280} height={720} className="occasion-out absolute inset-0 h-full w-full object-cover" />
             )}
-            <img src={front.src} alt={front.alt} className={`relative w-full ${enter}`} />
+            <img src={front.src} alt={front.alt} width={1280} height={720} className={`relative w-full ${enter}`} />
         </span>
     );
 }
@@ -548,6 +578,8 @@ function FormatCard({ title, points, visual }: { title: string; points: string[]
 }
 
 function WaxSealPreview() {
+    const { couple } = useMarketingAudience();
+
     return (
         <div className="flex h-36 items-center justify-center gap-3 p-3">
             <svg viewBox="0 0 120 90" className="h-24 w-28" aria-hidden>
@@ -558,7 +590,7 @@ function WaxSealPreview() {
                 <circle cx="60" cy="34" r="8" fill="none" stroke="#f3d2b0" strokeWidth="1.2" />
             </svg>
             <div className="h-24 w-16 rounded-md bg-white p-2 shadow-sm">
-                <p className="font-serif text-[10px] leading-tight">Ananya & Arjun</p>
+                <p className="font-serif text-[10px] leading-tight">{couple.bride} & {couple.groom}</p>
                 <div className="mt-2 h-px bg-[#e7dcc8]" />
                 <div className="mt-2 space-y-1">
                     <span className="block h-1 w-10 rounded bg-[#e7dcc8]" />
@@ -726,6 +758,8 @@ function PricingAndFaq({
     start: ReturnType<typeof register> | string;
     signedIn?: boolean;
 }) {
+    const showsHints = Boolean(useMarketingAudience().fx_inr_per_usd);
+
     return (
         <section id="pricing" className="scroll-mt-24 border-t border-[#e7dcc8]/80 py-20" aria-labelledby="pricing-heading">
             <div
@@ -787,6 +821,9 @@ function PricingAndFaq({
                                                 {plan.period && (
                                                     <span className="text-sm text-[#8a7d6e]">/ {plan.period}</span>
                                                 )}
+                                                {plan.price_hint && (
+                                                    <span className="text-sm text-[#8a7d6e]">· {plan.price_hint}</span>
+                                                )}
                                             </div>
 
                                             <div className="mt-4 border-t border-[#ece4d8]" />
@@ -820,7 +857,14 @@ function PricingAndFaq({
                                                                     {pack.per_day ? `~${pack.per_day}/day · site only` : pack.tagline}
                                                                 </p>
                                                             </div>
-                                                            <p className="shrink-0 font-serif text-lg tabular-nums">{pack.price}</p>
+                                                            <p className="shrink-0 text-right font-serif text-lg leading-tight tabular-nums">
+                                                                {pack.price}
+                                                                {pack.price_hint ? (
+                                                                    <span className={`block font-sans text-[11px] ${pack.popular ? 'text-[#cfc4b6]' : 'text-[#6f655b]'}`}>
+                                                                        {pack.price_hint}
+                                                                    </span>
+                                                                ) : null}
+                                                            </p>
                                                         </li>
                                                     ))}
                                                     {plan.custom && (
@@ -830,6 +874,7 @@ function PricingAndFaq({
                                                                 <p className="mt-0.5 text-[11px] text-[#8a7d6e]">
                                                                     {plan.custom.range}
                                                                     {plan.custom.per_day ? ` · from ${plan.custom.per_day}/day` : ''}
+                                                                    {plan.custom.per_day_hint ? ` (${plan.custom.per_day_hint})` : ''}
                                                                 </p>
                                                             </div>
                                                             <p className="shrink-0 text-[12px] font-medium text-[#8a6a35]">Quote</p>
@@ -850,7 +895,12 @@ function PricingAndFaq({
                                                                     <p className="mt-0.5 text-[11px] text-[#8a7d6e]">{pack.note}</p>
                                                                 ) : null}
                                                             </div>
-                                                            <p className="shrink-0 font-serif text-lg tabular-nums text-[#241c16]">{pack.price}</p>
+                                                            <p className="shrink-0 text-right font-serif text-lg leading-tight tabular-nums text-[#241c16]">
+                                                                {pack.price}
+                                                                {pack.price_hint ? (
+                                                                    <span className="block font-sans text-[11px] text-[#6f655b]">{pack.price_hint}</span>
+                                                                ) : null}
+                                                            </p>
                                                         </li>
                                                     ))}
                                                 </ul>
@@ -887,6 +937,11 @@ function PricingAndFaq({
                                     </article>
                                 ))}
                             </div>
+                            {showsHints && (
+                                <p className="mt-5 text-center text-[12px] leading-5 text-[#6f655b]">
+                                    Dollar amounts are estimates. {INR_CHARGE_NOTE}
+                                </p>
+                            )}
                         </>
                     )}
 

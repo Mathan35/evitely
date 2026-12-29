@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import { useOccasionSample } from '@/hooks/use-marketing-audience';
 import { CalendarPlus, Download, MapPin, MessageCircle, Phone, Share2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import {
@@ -110,9 +111,10 @@ export function BridalShowerWebsitePreview({
                 galleryIntro: 'A sample of the shower — tap any frame to open it.'}),
         [live],
     );
+    const baseSample = useOccasionSample('bridal-shower', BRIDAL_SHOWER_SAMPLE, Boolean(wedding));
     const sample = useMemo(
         () => ({
-            ...BRIDAL_SHOWER_SAMPLE,
+            ...baseSample,
             ...(live?.host ? { name: live.host } : live?.bride ? { name: live.bride } : {}),
             ...(live?.kicker ? { kicker: live.kicker } : {}),
             ...(live?.message ? { message: live.message } : {}),
@@ -122,7 +124,7 @@ export function BridalShowerWebsitePreview({
             ...(live?.date ? { date: live.date } : {}),
             ...(live?.dateLabel ? { dateLabel: live.dateLabel } : {}),
             ...(live?.dateShort ? { dateShort: live.dateShort } : {})}),
-        [live],
+        [baseSample, live],
     );
     
     const baseTheme = bridalShowerSiteTheme(design.style_key);

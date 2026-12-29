@@ -1,4 +1,10 @@
 import { BABY_SHOWER_SAMPLE, babyShowerHeroSrc } from '@/components/marketing/site-previews/baby-shower-site-themes';
+import {
+    useMarketingAudience,
+    useOccasionSample,
+    weddingSampleForAudience,
+    type OccasionSampleSlug,
+} from '@/hooks/use-marketing-audience';
 import { BIRTHDAY_SAMPLE, birthdayHeroSrc } from '@/components/marketing/site-previews/birthday-site-themes';
 import { BRIDAL_SHOWER_SAMPLE, bridalShowerHeroSrc } from '@/components/marketing/site-previews/bridal-shower-site-themes';
 import { CORPORATE_SAMPLE, corporateHeroSrc } from '@/components/marketing/site-previews/corporate-site-themes';
@@ -6,7 +12,7 @@ import { GRADUATION_SAMPLE, graduationHeroSrc } from '@/components/marketing/sit
 import { CUSTOM_SAMPLE, customHeroSrc } from '@/components/marketing/site-previews/custom-site-themes';
 import { HOUSEWARMING_SAMPLE, housewarmingHeroSrc } from '@/components/marketing/site-previews/housewarming-site-themes';
 import { PARTY_SAMPLE, partyHeroSrc } from '@/components/marketing/site-previews/party-site-themes';
-import { WEDDING_SAMPLE, weddingHeroSrc } from '@/components/marketing/site-previews/wedding-site-themes';
+import { weddingHeroSrc } from '@/components/marketing/site-previews/wedding-site-themes';
 import { cn } from '@/lib/utils';
 import type { PreviewDevice } from '@/lib/preview-device';
 import type { GalleryDesign } from '@/types/gallery';
@@ -320,6 +326,17 @@ function weddingLeaves(scale = 1): FallItem[] {
     });
 }
 
+const OCCASION_SAMPLES: Record<string, { kicker: string; message: string; eventLine: string; date: string; dateLabel: string; dateShort: string }> = {
+    birthday: BIRTHDAY_SAMPLE,
+    corporate: CORPORATE_SAMPLE,
+    'baby-shower': BABY_SHOWER_SAMPLE,
+    party: PARTY_SAMPLE,
+    graduation: GRADUATION_SAMPLE,
+    'bridal-shower': BRIDAL_SHOWER_SAMPLE,
+    housewarming: HOUSEWARMING_SAMPLE,
+    custom: CUSTOM_SAMPLE,
+};
+
 export function PreviewLoader({
     visible,
     background = '#f4efe6',
@@ -335,10 +352,11 @@ export function PreviewLoader({
     device?: PreviewDevice;
     eventSlug?: string;
 }) {
-    const slug = eventSlug ?? design?.event_type ?? 'custom';
+    const rawSlug = eventSlug ?? design?.event_type ?? 'custom';
+    const slug = rawSlug === 'corporate-event' ? 'corporate' : rawSlug;
     const weddingSite = slug === 'wedding' && design?.kind === 'link';
     const birthdaySite = slug === 'birthday' && design?.kind === 'link';
-    const corporateSite = (slug === 'corporate' || slug === 'corporate-event') && design?.kind === 'link';
+    const corporateSite = slug === 'corporate' && design?.kind === 'link';
     const babyShowerSite = slug === 'baby-shower' && design?.kind === 'link';
     const partySite = slug === 'party' && design?.kind === 'link';
     const bridalShowerSite = slug === 'bridal-shower' && design?.kind === 'link';
@@ -365,101 +383,29 @@ export function PreviewLoader({
                                         ? customHeroSrc(design.style_key, device)
                                         : (design?.image ?? null);
     const sample = design?.sample;
-    const kicker = weddingSite
-        ? WEDDING_SAMPLE.kicker
-        : birthdaySite
-            ? BIRTHDAY_SAMPLE.kicker
-            : corporateSite
-                ? CORPORATE_SAMPLE.kicker
-                : babyShowerSite
-                    ? BABY_SHOWER_SAMPLE.kicker
-                    : partySite
-                        ? PARTY_SAMPLE.kicker
-                        : bridalShowerSite
-                            ? BRIDAL_SHOWER_SAMPLE.kicker
-                            : graduationSite
-                                ? GRADUATION_SAMPLE.kicker
-                                : housewarmingSite
-                                    ? HOUSEWARMING_SAMPLE.kicker
-                                    : customSite
-                                        ? CUSTOM_SAMPLE.kicker
-                                        : (sample?.kicker || 'You are invited');
+    const audience = useMarketingAudience();
+    const couple = weddingSampleForAudience(audience);
+    const occasionSample = useOccasionSample(
+        slug in OCCASION_SAMPLES ? (slug as OccasionSampleSlug) : 'custom',
+        OCCASION_SAMPLES[slug] ?? CUSTOM_SAMPLE,
+    ) as Record<string, string>;
+    const occasionSite = !weddingSite && design?.kind === 'link' && slug in OCCASION_SAMPLES;
+    const lead = occasionSample.company ?? occasionSample.name;
+    const detail = occasionSample.ageLine ?? occasionSample.eventName;
     const names = weddingSite
-        ? `${WEDDING_SAMPLE.groom} & ${WEDDING_SAMPLE.bride}`
-        : birthdaySite
-            ? `${BIRTHDAY_SAMPLE.name} ${BIRTHDAY_SAMPLE.ageLine}`
-            : corporateSite
-                ? `${CORPORATE_SAMPLE.company} ${CORPORATE_SAMPLE.eventName}`
-                : babyShowerSite
-                    ? `${BABY_SHOWER_SAMPLE.name} ${BABY_SHOWER_SAMPLE.eventName}`
-                    : partySite
-                        ? `${PARTY_SAMPLE.name} ${PARTY_SAMPLE.eventName}`
-                        : bridalShowerSite
-                            ? `${BRIDAL_SHOWER_SAMPLE.name} ${BRIDAL_SHOWER_SAMPLE.eventName}`
-                            : graduationSite
-                                ? `${GRADUATION_SAMPLE.name} ${GRADUATION_SAMPLE.eventName}`
-                                : housewarmingSite
-                                    ? `${HOUSEWARMING_SAMPLE.name} ${HOUSEWARMING_SAMPLE.eventName}`
-                                    : customSite
-                                        ? `${CUSTOM_SAMPLE.name} ${CUSTOM_SAMPLE.eventName}`
-                                        : (sample?.hosts || design?.name || 'You are invited');
+        ? `${couple.groom} & ${couple.bride}`
+        : occasionSite
+            ? `${lead} ${detail}`
+            : (sample?.hosts || design?.name || 'You are invited');
     const lines = weddingSite
-        ? { first: WEDDING_SAMPLE.groom, second: WEDDING_SAMPLE.bride, joiner: true }
-        : birthdaySite
-            ? { first: BIRTHDAY_SAMPLE.name, second: BIRTHDAY_SAMPLE.ageLine, joiner: false }
-            : corporateSite
-                ? { first: CORPORATE_SAMPLE.company, second: CORPORATE_SAMPLE.eventName, joiner: false }
-                : babyShowerSite
-                    ? { first: BABY_SHOWER_SAMPLE.name, second: BABY_SHOWER_SAMPLE.eventName, joiner: false }
-                    : partySite
-                        ? { first: PARTY_SAMPLE.name, second: PARTY_SAMPLE.eventName, joiner: false }
-                        : bridalShowerSite
-                            ? { first: BRIDAL_SHOWER_SAMPLE.name, second: BRIDAL_SHOWER_SAMPLE.eventName, joiner: false }
-                            : graduationSite
-                                ? { first: GRADUATION_SAMPLE.name, second: GRADUATION_SAMPLE.eventName, joiner: false }
-                                : housewarmingSite
-                                    ? { first: HOUSEWARMING_SAMPLE.name, second: HOUSEWARMING_SAMPLE.eventName, joiner: false }
-                                    : customSite
-                                        ? { first: CUSTOM_SAMPLE.name, second: CUSTOM_SAMPLE.eventName, joiner: false }
-                                        : { ...hostLines(names), joiner: true };
-    const message = weddingSite
-        ? WEDDING_SAMPLE.message
-        : birthdaySite
-            ? BIRTHDAY_SAMPLE.message
-            : corporateSite
-                ? CORPORATE_SAMPLE.message
-                : babyShowerSite
-                    ? BABY_SHOWER_SAMPLE.message
-                    : partySite
-                        ? PARTY_SAMPLE.message
-                        : bridalShowerSite
-                            ? BRIDAL_SHOWER_SAMPLE.message
-                            : graduationSite
-                                ? GRADUATION_SAMPLE.message
-                                : housewarmingSite
-                                    ? HOUSEWARMING_SAMPLE.message
-                                    : customSite
-                                        ? CUSTOM_SAMPLE.message
-                                        : null;
-    const eventLine = weddingSite
-        ? WEDDING_SAMPLE.eventLine
-        : birthdaySite
-            ? BIRTHDAY_SAMPLE.eventLine
-            : corporateSite
-                ? CORPORATE_SAMPLE.eventLine
-                : babyShowerSite
-                    ? BABY_SHOWER_SAMPLE.eventLine
-                    : partySite
-                        ? PARTY_SAMPLE.eventLine
-                        : bridalShowerSite
-                            ? BRIDAL_SHOWER_SAMPLE.eventLine
-                            : graduationSite
-                                ? GRADUATION_SAMPLE.eventLine
-                                : housewarmingSite
-                                    ? HOUSEWARMING_SAMPLE.eventLine
-                                    : customSite
-                                        ? CUSTOM_SAMPLE.eventLine
-                                        : (sample?.when || design?.style || '');
+        ? { first: couple.groom, second: couple.bride, joiner: true }
+        : occasionSite
+            ? { first: lead, second: detail, joiner: false }
+            : { ...hostLines(names), joiner: true };
+    const shown = weddingSite ? couple : occasionSite ? occasionSample : null;
+    const kicker = shown?.kicker ?? (sample?.kicker || 'You are invited');
+    const message = shown?.message ?? null;
+    const eventLine = shown?.eventLine ?? (sample?.when || design?.style || '');
     const grade = EVENT_GRADE[slug] ?? EVENT_GRADE.custom;
 
     return (

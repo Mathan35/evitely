@@ -1,4 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { usePriceHint } from '@/hooks/use-marketing-audience';
+import { INR_CHARGE_NOTE } from '@/lib/price-hint';
 import { Check, Circle, CreditCard, Landmark, Smartphone, Sparkles, Wallet } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { StudioCard, StudioEyebrow } from '@/components/studio/studio-surface';
@@ -24,6 +26,7 @@ type SeasonCard = {
     tagline: string;
     price_label: string;
     price_note: string;
+    price_cents?: number;
     duration_months: number;
     included_credits: number;
     popular: boolean;
@@ -37,6 +40,8 @@ type PackCard = {
     credits: number;
     price_label: string;
     price_note?: string;
+    /** Rupee price in paise. */
+    price_cents?: number;
     checkout_ready: boolean;
 };
 
@@ -122,6 +127,8 @@ const PAY_METHODS = [
 
 export default function Billing({ billing }: BillingProps) {
     const endsLabel = formatEndDate(billing.plan_ends_at);
+    const priceHint = usePriceHint();
+    const hintFor = (item: { price_cents?: number }) => priceHint(item.price_cents ?? 0);
     const [payingSku, setPayingSku] = useState<string | null>(null);
     const [payError, setPayError] = useState<string | null>(null);
     const [paySuccess, setPaySuccess] = useState<string | null>(null);
@@ -393,6 +400,7 @@ export default function Billing({ billing }: BillingProps) {
                                             </p>
                                             <p className="mt-0.5 text-[11px] font-medium text-zinc-500">
                                                 {season.price_note}
+                                                {hintFor(season) ? ` · ${hintFor(season)}` : ''}
                                             </p>
                                         </div>
                                     </div>
@@ -594,6 +602,9 @@ export default function Billing({ billing }: BillingProps) {
                             Top up WhatsApp/SMS sends. After payment, message packs activate within 24
                             hours. Pay with UPI, cards, or netbanking where available.
                         </p>
+                        {billing.packs.some((pack) => hintFor(pack)) ? (
+                            <p className="mt-1 text-[12px] text-zinc-500">{INR_CHARGE_NOTE}</p>
+                        ) : null}
                     </div>
                     <ul className="divide-y divide-zinc-100">
                         {billing.packs.map((pack) => (
@@ -611,6 +622,7 @@ export default function Billing({ billing }: BillingProps) {
                                         </p>
                                         <p className="text-[12px] text-zinc-500">
                                             {pack.price_label}
+                                            {hintFor(pack) ? ` · ${hintFor(pack)}` : ''}
                                             {pack.price_note ? ` · ${pack.price_note}` : ''}
                                         </p>
                                     </div>

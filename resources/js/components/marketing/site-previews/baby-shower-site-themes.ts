@@ -45,7 +45,7 @@ export function babyShowerCardSrc(styleKey: string): string {
 const GALLERY_MOMENTS = [
     { title: 'The arch', note: 'Where guests arrive' },
     { title: 'Soft light', note: 'Details of the brunch' },
-    { title: 'In bloom', note: 'Flowers for Maya' },
+    { title: 'In bloom', note: 'Flowers everywhere' },
     { title: 'Golden hour', note: 'A quiet table' },
     { title: 'Nursery glow', note: 'Teddy and tulle' },
     { title: 'After brunch', note: 'When the games start' },

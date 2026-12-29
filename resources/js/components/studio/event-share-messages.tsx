@@ -23,7 +23,7 @@ function buildPreviewVars(wedding: WeddingPage) {
         time: wedding.wedding_time || '18:00',
         place: [wedding.venue_name, wedding.city, wedding.country].filter(Boolean).join(', ') || 'Venue',
         url: shareUrl,
-        guest_name: 'Amira',
+        guest_name: 'Guest',
         guest_url: `${shareUrl.replace(/\/$/, '')}/g/sample`,
     };
 }

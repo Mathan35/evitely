@@ -14,9 +14,9 @@ class LegalController extends Controller
      * @var array<string, string>
      */
     public const UPDATED = [
-        'privacy' => '2026-11-21',
+        'privacy' => '2026-12-29',
         'terms' => '2026-11-21',
-        'cookies' => '2026-11-21',
+        'cookies' => '2026-12-29',
         'refund' => '2026-11-27',
         'cancellation' => '2026-11-27',
     ];

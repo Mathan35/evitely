@@ -71,7 +71,7 @@ export function bridalShowerCardSrc(styleKey: string): string {
 const GALLERY_MOMENTS = [
     { title: 'The arch', note: 'Where guests arrive' },
     { title: 'Soft light', note: 'Details of the brunch' },
-    { title: 'In bloom', note: 'Flowers for Ananya' },
+    { title: 'In bloom', note: 'Flowers everywhere' },
     { title: 'Golden hour', note: 'A quiet table' },
     { title: 'Petal path', note: 'The aisle we chose' },
     { title: 'After brunch', note: 'When the toasts begin' },

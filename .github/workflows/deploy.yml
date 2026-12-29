@@ -30,5 +30,8 @@ jobs:
             export PATH=/opt/alt/php84/usr/bin:$PATH
             cd ~/domains/invidora.com/invidora
             bash deploy/hostinger/deploy-git.sh
-            # The server runs its previous copy of deploy-git.sh, so ensure demos here too.
+            # The server runs its previous copy of deploy-git.sh, so ensure packages and demos here too.
+            COMPOSER_BIN=$(command -v composer2 || command -v composer || echo composer)
+            "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction --ignore-platform-req=ext-sodium || echo "WARNING: composer install failed; country lookup stays off until it succeeds."
+            php artisan optimize
             php artisan marketing:prepare-demos --no-interaction

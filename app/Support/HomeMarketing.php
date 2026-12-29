@@ -8,12 +8,12 @@ use Illuminate\Support\Str;
 
 class HomeMarketing
 {
-    private const CACHE_PREFIX = 'home.marketing.payload.v17.';
+    private const CACHE_PREFIX = 'home.marketing.payload.v18.';
 
     public static function flushCache(): void
     {
-        foreach ([MarketingAudience::REGION_IN, MarketingAudience::REGION_INTL] as $region) {
-            Cache::forget(self::CACHE_PREFIX.$region);
+        foreach (MarketingAudience::variants() as $variant) {
+            Cache::forget(self::CACHE_PREFIX.$variant);
         }
     }
 
@@ -29,17 +29,18 @@ class HomeMarketing
      */
     public static function payload(?array $audience = null): array
     {
-        $audience ??= MarketingAudience::detect();
-        $region = (string) ($audience['region'] ?? MarketingAudience::REGION_IN);
+        $audience = $audience === null ? MarketingAudience::detect() : MarketingAudience::complete($audience);
 
-        return Cache::remember(self::CACHE_PREFIX.$region, 120, static function () use ($audience): array {
-            return [
+        return Cache::remember(
+            self::CACHE_PREFIX.MarketingAudience::variant($audience),
+            120,
+            static fn (): array => MarketingAudience::using($audience, static fn (): array => [
                 'designs' => self::designStrip($audience),
                 'samples' => self::samples($audience),
-                'pricing' => self::pricing(),
+                'pricing' => self::pricing($audience),
                 'faqs' => self::faqs(),
-            ];
-        });
+            ]),
+        );
     }
 
     /**
@@ -122,7 +123,7 @@ class HomeMarketing
                 'text' => 'Open the guest experience — countdown, story, venue, and RSVP.',
                 'href' => '/invite/'.$wedding->slug,
                 'cta' => 'Open sample',
-                'image' => self::coverForWedding($wedding, '/images/wedding/hero-phones.jpg'),
+                'image' => self::coverForWedding($wedding, ($audience['prefers_indian'] ?? true) ? '/images/wedding/hero-phones-in.jpg' : '/images/wedding/hero-phones.jpg'),
                 'image_alt' => $wedding->title.' invitation preview',
                 'site' => self::sitePreviewForWedding($wedding, $featuredWedding),
             ];
@@ -224,12 +225,7 @@ class HomeMarketing
         }
 
         if (preg_match('/^(south-)?(indian|tamil|hindi|telugu|malayalam|kannada|punjabi|marathi|gujarati|bengali)-wedding-/', $page) === 1) {
-            return self::sampleInviteHref([
-                ...MarketingAudience::detect(),
-                'region' => MarketingAudience::REGION_IN,
-                'prefers_indian' => true,
-                'featured_wedding_styles' => MarketingAudience::featuredWeddingStyles(true),
-            ]);
+            return self::sampleInviteHref(MarketingAudience::withIndianSamples());
         }
 
         return self::sampleInviteHref();
@@ -277,8 +273,12 @@ class HomeMarketing
      *
      * @return list<array<string, mixed>>
      */
-    public static function pricing(): array
+    public static function pricing(?array $audience = null): array
     {
+        $audience ??= MarketingAudience::detect();
+        $hint = static fn (int|float $paise): ?string => ($audience['fx_inr_per_usd'] ?? null) !== null
+            ? PriceHint::usd($paise)
+            : null;
         $free = config('billing.plans.free', []);
         $trialDays = (int) config('billing.trial_days', 30);
         $packs = config('billing.site_packs', []);
@@ -319,6 +319,7 @@ class HomeMarketing
                 'tagline' => (string) ($pack['tagline'] ?? ''),
                 'days' => $days,
                 'price' => $priceLabel,
+                'price_hint' => $hint($barePaise),
                 'per_day' => $perDay,
                 'credits' => (int) ($pack['included_credits'] ?? 0),
                 'popular' => (bool) ($pack['popular'] ?? false),
@@ -341,6 +342,7 @@ class HomeMarketing
                 'name' => (string) ($pack['name'] ?? ''),
                 'credits' => (int) ($pack['credits'] ?? 0),
                 'price' => (string) ($pack['price_label_inr'] ?? ''),
+                'price_hint' => $hint((int) ($pack['price_inr_paise'] ?? 0)),
                 'note' => (string) ($pack['price_note'] ?? ''),
             ];
         }
@@ -371,6 +373,7 @@ class HomeMarketing
                 'name' => 'Guest websites',
                 'tagline' => 'Pay only for the days your site stays live',
                 'price' => $fromLabel,
+                'price_hint' => $hint((int) ($fromPack['price_bare_inr_paise'] ?? $fromPack['price_inr_paise'] ?? 0)),
                 'period' => 'from · '.$fromDays.' days',
                 'badge' => 'Most Popular',
                 'highlight' => true,
@@ -388,6 +391,7 @@ class HomeMarketing
                     'tagline' => (string) ($custom['tagline'] ?? 'Exact From → To window'),
                     'range' => $customMin.'–'.$customMax.' days',
                     'per_day' => $customPerDay,
+                    'per_day_hint' => $hint($customDailyBare),
                 ],
                 'cta' => 'Get started',
             ],
@@ -395,6 +399,7 @@ class HomeMarketing
                 'name' => 'Message credits',
                 'tagline' => 'Pay only when Invidora sends invites for you',
                 'price' => $creditFromLabel,
+                'price_hint' => $hint((int) ($creditFrom['price_inr_paise'] ?? 0)),
                 'period' => 'from · '.$creditFromCount.' credits',
                 'includes_label' => 'Credit packs',
                 'note' => 'Optional. Skip this if you share the link yourself. Works with Free or a paid site.',

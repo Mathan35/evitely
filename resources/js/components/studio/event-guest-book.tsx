@@ -1,4 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
+import { useMarketingAudience } from '@/hooks/use-marketing-audience';
 import {
     Check,
     Copy,
@@ -441,7 +442,7 @@ function EditGuestDialog({
         last_name: '',
         email: '',
         phone: '',
-        country_code: '+91',
+        country_code: '',
         number_of_guests: 1,
         notes: '',
         guest_group_id: '' as string,
@@ -456,7 +457,7 @@ function EditGuestDialog({
             last_name: guest.last_name || '',
             email: guest.email || '',
             phone: guest.phone || '',
-            country_code: guest.country_code || '+91',
+            country_code: guest.country_code || '',
             number_of_guests: guest.number_of_guests || 1,
             notes: guest.notes || '',
             guest_group_id: guest.guest_group_id ? String(guest.guest_group_id) : '',
@@ -569,7 +570,7 @@ function EditGuestDialog({
                                 className="h-11 rounded-xl"
                                 value={form.data.country_code}
                                 onChange={(event) => form.setData('country_code', event.target.value)}
-                                placeholder="+91"
+                                placeholder="Code"
                             />
                         </div>
                         <div>
@@ -724,12 +725,15 @@ export function EventGuestBook({
     const [shareCopied, setShareCopied] = useState<'message' | 'number' | 'link' | null>(null);
     const nativeSms = useMemo(() => canOpenNativeSms(), []);
     const fileRef = useRef<HTMLInputElement>(null);
+    const { phone_code: audiencePhoneCode = '' } = useMarketingAudience();
+    // The code this host already uses for guests is the best guess for the next one.
+    const defaultPhoneCode = rows.find((guest) => guest.country_code)?.country_code || audiencePhoneCode;
     const form = useForm({
         first_name: '',
         last_name: '',
         email: '',
         phone: '',
-        country_code: '+91',
+        country_code: defaultPhoneCode,
         number_of_guests: 1,
         notes: '',
         guest_group_id: '',
@@ -1464,7 +1468,8 @@ export function EventGuestBook({
                         />
                         <Input
                             className="h-11 rounded-xl sm:col-span-1"
-                            placeholder="+91"
+                            placeholder={defaultPhoneCode || 'Code'}
+                            required={form.data.phone.trim() !== '' && !form.data.phone.trim().startsWith('+')}
                             value={form.data.country_code}
                             onChange={(event) => form.setData('country_code', event.target.value)}
                             aria-label="Country code"

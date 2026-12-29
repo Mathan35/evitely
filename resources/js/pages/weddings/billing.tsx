@@ -1,4 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { useMarketingAudience, usePriceHint } from '@/hooks/use-marketing-audience';
+import { INR_CHARGE_NOTE } from '@/lib/price-hint';
 import {
     ArrowLeft,
     CalendarRange,
@@ -363,6 +365,7 @@ export default function EventBillingPage({ wedding, billing }: Props) {
     const [startsOn, setStartsOn] = useState('');
     const [endsOn, setEndsOn] = useState('');
     const [quoteLabel, setQuoteLabel] = useState<string | null>(null);
+    const [quoteHint, setQuoteHint] = useState<string | null>(null);
     const [quoteDays, setQuoteDays] = useState<number | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -383,12 +386,15 @@ export default function EventBillingPage({ wedding, billing }: Props) {
         setGuestShareTemplate(billing.share_templates?.guest || '');
     }, [billing.share_templates?.guest]);
     const [newContacts, setNewContacts] = useState<AutoShareContact[]>([]);
+    const priceHint = usePriceHint();
+    const { phone_code: audiencePhoneCode = '' } = useMarketingAudience();
+    const defaultPhoneCode = billing.guests?.find((guest) => guest.country_code)?.country_code || audiencePhoneCode;
     const [contactDraft, setContactDraft] = useState<AutoShareContact>({
         first_name: '',
         last_name: '',
         email: '',
         phone: '',
-        country_code: '+91',
+        country_code: defaultPhoneCode,
     });
 
     const state = billing.state;
@@ -523,10 +529,11 @@ export default function EventBillingPage({ wedding, billing }: Props) {
             return;
         }
         try {
-            const data = await postJson<{ quote: { price_label: string; days: number; credits: number } }>(
+            const data = await postJson<{ quote: { price_label: string; amount_minor: number; days: number; credits: number } }>(
                 `/events/${wedding.id}/billing/quote`,
                 { starts_on: startsOn, ends_on: endsOn, currency, include_credits: includeCredits },
             );
+            setQuoteHint(priceHint(data.quote.amount_minor, currency));
             setQuoteLabel(
                 includeCredits
                     ? `${data.quote.days} days · ${data.quote.price_label} · ${data.quote.credits} credits`
@@ -675,6 +682,10 @@ export default function EventBillingPage({ wedding, billing }: Props) {
             setError('Enter a name, email, or phone for the new contact.');
             return;
         }
+        if (phone && !phone.startsWith('+') && !contactDraft.country_code.trim()) {
+            setError('Add the country code for this phone number, for example +44.');
+            return;
+        }
         setNewContacts((prev) => [
             ...prev,
             {
@@ -682,7 +693,7 @@ export default function EventBillingPage({ wedding, billing }: Props) {
                 last_name: contactDraft.last_name.trim(),
                 email,
                 phone,
-                country_code: contactDraft.country_code.trim() || '+91',
+                country_code: contactDraft.country_code.trim(),
             },
         ]);
         setContactDraft({
@@ -690,7 +701,7 @@ export default function EventBillingPage({ wedding, billing }: Props) {
             last_name: '',
             email: '',
             phone: '',
-            country_code: contactDraft.country_code || '+91',
+            country_code: contactDraft.country_code,
         });
         setError(null);
     }
@@ -1241,6 +1252,9 @@ export default function EventBillingPage({ wedding, billing }: Props) {
                                             <p className="mt-5 font-serif text-[1.85rem] leading-none tracking-tight">
                                                 {display.label}
                                             </p>
+                                            {priceHint(display.amount, currency) ? (
+                                                <p className="mt-1.5 text-[12px] opacity-75">{priceHint(display.amount, currency)}</p>
+                                            ) : null}
                                             <p
                                                 className={cn(
                                                     'mt-2 text-[12px]',
@@ -1545,7 +1559,7 @@ export default function EventBillingPage({ wedding, billing }: Props) {
                                                         />
                                                         <div className="flex gap-2">
                                                             <Input
-                                                                placeholder="+91"
+                                                                placeholder={defaultPhoneCode || 'Code'}
                                                                 value={contactDraft.country_code}
                                                                 onChange={(e) =>
                                                                     setContactDraft((d) => ({
@@ -1665,7 +1679,7 @@ export default function EventBillingPage({ wedding, billing }: Props) {
                                                                 time: '18:00',
                                                                 place: 'Venue',
                                                                 url: 'https://invite.example/your-event',
-                                                                guest_name: 'Amira',
+                                                                guest_name: 'Guest',
                                                                 guest_url:
                                                                     'https://invite.example/your-event/g/sample',
                                                             }
@@ -1726,6 +1740,7 @@ export default function EventBillingPage({ wedding, billing }: Props) {
                                                     </p>
                                                     <p className="text-[12px] text-zinc-500">
                                                         {pack.price_label}
+                                                        {priceHint(pack.amount_minor, currency) ? ` · ${priceHint(pack.amount_minor, currency)}` : ''}
                                                         {pack.price_note ? ` · ${pack.price_note}` : ''}
                                                     </p>
                                                 </div>
@@ -1792,6 +1807,12 @@ export default function EventBillingPage({ wedding, billing }: Props) {
                                         Pay securely · {currency === 'usd' ? 'USD ($)' : 'INR (₹)'}
                                     </li>
                                 </ul>
+
+                                {(isCustom ? quoteHint : selectedPrice && priceHint(selectedPrice.amount, currency)) ? (
+                                    <p className="text-[12px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                                        {isCustom ? quoteHint : selectedPrice && priceHint(selectedPrice.amount, currency)}. {INR_CHARGE_NOTE}
+                                    </p>
+                                ) : null}
 
                                 {error ? (
                                     <p

@@ -10,7 +10,7 @@ class DesignGalleryTest extends TestCase
 {
     public function test_birthday_gallery_matches_the_marketplace_suite(): void
     {
-        $this->get('/designs/birthday')
+        $this->get('/designs/birthday?audience=in')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('marketing/event-gallery')

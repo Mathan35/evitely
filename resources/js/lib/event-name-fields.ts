@@ -22,15 +22,15 @@ export function nameFieldsForEvent(occasionOrType: string | null | undefined): N
 
     if (['baby-shower', 'baby-naming', 'naming-ceremony', 'baby'].includes(key)) {
         return [
-            { key: 'bride_name', label: 'Parent / host name', placeholder: 'Maya' },
-            { key: 'groom_name', label: 'Co-host / partner', placeholder: 'Arjun' },
+            { key: 'bride_name', label: 'Parent / host name', placeholder: 'First name' },
+            { key: 'groom_name', label: 'Co-host / partner', placeholder: 'First name' },
             { key: 'bride_display_name', label: 'Baby name (optional)', placeholder: 'Aria' },
         ];
     }
 
     if (['housewarming'].includes(key)) {
         return [
-            { key: 'bride_name', label: 'Host name', placeholder: 'The Patels' },
+            { key: 'bride_name', label: 'Host name', placeholder: 'Family name' },
             { key: 'groom_name', label: 'Co-host (optional)', placeholder: 'Family' },
         ];
     }
@@ -53,14 +53,14 @@ export function nameFieldsForEvent(occasionOrType: string | null | undefined): N
 
     if (['bridal-shower', 'bachelor-party', 'bachelorette-party'].includes(key)) {
         return [
-            { key: 'bride_name', label: 'Guest of honor', placeholder: 'Priya' },
-            { key: 'groom_name', label: 'Host name', placeholder: 'Ananya' },
+            { key: 'bride_name', label: 'Guest of honor', placeholder: 'First name' },
+            { key: 'groom_name', label: 'Host name', placeholder: 'First name' },
         ];
     }
 
     if (['party', 'anniversary', 'reunion', 'dinner', 'get-together', 'farewell', 'welcome-party', 'social'].includes(key)) {
         return [
-            { key: 'bride_name', label: 'Host name', placeholder: 'Arjun' },
+            { key: 'bride_name', label: 'Host name', placeholder: 'First name' },
             { key: 'groom_name', label: 'Co-host (optional)', placeholder: 'Sam' },
         ];
     }
@@ -75,8 +75,8 @@ export function nameFieldsForEvent(occasionOrType: string | null | undefined): N
 
     // Wedding & related ceremonies
     return [
-        { key: 'bride_name', label: 'Bride / partner one', placeholder: 'Priya' },
-        { key: 'groom_name', label: 'Groom / partner two', placeholder: 'Arun' },
+        { key: 'bride_name', label: 'Bride / partner one', placeholder: 'First name' },
+        { key: 'groom_name', label: 'Groom / partner two', placeholder: 'First name' },
         { key: 'bride_display_name', label: 'Bride display name (optional)' },
         { key: 'groom_display_name', label: 'Groom display name (optional)' },
     ];

@@ -167,6 +167,12 @@ return [
     'fx_inr_per_usd' => 83,
 
     /*
+    | Rate behind the "about $X" hints for visitors outside India. Display only:
+    | charges stay in INR. Set to 0 to hide the hints.
+    */
+    'display_fx_inr_per_usd' => (float) env('BILLING_DISPLAY_INR_PER_USD', 93.5),
+
+    /*
     | Bundled price = site + message credits. Bare price = site only (credits optional later).
     | FX: ~₹83 ≈ $1.
     */

@@ -41,9 +41,11 @@ class DesignGallery
     }
 
     /**
-     * @var array<string, array{slug: string, design: array<string, mixed>, invitation_card: array<string, mixed>|null}>|null
+     * Designs carry localized sample text, so there is one index per audience variant and day.
+     *
+     * @var array<string, array<string, array{slug: string, design: array<string, mixed>, invitation_card: array<string, mixed>|null}>>
      */
-    private static ?array $findIndex = null;
+    private static array $findIndex = [];
 
     /**
      * Resolve a gallery design by id and pair link templates with a matching card.
@@ -58,11 +60,10 @@ class DesignGallery
             return null;
         }
 
-        if (self::$findIndex === null) {
-            self::$findIndex = self::buildFindIndex();
-        }
+        $variant = MarketingAudience::variant().'-'.SampleDates::for()->toDateString();
+        self::$findIndex[$variant] ??= self::buildFindIndex();
 
-        return self::$findIndex[$needle] ?? null;
+        return self::$findIndex[$variant][$needle] ?? null;
     }
 
     /**
@@ -214,6 +215,12 @@ class DesignGallery
      */
     public static function occasions(): array
     {
+        $audience = MarketingAudience::detect();
+        $people = $audience['people'];
+        $indian = $audience['prefers_indian'];
+        $when = static fn (string $part, string $occasion = 'wedding'): string => $part.' · '
+            .SampleDates::short(SampleDates::for($occasion), $audience['date_style']);
+
         return [
             self::occasionRow(
                 'wedding',
@@ -226,10 +233,10 @@ class DesignGallery
                     'weddings', 'engagement', 'reception', 'save-the-date', 'mehendi', 'haldi', 'sangeet',
                     'bachelor-party', 'bachelorette-party',
                 ],
-                'Ananya & Arjun',
+                $audience['couple']['bride'].' & '.$audience['couple']['groom'],
                 'Together with their Families',
-                'Reception · 12 September 2026',
-                'The Glasshouse, Hudson Valley',
+                $when('Reception'),
+                $indian ? 'The Glasshouse Pavilion, Bengaluru' : 'The Glasshouse, Hudson Valley',
                 ['Countdown', 'Ceremony', 'Reception', 'Map', 'RSVP', 'Guest wall'],
                 ['Ivory Vows', 'Moonlit Mandap', 'Garden Aisle', 'Gilded Haldi', 'Quiet Type', 'Portrait Weekend', 'Temple Bloom', 'After Dark Gala', 'Mehendi Ledger', 'Guest Atlas'],
                 ['Wax Garden', 'Noir Foil', 'Peony Suite', 'Temple Maroon', 'Serif Save-the-Date', 'Story Veil', 'Landscape Lawn', 'Illustrated Mandap', 'Monogram Seal', 'QR Envelope'],
@@ -242,10 +249,10 @@ class DesignGallery
                 'Birthday Invitation Designs',
                 'Celebrant, age, venue, playlist, and RSVP — twenty party sites and twenty cards that feel like the night, not a wedding page.',
                 ['birthdays', 'anniversary', 'retirement', 'family-reunion'],
-                'Leo',
+                $people['birthday'],
                 "You're Invited",
-                'Birthday Party · 8 May 2026',
-                'Coastal Terrace, Malibu',
+                $when('Birthday Party'),
+                $indian ? 'Coastal Terrace, Goa' : 'Coastal Terrace, Malibu',
                 ['Countdown', 'Playlist', 'Photo wall', 'RSVP', 'Cake hour'],
                 ['Confetti Hour', 'Neon Thirty', 'Garden Roast', 'Type-Only Toast', 'Photo Reel', 'Balloon Ledger', 'Afterparty Link', 'Kids Carnival', 'Gold Decade', 'Jukebox Page'],
                 ['Balloon Square', 'Neon Story', 'Garden Portrait', 'Type Cake', 'Photo Polaroid', 'Confetti Landscape', 'Kids Collage', 'Foil Thirty', 'Playlist Card', 'Wax Candle'],
@@ -263,8 +270,8 @@ class DesignGallery
                 ],
                 'Northwind',
                 "You're Invited",
-                'Keynote · 19 March 2026',
-                'Meridian Hall, Chicago',
+                $when('Keynote', 'corporate'),
+                $indian ? 'Meridian Hall, Mumbai' : 'Meridian Hall, Chicago',
                 ['Agenda', 'Speakers', 'Registration', 'Venue', 'Badges'],
                 ['Boardroom Quiet', 'Keynote Atlas', 'Agenda Grid', 'Speaker Wall', 'Midnight Gala', 'Product Launch', 'Workshop Ledger', 'Badge Portal', 'Skyline Deck', 'Foil Dinner'],
                 ['Charcoal Landscape', 'Crest Portrait', 'Launch Story', 'Agenda Square', 'Foil Gala', 'Minimal Badge', 'Speaker Card', 'Navy Envelope', 'Type Summit', 'Map Invite'],
@@ -277,10 +284,10 @@ class DesignGallery
                 'Baby Shower Invitation Designs',
                 'Hosts, date, registry, and a memory wall — twenty shower sites and twenty cards guests will actually keep.',
                 ['baby', 'babies', 'baby-showers', 'baby-naming', 'naming-ceremony'],
-                'Maya',
+                $people['baby-shower'],
                 "You're Invited",
-                'Brunch · 14 June 2026',
-                'Magnolia House, Charleston',
+                $when('Brunch'),
+                $indian ? 'Magnolia House, Pune' : 'Magnolia House, Charleston',
                 ['Brunch', 'Games', 'Registry', 'Memory wall', 'RSVP'],
                 ['Powder Brunch', 'Sage Story', 'Registry Garden', 'Memory Wall', 'Tiny Type', 'Illustrated Stork', 'Floral Hour', 'Quilt Page', 'Moon Nursery', 'Host Note'],
                 ['Blush Portrait', 'Sage Square', 'Stork Story', 'Quilt Landscape', 'Foil Booties', 'Type Birth', 'Floral Envelope', 'Registry Card', 'Cloud Seal', 'Photo Frame'],
@@ -296,10 +303,10 @@ class DesignGallery
                     'parties', 'social', 'community-celebration', 'regional-celebration', 'festival-celebration',
                     'reunion', 'dinner', 'get-together', 'farewell', 'welcome-party', 'office-party', 'team-celebration',
                 ],
-                'Jordan',
+                $people['party'],
                 "You're Invited",
-                'Cocktails · 21 November 2026',
-                'Harbor Lights, San Diego',
+                $when('Cocktails'),
+                $indian ? 'Harbour Lights, Mumbai' : 'Harbor Lights, San Diego',
                 ['Dress code', 'Playlist', 'Door list', 'Map', 'Afterparty'],
                 ['Emerald Hour', 'Black Tie Loft', 'Jukebox Night', 'Velvet Type', 'Photo Booth', 'Gold Afterparty', 'Illustrated Disco', 'Door List', 'Skyline Party', 'Wax Cocktail'],
                 ['Emerald Portrait', 'Noir Square', 'Skyline Landscape', 'Story Sparkle', 'Disco Foil', 'Type Only', 'Photo Strip', 'Wax Stamp', 'Illustrated Mask', 'QR Door'],
@@ -312,10 +319,10 @@ class DesignGallery
                 'Graduation Invitation Designs',
                 'Procession, lunch, portraits, and family seating — twenty ceremony sites and twenty cards for the hour of the cap.',
                 ['graduations', 'school-event', 'college-event', 'alumni-reunion'],
-                'Alex',
+                $people['graduation'],
                 "You're Invited",
-                'Commencement · 6 June 2026',
-                'Harbor Lights, Boston',
+                $when('Commencement'),
+                $indian ? 'Harbour Lights, Chennai' : 'Harbor Lights, Boston',
                 ['Procession', 'Caps', 'Lunch', 'Portraits', 'RSVP'],
                 ['Senate Quiet', 'Cap Toss', 'Family Ledger', 'Portrait Wall', 'Gold Degree', 'Campus Map', 'Type Diploma', 'Lunch RSVP', 'Illustrated Owl', 'After Class'],
                 ['Navy Portrait', 'Maroon Square', 'Campus Landscape', 'Story Cap', 'Foil Diploma', 'Type Honor', 'Photo Mortar', 'Crest Seal', 'Illustrated Book', 'Lunch Card'],
@@ -328,10 +335,10 @@ class DesignGallery
                 'Bridal Invitation Designs',
                 'Brunch, mehendi, registry, and well-wishes — twenty shower websites and twenty cards for the days before the wedding.',
                 ['bridals', 'bridal', 'bridal-showers'],
-                'Ananya',
+                $people['bridal-shower'],
                 "You're Invited",
-                'Brunch · 12 September 2026',
-                'Harbor Lights, Charleston',
+                $when('Brunch'),
+                $indian ? 'Harbour Lights, Kochi' : 'Harbor Lights, Charleston',
                 ['Brunch', 'Mehendi', 'Registry', 'Well-wishes'],
                 ['Blush Brunch', 'Mehendi Atelier', 'Ivory Registry', 'Dusty Rose Wall', 'Henna Ledger', 'Type Trousseau', 'Garden Shower', 'Illustrated Veil', 'Foil Morning', 'Guest Notes'],
                 ['Blush Portrait', 'Ivory Square', 'Mehendi Story', 'Lawn Landscape', 'Foil Veil', 'Type Bride', 'Photo Trousseau', 'Wax Rose', 'Illustrated Henna', 'Registry Card'],
@@ -344,10 +351,10 @@ class DesignGallery
                 'Housewarming Invitation Designs',
                 'New address, tour hour, kitchen fund, and directions — twenty home pages and twenty cards that get guests to the door.',
                 ['housewarmings', 'house-warming'],
-                'Riya',
+                $people['housewarming'],
                 'Our door is open',
-                'Tour · 18 October 2026',
-                'Willow Porch, Portland',
+                $when('Tour'),
+                $indian ? 'Willow Porch, Hyderabad' : 'Willow Porch, Portland',
                 ['Tour', 'Dinner', 'Map', 'Kitchen fund', 'Parking'],
                 ['Willow Open House', 'Terracotta Tour', 'Kitchen Fund', 'Garden Keys', 'Type Address', 'Photo Hearth', 'Illustrated Porch', 'Map First', 'Sage Welcome', 'Long Table'],
                 ['Terracotta Portrait', 'Sage Square', 'Street Landscape', 'Story Keys', 'Foil House', 'Type Address', 'Photo Door', 'Wax Key', 'Illustrated Plan', 'Fund Card'],
@@ -366,10 +373,10 @@ class DesignGallery
                     'prayer-event', 'temple-ceremony', 'church-event', 'mosque-event',
                     'cultural-festival', 'traditional-ceremony',
                 ],
-                'Neel',
+                $people['custom'],
                 'You are invited',
-                'Evening · 14 November 2026',
-                'Shore Lights, Malibu',
+                $when('Evening'),
+                $indian ? 'Shore Lights, Kochi' : 'Shore Lights, Malibu',
                 ['Countdown', 'Note', 'Map', 'RSVP', 'Wall'],
                 ['Quiet Gathering', 'Ochre Ledger', 'Slate Atlas', 'Forest Note', 'Type Only', 'Photo Room', 'Illustrated Spark', 'Module Hub', 'Foil Custom', 'Guest Book'],
                 ['Ochre Portrait', 'Slate Square', 'Forest Landscape', 'Story Spark', 'Foil Monogram', 'Type Custom', 'Photo Frame', 'Wax Initial', 'Illustrated Seal', 'QR Note'],

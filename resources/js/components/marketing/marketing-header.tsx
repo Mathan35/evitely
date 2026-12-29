@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import { RegionSwitcher } from '@/components/marketing/region-switcher';
 import {
     ArrowLeft,
     ChevronDown,
@@ -203,6 +204,10 @@ export function MarketingHeader({
                                     </span>
                                     <ThemeToggle />
                                 </div>
+                                <RegionSwitcher
+                                    className="mb-3 rounded-2xl border border-zinc-950/8 bg-white/70 px-3.5 py-2 text-zinc-700 dark:border-white/10 dark:bg-zinc-900/50 dark:text-zinc-200"
+                                    selectClassName="border-zinc-950/10 bg-transparent dark:border-white/15"
+                                />
                                 {user ? (
                                     <div className="grid gap-2">
                                         <button

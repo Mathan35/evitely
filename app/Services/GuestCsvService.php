@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\MarketingAudience;
 use App\Models\Wedding;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -37,9 +38,13 @@ class GuestCsvService
      */
     public function sampleRows(): array
     {
+        ['guests' => $guests, 'phone_code' => $phoneCode] = MarketingAudience::detect();
+        [$first, $second] = array_map(static fn (string $name): array => explode(' ', $name, 2), $guests);
+        $phoneCode = $phoneCode !== '' ? $phoneCode : '+1';
+
         return [
-            ['Priya', 'Sharma', 'priya@example.com', '9876543210', '+91', 'Bride side', 2, 'Vegetarian', 'Family'],
-            ['Arun', 'Patel', 'arun@example.com', '9123456780', '+91', 'Groom side', 1, '', 'Friends'],
+            [$first[0], $first[1], 'guest1@example.com', '9876543210', $phoneCode, 'Bride side', 2, 'Vegetarian', 'Family'],
+            [$second[0], $second[1], 'guest2@example.com', '9123456780', $phoneCode, 'Groom side', 1, '', 'Friends'],
         ];
     }
 

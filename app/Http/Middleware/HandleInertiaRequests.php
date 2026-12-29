@@ -52,13 +52,10 @@ class HandleInertiaRequests extends Middleware
         $audience = MarketingAudience::detect($request);
 
         // Persist explicit ?audience=in|intl so previews stay localized across pages.
-        $audienceQuery = strtolower(trim((string) $request->query('audience', '')));
-        if (in_array($audienceQuery, ['in', 'india', 'indian', 'intl', 'international', 'us', 'uk', 'eu', 'foreign', 'western'], true)) {
-            cookie()->queue(cookie(
-                'marketing_audience',
-                in_array($audienceQuery, ['in', 'india', 'indian'], true) ? 'in' : 'intl',
-                60 * 24 * 30,
-            ));
+        $audienceQuery = $request->query('audience');
+        $audienceChoice = MarketingAudience::normalizeChoice(is_string($audienceQuery) ? $audienceQuery : null);
+        if ($audienceChoice !== null) {
+            cookie()->queue(cookie('marketing_audience', $audienceChoice, 60 * 24 * 30));
         }
 
         if ($user) {

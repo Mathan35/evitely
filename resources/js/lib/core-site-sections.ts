@@ -211,7 +211,7 @@ export function sampleCoreSiteExtras(occasion?: string | null): CoreSiteExtrasCo
                                 label: 'Send via UPI',
                                 url: '',
                                 kind: 'upi' as GiftKind,
-                                upi_id: 'hosts@upi',
+                                upi_id: '',
                                 amount: '1100',
                                 note: 'Optional blessing via GPay / PhonePe',
                             },
@@ -228,7 +228,7 @@ export function sampleCoreSiteExtras(occasion?: string | null): CoreSiteExtrasCo
                                 label: 'Send via UPI',
                                 url: '',
                                 kind: 'upi' as GiftKind,
-                                upi_id: 'couple@upi',
+                                upi_id: '',
                                 amount: '',
                                 note: 'Any amount — opens UPI apps',
                             },
@@ -280,9 +280,9 @@ export function sampleCoreSiteExtras(occasion?: string | null): CoreSiteExtrasCo
             : 'Link opens 15 minutes before we start. Mute yourself and celebrate with us.',
         lineup: isCorp
             ? [
-                  { id: uid('p'), name: 'Aditi Rao', role: 'Keynote', blurb: 'Opening remarks' },
-                  { id: uid('p'), name: 'Kabir Shah', role: 'Host', blurb: 'Evening program' },
-                  { id: uid('p'), name: 'Riya Menon', role: 'Ops', blurb: 'Questions & logistics' },
+                  { id: uid('p'), name: 'Keynote speaker', role: 'Keynote', blurb: 'Opening remarks' },
+                  { id: uid('p'), name: 'Event host', role: 'Host', blurb: 'Evening program' },
+                  { id: uid('p'), name: 'Event team', role: 'Ops', blurb: 'Questions & logistics' },
               ]
             : isBirthday
               ? [

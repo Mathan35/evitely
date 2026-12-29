@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import { useOccasionSample } from '@/hooks/use-marketing-audience';
 import { CalendarPlus, Download, MapPin, MessageCircle, Phone, Share2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import {
@@ -111,9 +112,10 @@ export function BirthdayWebsitePreview({
                 galleryIntro: 'A sample of the night — tap any frame to open it.'}),
         [live],
     );
+    const baseSample = useOccasionSample('birthday', BIRTHDAY_SAMPLE, Boolean(wedding));
     const sample = useMemo(
         () => ({
-            ...BIRTHDAY_SAMPLE,
+            ...baseSample,
             ...(live?.host ? { name: live.host } : live?.bride ? { name: live.bride } : {}),
             ...(live?.kicker ? { kicker: live.kicker } : {}),
             ...(live?.message ? { message: live.message } : {}),
@@ -123,7 +125,7 @@ export function BirthdayWebsitePreview({
             ...(live?.date ? { date: live.date } : {}),
             ...(live?.dateLabel ? { dateLabel: live.dateLabel } : {}),
             ...(live?.dateShort ? { dateShort: live.dateShort } : {})}),
-        [live],
+        [baseSample, live],
     );
     
     const baseTheme = birthdaySiteTheme(design.style_key);

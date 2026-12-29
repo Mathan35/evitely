@@ -22,6 +22,15 @@ echo "==> Pull latest"
 git fetch origin
 git reset --hard origin/main
 
+echo "==> PHP packages"
+COMPOSER_BIN="composer"
+if command -v composer2 >/dev/null 2>&1; then
+  COMPOSER_BIN="composer2"
+fi
+# ext-sodium may be off on Hostinger; see setup-on-server.sh.
+"$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction --ignore-platform-req=ext-sodium \
+  || echo "WARNING: composer install failed; country lookup stays off until it succeeds."
+
 echo "==> Storage link + optimize"
 php artisan storage:link --force || true
 php artisan migrate --force --no-interaction || true

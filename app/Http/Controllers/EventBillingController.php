@@ -50,7 +50,7 @@ class EventBillingController extends Controller
         CustomSitePackPricer $pricer,
         BillingCurrency $currencyHelper,
     ): JsonResponse {
-        $this->authorize('update', $wedding);
+        Gate::authorize('update', $wedding);
 
         $data = $request->validate([
             'starts_on' => ['required', 'date'],
@@ -59,7 +59,9 @@ class EventBillingController extends Controller
             'include_credits' => ['nullable', 'boolean'],
         ]);
 
-        $currency = $data['currency'] ?? $currencyHelper->forRequest($request, $request->user());
+        $currency = $currencyHelper->normalizeCheckoutCurrency(
+            $data['currency'] ?? $currencyHelper->forRequest($request, $request->user()),
+        );
         $includeCredits = array_key_exists('include_credits', $data)
             ? (bool) $data['include_credits']
             : false;

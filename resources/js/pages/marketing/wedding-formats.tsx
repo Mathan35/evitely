@@ -3,11 +3,13 @@ import { useState, type ReactNode } from 'react';
 import { MarketingHeader } from '@/components/marketing/marketing-header';
 import { MarketingSeoHead, type MarketingSeoPayload } from '@/components/marketing/marketing-seo-head';
 import { SiteFooter } from '@/components/marketing/site-footer';
+import { useMarketingAudience } from '@/hooks/use-marketing-audience';
+import { regionalImage } from '@/lib/regional-images';
 import { register } from '@/routes';
 
 const cards = [
     { label: 'A. Ethereal Floral', image: '/images/wedding/card-ethereal-floral.jpg', alt: 'Sage envelope and floral invitation for Olivia and Liam' },
-    { label: 'B. Modern Minimalist Luxe', image: '/images/wedding/card-modern-luxe.jpg', alt: 'Black envelope and gold invitation for Ananya and Arjun' },
+    { label: 'B. Modern Minimalist Luxe', image: '/images/wedding/card-modern-luxe.jpg', alt: 'Black envelope and gold invitation for Sophia and Daniel' },
     { label: 'C. Black Tie Gala', image: '/images/wedding/card-black-tie.jpg', alt: 'Navy envelope and save-the-date for Grace and Michael' },
 ];
 
@@ -71,18 +73,20 @@ export default function WeddingFormats({
 }
 
 export function WeddingTypeHero() {
+    const { prefers_indian: indian } = useMarketingAudience();
+
     return (
         <div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
             <div>
                 <p className="text-center text-[11px] tracking-[0.16em] text-[#8a7d6e] uppercase">1. Interactive wedding websites & links</p>
                 <Link href="/designs/weddings" className="mt-4 block">
-                    <img src="/images/wedding/hero-phones.jpg" alt="Ananya and Arjun countdown, wedding itinerary and map, and registry with guest wall" className="w-full" />
+                    <img src={regionalImage('/images/wedding/hero-phones.jpg', indian)} alt={`${indian ? 'Ananya and Arjun' : 'Sophia and Daniel'} countdown, wedding itinerary and map, and registry with guest wall`} width={1280} height={720} className="w-full" />
                 </Link>
             </div>
             <div>
                 <p className="text-center text-[11px] tracking-[0.16em] text-[#8a7d6e] uppercase">2. Classic digital cards & envelopes</p>
                 <Link href="/designs/weddings" className="mt-4 block">
-                    <img src="/images/wedding/hero-envelopes.jpg" alt="Ethereal Floral, Modern Minimalist Luxe, and Black Tie Gala envelopes" className="w-full" />
+                    <img src={regionalImage('/images/wedding/hero-envelopes.jpg', indian)} alt="Ethereal Floral, Modern Minimalist Luxe, and Black Tie Gala envelopes" width={1280} height={720} className="w-full" />
                 </Link>
             </div>
         </div>
@@ -266,11 +270,12 @@ function Phone({ children }: { children: ReactNode }) {
 function RsvpPhone({ sampleHref = '/designs/wedding' }: { sampleHref?: string }) {
     const [meal, setMeal] = useState('Herb crust salmon');
     const [guests, setGuests] = useState(1);
+    const { couple } = useMarketingAudience();
     const meals = ['Herb crust salmon', 'Truffle risotto', 'Special bag'];
 
     return (
         <Phone>
-            <p className="text-center font-serif text-sm leading-tight">The Wedding of Ananya & Arjun</p>
+            <p className="text-center font-serif text-sm leading-tight">The Wedding of {couple.bride} & {couple.groom}</p>
             <p className="mt-2 text-center text-[10px] tracking-wide text-[#8a7d6e] uppercase">Animated countdown</p>
             <p className="text-center font-serif text-2xl">54d : 12h</p>
             <Link href={sampleHref} className="mt-2 block rounded-full bg-[#c6a36a] py-1.5 text-center text-xs text-white">
@@ -319,9 +324,11 @@ function ItineraryPhone() {
 }
 
 function TravelPhone() {
+    const { couple } = useMarketingAudience();
+
     return (
         <Phone>
-            <p className="font-serif text-sm leading-tight">The Wedding Ananya & Arjun</p>
+            <p className="font-serif text-sm leading-tight">The Wedding of {couple.bride} & {couple.groom}</p>
             <p className="text-[10px] text-[#5e554c]">The Glasshouse, NY</p>
             <div className="mt-2 h-16 rounded-lg bg-[#e7efe4]" />
             <p className="mt-2 text-[11px] font-medium">Lodging codes</p>
@@ -374,7 +381,7 @@ function FamilyPhone() {
         <Phone>
             <p className="font-serif text-sm">Family groups</p>
             <ul className="mt-2 space-y-1.5 text-[11px]">
-                <li className="flex justify-between"><span>Sharma table</span><span>8 seats</span></li>
+                <li className="flex justify-between"><span>Family table</span><span>8 seats</span></li>
                 <li className="flex justify-between"><span>Iyer table</span><span>6 seats</span></li>
                 <li className="flex justify-between"><span>College friends</span><span>10 seats</span></li>
             </ul>

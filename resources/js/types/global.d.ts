@@ -1,3 +1,4 @@
+import type { MarketingAudience } from '@/hooks/use-marketing-audience';
 import type { Auth } from '@/types/auth';
 
 declare module 'react' {
@@ -49,14 +50,7 @@ declare module '@inertiajs/core' {
                 url: string;
             }>;
             siteContact?: { email: string | null; phone: string | null };
-            marketingAudience?: {
-                region: string;
-                country?: string | null;
-                prefers_indian: boolean;
-                couple: { bride: string; groom: string };
-                featured_wedding_styles: string[];
-                source?: string;
-            };
+            marketingAudience?: MarketingAudience;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

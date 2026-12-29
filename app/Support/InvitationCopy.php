@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Wedding;
 use App\Models\WeddingEvent;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 class InvitationCopy
 {
@@ -13,10 +14,15 @@ class InvitationCopy
      */
     public static function forGallery(string $slug, ?bool $prefersIndian = null): array
     {
-        $indian = $prefersIndian ?? MarketingAudience::detect()['prefers_indian'];
+        $audience = MarketingAudience::detect();
+        $indian = $prefersIndian ?? $audience['prefers_indian'];
+        $style = $audience['date_style'];
+        $date = SampleDates::for($slug);
+        $people = SampleNames::people($indian);
+        $parents = SampleNames::parents($indian);
 
         return match ($slug) {
-            'wedding' => $indian ? self::weddingGalleryIndian() : self::weddingGalleryInternational(),
+            'wedding' => self::weddingGallery($indian, $style),
             'housewarming' => [
                 'kind' => 'housewarming',
                 'blessing' => null,
@@ -27,8 +33,8 @@ class InvitationCopy
                 'event_name' => 'Housewarming Celebration',
                 'hosts' => 'Home Sweet Home',
                 'kicker' => 'Home Sweet Home!',
-                'date_label' => 'Saturday, November 28',
-                'when' => 'Saturday, November 28 · 16:00',
+                'date_label' => SampleDates::long($date, $style),
+                'when' => SampleDates::long($date, $style).' · 16:00',
                 'ceremony_time' => 'Starting at 16:00',
                 'reception_time' => null,
                 'puja_time' => null,
@@ -37,7 +43,7 @@ class InvitationCopy
                 'venue_name' => null,
                 'venue_address' => null,
                 'map_url' => null,
-                'rsvp_line' => 'RSVP by November 18 via text message',
+                'rsvp_line' => 'RSVP by '.SampleDates::short($date->subDays(10), $style).' via text message',
                 'dress_code' => 'Dress Code: Comfortable & Smart Casual',
                 'hashtag' => null,
                 'gift_note' => '🥂 The Details 🥂',
@@ -50,18 +56,18 @@ class InvitationCopy
                 'blessing' => null,
                 'headline' => "You're Invited! 🎉",
                 'headline_sub' => null,
-                'request_line' => "Please join us to celebrate Aarav's Birthday.",
-                'hosts' => 'Aarav',
+                'request_line' => "Please join us to celebrate {$people['birthday']}'s Birthday.",
+                'hosts' => $people['birthday'],
                 'kicker' => "You're Invited!",
-                'date_label' => 'Saturday, 15 November',
-                'when' => 'Saturday, 15 November · 19:00',
+                'date_label' => SampleDates::long($date, $style),
+                'when' => SampleDates::long($date, $style).' · 19:00',
                 'ceremony_time' => '19:00 (7:00 PM)',
                 'reception_time' => null,
                 'where' => 'Central Park Café, Main Street',
                 'venue_name' => 'Central Park Café',
                 'venue_address' => 'Main Street',
                 'map_url' => MapLinkFactory::url(null, null, 'Central Park Café, Main Street'),
-                'rsvp_line' => 'RSVP: By 10 November',
+                'rsvp_line' => 'RSVP: By '.SampleDates::short($date->subDays(7), $style),
                 'dress_code' => null,
                 'hashtag' => null,
                 'gift_note' => null,
@@ -74,11 +80,13 @@ class InvitationCopy
                 'blessing' => null,
                 'headline' => 'A New Adventure Begins!',
                 'headline_sub' => null,
-                'request_line' => "Let's shower Meera & Kabir.",
-                'hosts' => 'Meera & Kabir',
+                'request_line' => "Let's shower {$parents}.",
+                'hosts' => $parents,
+                'bride' => Str::before($parents, ' & '),
+                'groom' => Str::after($parents, ' & '),
                 'kicker' => 'A New Adventure Begins!',
-                'date_label' => 'Sat, Dec 12, 2026',
-                'when' => 'Saturday, December 12, 2026 · 1:00 PM',
+                'date_label' => SampleDates::long($date, $style),
+                'when' => SampleDates::long($date, $style).' · 1:00 PM',
                 'ceremony_time' => '1:00 – 4:00 PM',
                 'reception_time' => null,
                 'where' => 'The Glasshouse Cafe, 12 Brick Lane, London, UK',
@@ -101,15 +109,15 @@ class InvitationCopy
                 'request_line' => "Join us for a night of incredible music, great drinks, and amazing company at our annual Celebration of Friends.\nLet's make some unforgettable memories together!",
                 'hosts' => 'Celebration of Friends',
                 'kicker' => "You're Invited!",
-                'date_label' => 'Saturday, November 14',
-                'when' => 'Saturday, November 14 · 19:00',
+                'date_label' => SampleDates::long($date, $style),
+                'when' => SampleDates::long($date, $style).' · 19:00',
                 'ceremony_time' => 'Starting at 19:00',
                 'reception_time' => null,
                 'where' => null,
                 'venue_name' => null,
                 'venue_address' => null,
                 'map_url' => null,
-                'rsvp_line' => 'RSVP by November 7 via email',
+                'rsvp_line' => 'RSVP by '.SampleDates::short($date->subDays(7), $style).' via email',
                 'dress_code' => 'Dress Code: Festive & Elegant',
                 'hashtag' => null,
                 'gift_note' => '🍸 The Details 🍸',
@@ -122,18 +130,18 @@ class InvitationCopy
                 'blessing' => null,
                 'headline' => 'The Caps Are Off! 🎓',
                 'headline_sub' => '✨ Date & Time ✨',
-                'request_line' => "The hard work has paid off, and it is finally time to celebrate! Join us for a special evening of dinner, drinks, and dancing to honour the Graduate Class of 2026.\nLet's toast to new beginnings and bright futures!",
-                'hosts' => 'Graduate Class of 2026',
+                'request_line' => "The hard work has paid off, and it is finally time to celebrate! Join us for a special evening of dinner, drinks, and dancing to honour the Graduate Class of {$date->year}.\nLet's toast to new beginnings and bright futures!",
+                'hosts' => 'Graduate Class of '.$date->year,
                 'kicker' => 'The Caps Are Off!',
-                'date_label' => 'Saturday, November 21',
-                'when' => 'Saturday, November 21 · 18:30',
+                'date_label' => SampleDates::long($date, $style),
+                'when' => SampleDates::long($date, $style).' · 18:30',
                 'ceremony_time' => 'Starting at 18:30',
                 'reception_time' => null,
                 'where' => null,
                 'venue_name' => null,
                 'venue_address' => null,
                 'map_url' => null,
-                'rsvp_line' => 'RSVP by November 12 via the event portal',
+                'rsvp_line' => 'RSVP by '.SampleDates::short($date->subDays(9), $style).' via the event portal',
                 'dress_code' => 'Dress Code: Formal Attire',
                 'hashtag' => null,
                 'gift_note' => '🥂 The Details 🥂',
@@ -149,15 +157,15 @@ class InvitationCopy
                 'request_line' => "The countdown to the big day is officially on! Join us for cocktails, laughter, and celebration to honour the beautiful Bride-to-Be.\nLet's shower her with love before she walks down the aisle!",
                 'hosts' => 'Bride-to-Be',
                 'kicker' => 'From Miss to Mrs!',
-                'date_label' => 'Saturday, November 28',
-                'when' => 'Saturday, November 28 · 17:00',
+                'date_label' => SampleDates::long($date, $style),
+                'when' => SampleDates::long($date, $style).' · 17:00',
                 'ceremony_time' => 'Starting at 17:00',
                 'reception_time' => null,
                 'where' => null,
                 'venue_name' => null,
                 'venue_address' => null,
                 'map_url' => null,
-                'rsvp_line' => 'RSVP by November 18 via the wedding website',
+                'rsvp_line' => 'RSVP by '.SampleDates::short($date->subDays(10), $style).' via the wedding website',
                 'dress_code' => 'Dress Code: Pastel Palette / Cocktail Attire',
                 'hashtag' => null,
                 'gift_note' => '💍 The Details 💍',
@@ -173,15 +181,15 @@ class InvitationCopy
                 'request_line' => "Work hard, network harder! Drop by for refreshing drinks, gourmet appetizers, and great conversations at our Year-End Company Mixer.\nLet's unwind and celebrate the incredible efforts of our global teams.",
                 'hosts' => 'Year-End Company Mixer',
                 'kicker' => 'Connect, Collaborate, Celebrate!',
-                'date_label' => '📅 Saturday, November 28',
-                'when' => 'Saturday, November 28 · 17:30',
+                'date_label' => '📅 '.SampleDates::long($date, $style),
+                'when' => SampleDates::long($date, $style).' · 17:30',
                 'ceremony_time' => '⏰ From 17:30 onwards',
                 'reception_time' => null,
                 'where' => null,
                 'venue_name' => null,
                 'venue_address' => null,
                 'map_url' => null,
-                'rsvp_line' => 'Kindly RSVP by November 18 for guest list and security check-in.',
+                'rsvp_line' => 'Kindly RSVP by '.SampleDates::short($date->subDays(10), $style).' for guest list and security check-in.',
                 'dress_code' => null,
                 'hashtag' => null,
                 'gift_note' => null,
@@ -194,27 +202,53 @@ class InvitationCopy
                 'blessing' => null,
                 'headline' => "You're Invited!",
                 'headline_sub' => null,
-                'request_line' => "Come as you are. Share a table, a toast, and an evening that belongs to everyone in the room.\nNeel hosts The Gathering — an open night for friends, collaborators, and anyone who wants a seat.",
+                'request_line' => "Come as you are. Share a table, a toast, and an evening that belongs to everyone in the room.\n{$people['custom']} hosts The Gathering — an open night for friends, collaborators, and anyone who wants a seat.",
                 'hosts' => 'The Gathering',
                 'kicker' => 'You are invited',
-                'date_label' => '📅 Saturday, 14 November 2026',
-                'when' => 'Saturday, 14 November 2026 · Evening',
+                'date_label' => '📅 '.SampleDates::long($date, $style),
+                'when' => SampleDates::long($date, $style).' · Evening',
                 'ceremony_time' => '⏰ Evening',
                 'reception_time' => null,
-                'where' => 'Shore Lights, Malibu',
+                'where' => $indian ? 'Shore Lights, Kochi' : 'Shore Lights, Malibu',
                 'venue_name' => 'Shore Lights',
-                'venue_address' => 'Malibu',
-                'map_url' => MapLinkFactory::url(null, null, 'Shore Lights, Malibu'),
-                'rsvp_line' => 'Kindly RSVP by November 7 so we can save your place.',
+                'venue_address' => $indian ? 'Kochi' : 'Malibu',
+                'map_url' => MapLinkFactory::url(null, null, $indian ? 'Shore Lights, Kochi' : 'Shore Lights, Malibu'),
+                'rsvp_line' => 'Kindly RSVP by '.SampleDates::short($date->subDays(7), $style).' so we can save your place.',
                 'dress_code' => 'Dress Code: Come as you are',
                 'hashtag' => null,
                 'gift_note' => '✨ The Details ✨',
-                'hosted_by' => 'Morgan',
+                'hosted_by' => $people['custom'],
                 'contact' => null,
                 'compliments' => "We can't wait to see you.",
             ],
             default => [],
         };
+    }
+
+    /**
+     * Defaults for a host's own invitation. Decorative wording stays, but anything
+     * that names a sample person, event, date or time is neutral or left out, so
+     * guests never read a detail the host did not write.
+     *
+     * @return array<string, mixed>
+     */
+    private static function neutralDefaults(string $slug): array
+    {
+        return array_replace(self::forGallery($slug, true), [
+            'request_line' => match ($slug) {
+                'birthday' => 'Please join us to celebrate.',
+                'baby-shower' => "Let's shower the parents-to-be with love.",
+                'party' => "Join us for a night of incredible music, great drinks, and amazing company.\nLet's make some unforgettable memories together!",
+                'graduation' => "The hard work has paid off, and it is finally time to celebrate!\nLet's toast to new beginnings and bright futures!",
+                'corporate' => 'Join us for good conversations and great company.',
+                'custom' => 'Come as you are. Share a table, a toast, and an evening that belongs to everyone in the room.',
+                default => self::forGallery($slug, true)['request_line'] ?? null,
+            },
+            'hosted_by' => null,
+            'rsvp_line' => 'Kindly RSVP',
+            'ceremony_time' => null,
+            'reception_time' => null,
+        ]);
     }
 
     /**
@@ -227,7 +261,7 @@ class InvitationCopy
         $occasion = DesignGallery::occasion($rawSlug);
         $slug = is_array($occasion) ? (string) ($occasion['slug'] ?? 'wedding') : 'wedding';
         $isHousewarming = $slug === 'housewarming';
-        $defaults = self::forGallery($slug);
+        $defaults = self::neutralDefaults($slug);
         $details = is_array($wedding->setting?->details) ? $wedding->setting->details : [];
         $date = $wedding->starts_on;
         $venueName = filled($wedding->venue_name) ? $wedding->venue_name : null;
@@ -391,19 +425,21 @@ class InvitationCopy
     /**
      * @return array<string, mixed>
      */
-    /**
-     * @return array{date_label: string, when: string, rsvp_line: string}
-     */
-    private static function weddingGalleryDates(): array
+    private static function weddingGallery(bool $indian, string $style): array
     {
-        $date = MarketingDemos::upcomingDate();
-        $label = $date->format('l, F j, Y');
+        $date = SampleDates::for('wedding');
+        $label = SampleDates::long($date, $style);
+        ['bride' => $bride, 'groom' => $groom] = SampleNames::couple($indian ? 'in' : 'us');
 
         return [
             'date_label' => $label,
             'when' => $label,
-            'rsvp_line' => 'RSVP by '.$date->subDays(42)->format('F jS, Y'),
-        ];
+            'rsvp_line' => 'RSVP by '.SampleDates::short($date->subDays(42), $style),
+            'bride' => $bride,
+            'groom' => $groom,
+            'hosts' => "{$bride} & {$groom}",
+            'contact' => 'rsvp@'.strtolower("{$bride}and{$groom}").'.com',
+        ] + ($indian ? self::weddingGalleryIndian() : self::weddingGalleryInternational());
     }
 
     /**
@@ -411,15 +447,12 @@ class InvitationCopy
      */
     private static function weddingGalleryIndian(): array
     {
-        return self::weddingGalleryDates() + [
+        return [
             'kind' => 'wedding',
             'blessing' => 'Together with their families',
             'request_line' => "request the pleasure of your company\nat their wedding celebration",
             'headline' => null,
             'headline_sub' => null,
-            'bride' => 'Ananya',
-            'groom' => 'Arjun',
-            'hosts' => 'Ananya & Arjun',
             'kicker' => 'Together with their families',
             'ceremony_time' => 'at 4:00 PM',
             'reception_time' => 'Reception to follow',
@@ -432,7 +465,6 @@ class InvitationCopy
             'gift_note' => null,
             'compliments' => null,
             'hosted_by' => null,
-            'contact' => 'rsvp@ananyaandarjun.com',
         ];
     }
 
@@ -441,15 +473,12 @@ class InvitationCopy
      */
     private static function weddingGalleryInternational(): array
     {
-        return self::weddingGalleryDates() + [
+        return [
             'kind' => 'wedding',
             'blessing' => 'Together with their families',
             'request_line' => "request the pleasure of your company\nat their wedding celebration",
             'headline' => null,
             'headline_sub' => null,
-            'bride' => 'Emma',
-            'groom' => 'Alexander',
-            'hosts' => 'Emma & Alexander',
             'kicker' => 'Together with their families',
             'ceremony_time' => 'at 4:00 PM',
             'reception_time' => 'Reception to follow',
@@ -462,7 +491,6 @@ class InvitationCopy
             'gift_note' => null,
             'compliments' => null,
             'hosted_by' => null,
-            'contact' => 'rsvp@emmaandalexander.com',
         ];
     }
 }

@@ -193,19 +193,17 @@ export function liveContentFromGalleryDesign(design?: GalleryDesign | null): Pre
 export function mergeWeddingWithTemplateSeed<T extends Record<string, unknown>>(
     current: T,
     seed: TemplateSeed,
-    emptyValues: string[] = ['', 'Sophia', 'Daniel', 'Emma', 'Alexander', 'Ananya', 'Arjun', 'Guest', 'Host', 'Partner'],
 ): T {
     const next = { ...current };
 
     const fill = (key: keyof T & string, value: string) => {
         const existing = String(next[key] ?? '').trim();
-        if ((!existing || emptyValues.includes(existing)) && value) {
+        if (!existing && value) {
             (next as Record<string, unknown>)[key] = value;
         }
     };
 
-    fill('bride_name', seed.bride_name);
-    fill('groom_name', seed.groom_name);
+    // Names are never seeded: a partner the host cleared must stay cleared.
     fill('headline', seed.headline);
     fill('story', seed.story);
     fill('host_message', seed.host_message);

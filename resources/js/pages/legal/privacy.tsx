@@ -31,6 +31,16 @@ export default function Privacy({
                     <li>To send transactional email or optional automated messages you enable.</li>
                     <li>To improve reliability, prevent abuse, and support billing.</li>
                 </ul>
+                <h2>Your approximate country</h2>
+                <p>
+                    We use your IP address to work out which country you are visiting from, so we can show suitable
+                    examples, date formats, and price estimates. The lookup runs on our own server using a database from{' '}
+                    <a href="https://db-ip.com" target="_blank" rel="noopener" className="underline underline-offset-2">
+                        DB-IP
+                    </a>
+                    . We do not send your IP address to them, and we do not store the result. You can choose a different
+                    region at any time in the footer.
+                </p>
                 <h2>Sharing</h2>
                 <p>
                     We share data with infrastructure and delivery providers you rely on to use the product (hosting,

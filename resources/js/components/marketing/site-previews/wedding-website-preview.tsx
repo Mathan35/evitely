@@ -149,7 +149,7 @@ export function WeddingWebsitePreview({
     // Real RSVP whenever this event has a public slug (invite URL + owner View site).
     const isLive = Boolean(wedding?.slug);
     const audience = useMarketingAudience();
-    const audienceSample = useMemo(() => weddingSampleForAudience(audience), [audience]);
+    const audienceSample = useMemo(() => weddingSampleForAudience(audience, Boolean(wedding)), [audience, wedding]);
     const copy = useMemo(() => resolveLiveSiteCopy(live), [live]);
     const sample = useMemo(() => {
         const hosts = previewHostsFromSample(design.sample);

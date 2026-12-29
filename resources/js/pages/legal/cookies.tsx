@@ -24,6 +24,11 @@ export default function Cookies({
                     <li>Appearance / sidebar preferences.</li>
                     <li>Cookie-consent choice (so we do not ask again every visit).</li>
                 </ul>
+                <h2>Region</h2>
+                <p>
+                    If you pick a region in the footer or menu, we save it in a cookie called marketing_audience for 30
+                    days so the site keeps showing that version. Choosing Automatic removes it.
+                </p>
                 <h2>Invitation analytics</h2>
                 <p>
                     Public invitation pages may set a first-party visitor cookie (or similar) so view counts stay

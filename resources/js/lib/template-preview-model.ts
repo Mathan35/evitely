@@ -87,12 +87,21 @@ export type TemplatePreviewModel = {
     date_label: string;
 };
 
-export const DEFAULT_TEMPLATE_GUESTS: TemplateGuestItem[] = [
-    { id: 'g1', name: 'Amira Shah', party: '2 guests', status: 'Attending' },
-    { id: 'g2', name: 'Rohan Iyer', party: '1 guest', status: 'Attending' },
-    { id: 'g3', name: 'Kavya & Rohit', party: '2 guests', status: 'Attending' },
-    { id: 'g4', name: 'Priya Nair', party: '3 guests', status: 'Regrets' },
-];
+/** Guest list shown in marketing previews. A host's own site only lists guests the host added. */
+export function sampleTemplateGuests(names?: string[]): TemplateGuestItem[] {
+    const [first, second, third, fourth] = names?.length === 4 ? names : ['Guest one', 'Guest two', 'Guest three', 'Guest four'];
+
+    return [
+        { id: 'g1', name: first, party: '2 guests', status: 'Attending' },
+        { id: 'g2', name: second, party: '1 guest', status: 'Attending' },
+        { id: 'g3', name: third, party: '2 guests', status: 'Attending' },
+        { id: 'g4', name: fourth, party: '3 guests', status: 'Regrets' },
+    ];
+}
+
+/** Sample values the editor used to save into real events. Never show them to guests. */
+const LEGACY_SAMPLE_GUESTS = new Set(['Amira Shah', 'Rohan Iyer', 'Kavya & Rohit', 'Priya Nair']);
+const LEGACY_SAMPLE_PHONE = '+1 (555) 014-2218';
 
 export const MUSIC_LIBRARY = [
     { id: 'ceremony-ambient', label: 'Ceremony ambient', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
@@ -167,13 +176,7 @@ export function buildTemplatePreviewModel(
         is_public?: boolean | null;
         sort_order?: number | null;
     }> | null,
-    /**
-     * When false (live published site), never invent sample guests, phone, or schedule.
-     * Editor / marketing previews keep fillSamples true so empty templates still look designed.
-     */
-    options?: { fillSamples?: boolean },
 ): TemplatePreviewModel {
-    const fillSamples = options?.fillSamples !== false;
     const slug = resolveOccasionSlugFromDesign(design, occasionSlug);
     const styleKey = design?.style_key || occasionStyleKeys(slug)[0] || 'glasshouse';
     const theme = occasionThemeSlice(slug, styleKey);
@@ -227,11 +230,9 @@ export function buildTemplatePreviewModel(
         : fromEvents.length > 0
           ? fromEvents
           : parseJson<TemplateScheduleItem[]>(details.schedule_json, theme.schedule);
-    // Empty array is intentional (hide showcase). Only fall back to samples when unset.
     const guestsJsonRaw = typeof details.guests_json === 'string' ? details.guests_json.trim() : '';
-    const savedGuests = guestsJsonRaw
-        ? withGuestIds(parseJson<TemplateGuestItem[]>(guestsJsonRaw, []))
-        : null;
+    const parsedGuests = guestsJsonRaw ? withGuestIds(parseJson<TemplateGuestItem[]>(guestsJsonRaw, [])) : [];
+    const guests = parsedGuests.every((guest) => LEGACY_SAMPLE_GUESTS.has(guest.name)) ? [] : parsedGuests;
 
     const venue = (details.venue_name || seed.venue_name || theme.venue || '').trim();
     const city = (details.city_override || seed.city || theme.city || '').trim();
@@ -290,7 +291,7 @@ export function buildTemplatePreviewModel(
     return {
         kicker: (details.kicker_override || seed.headline || sample?.kicker || '').trim(),
         hero_message: (savedHero ?? message).trim(),
-        event_line: (details.event_line || sample?.date_label || theme.dateLabel || '').trim(),
+        event_line: (details.event_line || '').trim(),
         story_eyebrow: (details.story_eyebrow || theme.storyEyebrow).trim(),
         story_heading: (details.story_heading || theme.storyHeading).trim(),
         story_body: (savedStory ?? message).trim(),
@@ -303,10 +304,7 @@ export function buildTemplatePreviewModel(
         ).trim(),
         contact_phone: (() => {
             const raw = (details.contact || details.contact_phone || details.rsvp_phone || '').trim();
-            if (!raw || raw.includes('@')) {
-                return fillSamples ? '+1 (555) 014-2218' : '';
-            }
-            return raw;
+            return raw.includes('@') || raw === LEGACY_SAMPLE_PHONE ? '' : raw;
         })(),
         hero_image: pickMediaUrl(details.hero_image, slug, defaultHero),
         hero_blur: (() => {
@@ -330,15 +328,14 @@ export function buildTemplatePreviewModel(
         city,
         ceremony,
         reception,
-        schedule:
-            savedSchedule.length > 0 ? savedSchedule : fillSamples ? theme.schedule : [],
-        gallery: savedGallery.length > 0 ? savedGallery : fillSamples ? galleryDefaults : [],
-        guests: savedGuests ?? (fillSamples ? DEFAULT_TEMPLATE_GUESTS : []),
+        schedule: savedSchedule,
+        gallery: savedGallery,
+        guests,
         custom_texts: parseJson<CustomSiteText[]>(details.custom_texts_json, []).filter(
             (item) => item && typeof item.id === 'string' && typeof item.text === 'string',
         ),
-        wedding_date: (details.wedding_date_override || theme.date || '').trim(),
-        date_label: (details.date_label || sample?.date_label || theme.dateLabel || '').trim(),
+        wedding_date: (details.wedding_date_override || '').trim(),
+        date_label: (details.date_label || sample?.date_label || '').trim(),
     };
 }
 

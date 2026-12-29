@@ -1,6 +1,5 @@
 import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
 import type { CoreSiteExtrasContent } from '@/lib/core-site-sections';
-import { localizeSampleCouple } from '@/lib/sample-names';
 import type { SectionNote, ToggleableSiteSection } from '@/lib/site-section-visibility';
 import type {
     CustomSiteText,
@@ -285,7 +284,6 @@ export function mergePreviewLive(
 
 export function buildPreviewLiveFromForm(input: {
     locale?: string | null;
-    country?: string | null;
     bride_name: string;
     groom_name: string;
     bride_display_name?: string | null;
@@ -359,8 +357,7 @@ export function buildPreviewLiveFromForm(input: {
     const groom = displayIsNotHost
         ? groomPrimary
         : (groomDisplay && groomDisplay !== groomPrimary ? groomDisplay : groomPrimary) || groomDisplay;
-    const localizedCouple = localizeSampleCouple(bride, groom, input.country);
-    const host = localizedCouple.bride || localizedCouple.groom;
+    const host = bride || groom;
     // Empty strings must win over gallery sample names in mergePreviewLive
     // (cleared partner / co-host should not reappear on the intro).
     const date = input.wedding_date?.trim() || undefined;
@@ -399,10 +396,10 @@ export function buildPreviewLiveFromForm(input: {
 
     return {
         locale: present(input.locale) || undefined,
-        bride: localizedCouple.bride,
-        groom: localizedCouple.groom,
+        bride,
+        groom,
         host,
-        company: localizedCouple.groom || localizedCouple.bride,
+        company: groom || bride,
         kicker: present(input.headline),
         message: sharedMessage || undefined,
         heroMessage: present(input.heroMessage),

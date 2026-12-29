@@ -21,6 +21,12 @@ Schedule::command('rsvp:remind')->dailyAt('09:00');
 // Keep the dedicated demo invites dated in the future.
 Schedule::command('marketing:prepare-demos')->dailyAt('03:15')->withoutOverlapping();
 
+// New country file each month; a failed run keeps the current one.
+Schedule::command('geoip:update')
+    ->monthlyOn(3, '04:10')
+    ->withoutOverlapping()
+    ->when(fn (): bool => (bool) config('geoip.enabled'));
+
 $digestHour = max(0, min(23, (int) config('platform.host_digest_hour', 8)));
 Schedule::command('host:digest')
     ->dailyAt(sprintf('%02d:00', $digestHour))

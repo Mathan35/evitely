@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { BrandMark } from '@/components/brand-mark';
 import { InstallAppButton } from '@/components/install-app-button';
 import { ContactLines, type SiteContact } from '@/components/marketing/contact-lines';
+import { RegionSwitcher } from '@/components/marketing/region-switcher';
 
 const eventTypes: Array<[string, string]> = [
     ['/designs/wedding', 'Wedding'],
@@ -114,9 +115,22 @@ export function SiteFooter() {
                     ) : null}
                 </div>
             </div>
-            <p className="border-t border-white/10 px-4 py-4 text-center text-xs text-[#f6f1e8]/50">
-                © 2026 Invidora. All rights reserved.
-            </p>
+            <div className="border-t border-white/10">
+                <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-4 text-xs text-[#f6f1e8]/60 sm:flex-row sm:justify-between">
+                    <p>© 2026 Invidora. All rights reserved.</p>
+                    <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-4">
+                        <a
+                            href="https://db-ip.com"
+                            target="_blank"
+                            rel="noopener"
+                            className="underline-offset-2 hover:text-[#f6f1e8] hover:underline"
+                        >
+                            IP Geolocation by DB-IP
+                        </a>
+                        <RegionSwitcher selectClassName="border-white/20 bg-white/5 text-[#f6f1e8]" />
+                    </div>
+                </div>
+            </div>
         </footer>
     );
 }

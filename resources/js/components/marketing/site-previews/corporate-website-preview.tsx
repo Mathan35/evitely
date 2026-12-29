@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import { useOccasionSample } from '@/hooks/use-marketing-audience';
 import { CalendarPlus, Download, MapPin, MessageCircle, Phone, Share2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import {
@@ -111,9 +112,10 @@ export function CorporateWebsitePreview({
                 galleryIntro: 'A sample of the program — tap any frame to open it.'}),
         [live],
     );
+    const baseSample = useOccasionSample('corporate', CORPORATE_SAMPLE, Boolean(wedding));
     const sample = useMemo(
         () => ({
-            ...CORPORATE_SAMPLE,
+            ...baseSample,
             ...(live?.company ? { company: live.company } : live?.host ? { company: live.host } : {}),
             ...(live?.kicker ? { kicker: live.kicker } : {}),
             ...(live?.message ? { message: live.message } : {}),
@@ -123,7 +125,7 @@ export function CorporateWebsitePreview({
             ...(live?.date ? { date: live.date } : {}),
             ...(live?.dateLabel ? { dateLabel: live.dateLabel } : {}),
             ...(live?.dateShort ? { dateShort: live.dateShort } : {})}),
-        [live],
+        [baseSample, live],
     );
     
     const baseTheme = corporateSiteTheme(design.style_key);

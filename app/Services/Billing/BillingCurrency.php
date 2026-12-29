@@ -3,6 +3,7 @@
 namespace App\Services\Billing;
 
 use App\Models\User;
+use App\Support\MarketingAudience;
 use Illuminate\Http\Request;
 
 class BillingCurrency
@@ -27,9 +28,8 @@ class BillingCurrency
         }
 
         $country = strtoupper(trim((string) (
-            $request->header('CF-IPCountry')
-            ?: $request->header('X-Vercel-IP-Country')
-            ?: $request->header('X-Country-Code')
+            // Location only: choosing the International version must not change the charge currency.
+            MarketingAudience::detect($request)['geo_country']
             ?: $user?->billing_region
             ?: ''
         )));

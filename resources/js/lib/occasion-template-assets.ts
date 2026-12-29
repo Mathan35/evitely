@@ -5,7 +5,6 @@ import {
     babyShowerSiteTheme,
 } from '@/components/marketing/site-previews/baby-shower-site-themes';
 import {
-    BIRTHDAY_SAMPLE,
     BIRTHDAY_STYLE_KEYS,
     birthdayGalleryPhotos,
     birthdayHeroSrc,
@@ -282,8 +281,6 @@ export function occasionThemeSlice(slug: OccasionSlug, styleKey: string): Occasi
             space: theme.space,
             secondarySpace: theme.afterparty,
             schedule: theme.schedule,
-            date: BIRTHDAY_SAMPLE.date,
-            dateLabel: BIRTHDAY_SAMPLE.dateLabel,
             ...copy,
         };
     }
@@ -379,8 +376,6 @@ export function occasionThemeSlice(slug: OccasionSlug, styleKey: string): Occasi
         space: theme.ceremony,
         secondarySpace: theme.reception,
         schedule: theme.schedule,
-        date: theme.date,
-        dateLabel: theme.dateLabel,
         ...copy,
     };
 }

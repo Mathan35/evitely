@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Languages, Link2, MessageCircle, QrCode, Sparkles, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useMarketingAudience } from '@/hooks/use-marketing-audience';
 import { cn } from '@/lib/utils';
 
 type HostEdgeBeat = {
@@ -137,10 +138,11 @@ function HostEdgeCard({ beat }: { beat: HostEdgeBeat }) {
 }
 
 function PersonalLinksVisual() {
+    const { guests } = useMarketingAudience();
     const rows = [
-        { name: 'Meera Iyer', state: 'Opened · RSVP yes', tone: 'ok' as const },
-        { name: 'Kabir Shah', state: 'Sent · waiting', tone: 'wait' as const },
-        { name: 'Ananya Rao', state: 'Opened · maybe', tone: 'mid' as const },
+        { name: guests?.[0] ?? 'Meera Iyer', state: 'Opened · RSVP yes', tone: 'ok' as const },
+        { name: guests?.[1] ?? 'Kabir Shah', state: 'Sent · waiting', tone: 'wait' as const },
+        { name: guests?.[2] ?? 'Ananya Rao', state: 'Opened · maybe', tone: 'mid' as const },
     ];
 
     return (

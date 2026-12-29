@@ -45,6 +45,7 @@ use Laravel\Fortify\Features;
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
+Route::post('region', \App\Http\Controllers\RegionController::class)->middleware('throttle:30,1')->name('region.update');
 
 // Public uploads (heroes, gallery, covers). Explicit so production never depends on
 // Laravel ServeFile binding the private disk when routes/config are cached.

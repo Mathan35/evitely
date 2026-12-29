@@ -11,17 +11,6 @@ export const WEDDING_SAMPLE = {
     dateShort: 'Reception · 12 September 2026',
 } as const;
 
-export const WEDDING_SAMPLE_INTL = {
-    kicker: 'Together with their Families',
-    groom: 'Alexander',
-    bride: 'Emma',
-    message: 'Together with our families, we invite you to celebrate the beginning of our forever.',
-    eventLine: 'Reception · 8 August 2026',
-    date: '2026-08-08',
-    dateLabel: 'Saturday, 8 August 2026',
-    dateShort: 'Reception · 8 August 2026',
-} as const;
-
 export function weddingHeroSrc(styleKey: string, device: 'mobile' | 'desktop'): string {
     const file = device === 'desktop' ? `${styleKey}-hero-desktop.jpg` : `${styleKey}-hero-mobile.jpg`;
 
@@ -671,17 +660,10 @@ export function weddingSiteTheme(
 ): WeddingSiteTheme {
     const theme = themes[styleKey] ?? themes.glasshouse;
 
-    // Western styles keep their own couple names when the visitor is international —
-    // Indian marketing still uses the shared Ananya & Arjun sample pair.
-    const useThemeCouple =
-        sample.bride === WEDDING_SAMPLE_INTL.bride &&
-        sample.groom === WEDDING_SAMPLE_INTL.groom &&
-        Boolean(theme.bride && theme.groom);
-
     return {
         ...theme,
-        bride: useThemeCouple ? theme.bride : sample.bride,
-        groom: useThemeCouple ? theme.groom : sample.groom,
+        bride: sample.bride,
+        groom: sample.groom,
         date: sample.date ?? WEDDING_SAMPLE.date,
         dateLabel: sample.dateLabel ?? WEDDING_SAMPLE.dateLabel,
         dateShort: sample.dateShort ?? WEDDING_SAMPLE.dateShort,

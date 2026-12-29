@@ -5,15 +5,14 @@ import { usePreviewLive } from '@/components/marketing/site-previews/preview-liv
 import { SiteSectionChrome } from '@/components/marketing/site-previews/site-section-chrome';
 import { SiteSectionGate } from '@/components/marketing/site-previews/site-section-note';
 import { useInvitationCopy } from '@/hooks/use-invitation-copy';
-import {
-    DEFAULT_TEMPLATE_GUESTS,
-    type TemplateGuestItem,
-} from '@/lib/template-preview-model';
+import { useMarketingAudience } from '@/hooks/use-marketing-audience';
+import { sampleTemplateGuests, type TemplateGuestItem } from '@/lib/template-preview-model';
 import { cn } from '@/lib/utils';
 
 /** Prefer editor/live showcase guests; fall back to samples only when unset. */
 export function resolveLiveGuests(
     liveGuests: TemplateGuestItem[] | null | undefined,
+    sampleNames?: string[],
 ): TemplateGuestItem[] {
     if (Array.isArray(liveGuests)) {
         return liveGuests.map((guest, index) => ({
@@ -24,20 +23,21 @@ export function resolveLiveGuests(
         }));
     }
 
-    return DEFAULT_TEMPLATE_GUESTS.map((guest) => ({ ...guest }));
+    return sampleTemplateGuests(sampleNames);
 }
 
 export function useLiveShowcaseGuests(): TemplateGuestItem[] {
     const live = usePreviewLive();
+    const { guests: sampleNames } = useMarketingAudience();
     const fingerprint = Array.isArray(live?.guests)
         ? live.guests.map((guest) => `${guest.id}|${guest.name}|${guest.party}|${guest.status}`).join('||')
         : 'unset';
 
     return useMemo(
-        () => resolveLiveGuests(live?.guests),
+        () => resolveLiveGuests(live?.guests, sampleNames),
         // Fingerprint so add / edit / remove always re-renders.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [fingerprint],
+        [fingerprint, sampleNames],
     );
 }
 

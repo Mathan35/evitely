@@ -33,5 +33,6 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="TRANSLATION_DRIVER" value="fake"/>
+        <env name="GEOIP_ENABLED" value="false"/>
     </php>
 </phpunit>

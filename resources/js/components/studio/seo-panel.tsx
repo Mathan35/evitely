@@ -30,7 +30,7 @@ export function SeoPanel({
                     value={title}
                     maxLength={70}
                     onChange={(event) => onTitle(event.target.value)}
-                    placeholder={fallbackTitle || 'Priya & Arun · Wedding'}
+                    placeholder={fallbackTitle || 'Your names · Wedding'}
                 />
             </EditorField>
 

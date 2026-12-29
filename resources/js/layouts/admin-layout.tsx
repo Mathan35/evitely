@@ -6,6 +6,7 @@ import {
     CreditCard,
     Gauge,
     Gift,
+    Globe,
     LayoutDashboard,
     LifeBuoy,
     ListTree,
@@ -45,6 +46,7 @@ const NAV = [
     { href: '/admin/queues', label: 'Queues & Logs', icon: ScrollText },
     { href: '/admin/analytics', label: 'Analytics', icon: Activity },
     { href: '/admin/catalog', label: 'Catalog', icon: BookOpen },
+    { href: '/admin/visitor-country', label: 'Visitor country', icon: Globe },
     { href: '/admin/audit', label: 'Audit', icon: ListTree },
 ] as const;
 

@@ -476,9 +476,9 @@ export function ContentTemplatePanel({
                         {(
                             [
                                 ['dress_code', 'Dress code', 'Festive formal'],
-                                ['hashtag', 'Hashtag', '#PriyaAndArun'],
+                                ['hashtag', 'Hashtag', '#YourHashtag'],
                                 ['rsvp_line', 'RSVP line', 'Kindly reply by…'],
-                                ['rsvp_phone', 'RSVP phone', '+91…'],
+                                ['rsvp_phone', 'RSVP phone', 'With country code'],
                                 ['gift_note', 'Gift note', 'Your presence is enough'],
                                 ['hosted_by', 'Hosted by', 'With love from…'],
                                 ['compliments', 'Compliments', 'Together with their families'],
@@ -2623,7 +2623,7 @@ function IntroStyleThumb({
             return buildInvitationIntroContent({
                 eventSlug: slug,
                 eventTitle,
-                hosts: initials.includes('&') ? initials.replace(/\s+/g, ' ') : 'Ananya & Arjun',
+                hosts: initials.includes('&') ? initials.replace(/\s+/g, ' ') : 'Partner & Partner',
                 paper,
                 ink,
                 seal,
@@ -2932,7 +2932,7 @@ export function IntroStylePanel({
     const activeId = resolveIntroStyleId(introStyle);
     const [previewId, setPreviewId] = useState<IntroStyleId | null>(null);
     const initials = useMemo(() => {
-        const parts = (hosts || 'Ananya & Arjun')
+        const parts = (hosts || 'Partner & Partner')
             .split(/\s*&\s*|\s+and\s+/i)
             .map((part) => part.trim())
             .filter(Boolean);

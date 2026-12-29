@@ -206,7 +206,8 @@ class WeddingController extends Controller
                 'site_surface' => '',
                 'request_line' => trim((string) ($sample['request_line'] ?? '')) ?: null,
                 'message' => trim((string) ($sample['message'] ?? $sample['request_line'] ?? '')) ?: null,
-                'rsvp_line' => trim((string) ($sample['rsvp_line'] ?? '')) ?: null,
+                // The sample's reply-by date and contact address belong to nobody's real event.
+                'rsvp_line' => trim((string) ($sample['rsvp_line'] ?? '')) !== '' ? 'Kindly RSVP' : null,
                 'dress_code' => trim((string) ($sample['dress_code'] ?? '')) ?: null,
                 'event_name' => trim((string) ($sample['event_name'] ?? '')) ?: null,
                 'blessing' => trim((string) ($sample['blessing'] ?? '')) ?: null,
@@ -216,7 +217,6 @@ class WeddingController extends Controller
                 'gift_note' => trim((string) ($sample['gift_note'] ?? '')) ?: null,
                 'compliments' => trim((string) ($sample['compliments'] ?? '')) ?: null,
                 'hosted_by' => trim((string) ($sample['hosted_by'] ?? '')) ?: null,
-                'contact' => trim((string) ($sample['contact'] ?? '')) ?: null,
             ], static fn ($value): bool => $value !== null && $value !== ''),
             'card_template' => $cardTemplate !== '' ? $cardTemplate : null,
             'card_format' => $request->string('card_format')->toString() ?: 'portrait',
@@ -412,7 +412,8 @@ class WeddingController extends Controller
         return Inertia::render('weddings/edit', [
             'wedding' => $pages->owner($wedding),
             'gallerySlug' => $previewSlug,
-            'galleryDesign' => $isLink ? $design : null,
+            // This event's own details as fallbacks, so saving never stores sample people or dates.
+            'galleryDesign' => WeddingGalleryPresentation::linkTemplate($wedding)['design'],
             'invitationCard' => null,
             'galleryCards' => [],
             'userCards' => $userCards,

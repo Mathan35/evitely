@@ -4,6 +4,8 @@ import { BrandMark } from '@/components/brand-mark';
 import { AuthPanelSkeleton } from '@/components/page-skeletons';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { skeletonShell, useInertiaNavigating } from '@/hooks/use-inertia-navigating';
+import { useMarketingAudience } from '@/hooks/use-marketing-audience';
+import { regionalImage } from '@/lib/regional-images';
 import { cn } from '@/lib/utils';
 import type { AuthLayoutProps } from '@/types';
 import { home } from '@/routes';
@@ -50,6 +52,8 @@ export default function AuthSimpleLayout({
     title,
     description,
 }: AuthLayoutProps) {
+    const { prefers_indian: indian } = useMarketingAudience();
+
     return (
         <div className="min-h-svh bg-background text-foreground">
             <header className="sticky top-0 z-40 border-b border-zinc-950/8 bg-background/90 shadow-[0_1px_0_rgba(255,255,255,0.6)_inset] backdrop-blur-xl">
@@ -84,13 +88,13 @@ export default function AuthSimpleLayout({
                     <span className="mx-auto mt-5 block h-px w-20 bg-[#c6a36a]" />
                     <div className="mt-8 grid grid-cols-2 gap-4">
                         <figure className="invite-rise">
-                            <img src="/images/wedding/hero-phones.jpg" alt="Interactive invitation websites on three phones" className="w-full" />
+                            <img src={regionalImage('/images/wedding/hero-phones.jpg', indian)} alt="Interactive invitation websites on three phones" width={1280} height={720} className="w-full" />
                             <figcaption className="mt-2 text-center text-[11px] tracking-[0.14em] text-[#8a7d6e] uppercase">
                                 Interactive websites & links
                             </figcaption>
                         </figure>
                         <figure className="invite-rise" style={{ animationDelay: '80ms' }}>
-                            <img src="/images/wedding/hero-envelopes.jpg" alt="Digital wedding cards and envelopes" className="w-full" />
+                            <img src={regionalImage('/images/wedding/hero-envelopes.jpg', indian)} alt="Digital wedding cards and envelopes" width={1280} height={720} className="w-full" />
                             <figcaption className="mt-2 text-center text-[11px] tracking-[0.14em] text-[#8a7d6e] uppercase">
                                 Classic cards & envelopes
                             </figcaption>

@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\QueueController;
 use App\Http\Controllers\Admin\SiteSettingsController;
 use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\VisitorCountryController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
@@ -105,6 +106,8 @@ Route::middleware(['auth', 'platform.admin'])
         Route::post('site/social', [SiteSettingsController::class, 'updateSocial'])
             ->middleware('throttle:30,1')
             ->name('site.social.update');
+
+        Route::get('visitor-country', VisitorCountryController::class)->name('visitor-country');
 
         Route::get('audit', [AuditLogController::class, 'index'])->name('audit.index');
 
