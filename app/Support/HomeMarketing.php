@@ -2,13 +2,21 @@
 
 namespace App\Support;
 
-use App\Enums\WeddingStatus;
 use App\Models\Wedding;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class HomeMarketing
 {
+    private const CACHE_PREFIX = 'home.marketing.payload.v16.';
+
+    public static function flushCache(): void
+    {
+        foreach ([MarketingAudience::REGION_IN, MarketingAudience::REGION_INTL] as $region) {
+            Cache::forget(self::CACHE_PREFIX.$region);
+        }
+    }
+
     /**
      * Curated home-page payload: gallery strip, live samples, pricing, FAQ.
      *
@@ -24,7 +32,7 @@ class HomeMarketing
         $audience ??= MarketingAudience::detect();
         $region = (string) ($audience['region'] ?? MarketingAudience::REGION_IN);
 
-        return Cache::remember('home.marketing.payload.v15.'.$region, 120, static function () use ($audience): array {
+        return Cache::remember(self::CACHE_PREFIX.$region, 120, static function () use ($audience): array {
             return [
                 'designs' => self::designStrip($audience),
                 'samples' => self::samples($audience),
@@ -196,8 +204,8 @@ class HomeMarketing
     }
 
     /**
-     * Prefer live published guest sites; fall back to catalog site designs so home
-     * always shows site samples alongside the Black Tie card.
+     * Show only the dedicated studio demos (marketing:prepare-demos); fall back to
+     * catalog site designs so home never exposes a customer's guest site.
      *
      * @return list<array<string, mixed>>
      */
@@ -207,44 +215,21 @@ class HomeMarketing
         $featuredWedding = 'wedding-link-'.(($audience['featured_wedding_styles'][0] ?? null) ?: 'glasshouse');
 
         try {
-            $published = Wedding::query()
-                ->where('status', WeddingStatus::Published)
-                ->whereIn('invitation_mode', ['link', 'both'])
-                ->with([
-                    'eventType:id,slug,name',
-                    'setting:id,event_id,details',
-                    'hosts',
-                    'events',
-                ])
-                ->latest('published_at')
-                ->limit(24)
-                ->get()
-                ->filter(fn (Wedding $wedding): bool => self::isTrustworthySample($wedding))
-                ->values();
-        } catch (\Throwable) {
-            $published = collect();
+            $demos = MarketingDemos::all(publishedOnly: true)
+                ->filter(fn (Wedding $wedding): bool => self::isTrustworthySample($wedding));
+        } catch (\Throwable $e) {
+            report($e);
+            $demos = collect();
         }
 
         $samples = [];
-        $usedIds = [];
 
-        $preferredWedding = Str::lower((string) config('wedding.marketing_demo_wedding_slug', ''));
-        $wedding = $published->first(function (Wedding $wedding) use ($preferredWedding): bool {
-            if ($preferredWedding === '') {
-                return false;
-            }
-
-            $slug = Str::lower($wedding->slug);
-
-            return $slug === $preferredWedding || str_starts_with($slug, $preferredWedding.'-');
-        }) ?? $published->first(function (Wedding $wedding): bool {
-            $slug = Str::lower((string) ($wedding->eventType?->slug ?? ''));
-
-            return str_contains($slug, 'wedding') || str_contains(Str::lower($wedding->title), 'wedding');
-        }) ?? $published->first(fn (Wedding $w) => str_contains(Str::lower($w->slug), 'wedding') || str_contains(Str::lower($w->slug), 'aria'));
+        $order = ($audience['prefers_indian'] ?? true)
+            ? [MarketingDemos::WEDDING_IN, MarketingDemos::WEDDING_INTL]
+            : [MarketingDemos::WEDDING_INTL, MarketingDemos::WEDDING_IN];
+        $wedding = $demos->get($order[0]) ?? $demos->get($order[1]);
 
         if ($wedding) {
-            $usedIds[] = $wedding->id;
             $samples[] = [
                 'eyebrow' => 'Live wedding site',
                 'title' => $wedding->title,
@@ -270,45 +255,18 @@ class HomeMarketing
             }
         }
 
-        $preferredCorporate = Str::lower((string) config('wedding.marketing_demo_corporate_slug', ''));
-        $second = $published->first(function (Wedding $wedding) use ($usedIds, $preferredCorporate): bool {
-            if (in_array($wedding->id, $usedIds, true) || $preferredCorporate === '') {
-                return false;
-            }
-
-            $slug = Str::lower($wedding->slug);
-
-            return $slug === $preferredCorporate || str_starts_with($slug, $preferredCorporate.'-');
-        }) ?? $published->first(function (Wedding $wedding) use ($usedIds): bool {
-            if (in_array($wedding->id, $usedIds, true)) {
-                return false;
-            }
-
-            $slug = Str::lower((string) ($wedding->eventType?->slug ?? ''));
-
-            return str_contains($slug, 'corporate')
-                || str_contains($slug, 'conference')
-                || str_contains(Str::lower($wedding->title), 'summit');
-        }) ?? $published->first(fn (Wedding $wedding): bool => ! in_array($wedding->id, $usedIds, true));
+        $second = $demos->get(MarketingDemos::CORPORATE);
 
         if ($second) {
-            $typeSlug = Str::lower((string) ($second->eventType?->slug ?? 'event'));
-            $label = str_contains($typeSlug, 'corporate') || str_contains($typeSlug, 'conference')
-                ? 'Live corporate site'
-                : 'Live '.Str::headline($typeSlug !== '' ? $typeSlug : 'event').' site';
-            $fallbackDesign = str_contains($typeSlug, 'corporate') || str_contains($typeSlug, 'conference')
-                ? 'corporate-link-tech-frontier'
-                : 'wedding-link-black-tie';
-
             $samples[] = [
-                'eyebrow' => $label,
+                'eyebrow' => 'Live corporate site',
                 'title' => $second->title,
                 'text' => 'See how agendas, schedule, and guest details feel on a phone.',
                 'href' => '/invite/'.$second->slug,
                 'cta' => 'Open sample',
                 'image' => self::coverForWedding($second, '/images/home/occasions/corporate-phones.jpg'),
                 'image_alt' => $second->title.' invitation preview',
-                'site' => self::sitePreviewForWedding($second, $fallbackDesign),
+                'site' => self::sitePreviewForWedding($second, 'corporate-link-tech-frontier'),
             ];
         } else {
             $fallback = self::catalogSiteSample(
@@ -357,14 +315,44 @@ class HomeMarketing
         return $href !== '' ? $href : '/designs/wedding';
     }
 
-    public static function isTrustworthySample(Wedding $wedding): bool
+    /** Match an SEO landing page to the demo that fits its occasion. */
+    public static function sampleHrefForLanding(string $page): string
     {
-        if (! $wedding->isGuestAccessible()) {
-            return false;
+        $otherOccasions = [
+            'birthday-invitation' => 'birthday',
+            'baby-invitation' => 'baby-shower',
+            'housewarming-invitation' => 'housewarming',
+            'graduation-invitation' => 'graduation',
+            'party-invitation' => 'party',
+            'religious-invitation' => 'custom',
+        ];
+
+        if (isset($otherOccasions[$page])) {
+            return '/designs/'.$otherOccasions[$page].'?tab=links';
         }
 
-        if ($wedding->starts_on === null) {
-            return true;
+        if ($page === 'corporate-invitation') {
+            $second = (string) (self::payload()['samples'][1]['href'] ?? '');
+
+            return $second !== '' ? $second : '/designs/corporate?tab=links';
+        }
+
+        if (preg_match('/^(south-)?(indian|tamil|hindi|telugu|malayalam|kannada|punjabi|marathi|gujarati|bengali)-wedding-/', $page) === 1) {
+            return self::sampleInviteHref([
+                ...MarketingAudience::detect(),
+                'region' => MarketingAudience::REGION_IN,
+                'prefers_indian' => true,
+                'featured_wedding_styles' => MarketingAudience::featuredWeddingStyles(true),
+            ]);
+        }
+
+        return self::sampleInviteHref();
+    }
+
+    public static function isTrustworthySample(Wedding $wedding): bool
+    {
+        if (! $wedding->isGuestAccessible() || $wedding->starts_on === null) {
+            return false;
         }
 
         return $wedding->starts_on->toDateString() >= now()->toDateString();
@@ -664,10 +652,10 @@ class HomeMarketing
         $design = $resolved['design'];
         $baseSample = is_array($design['sample'] ?? null) ? $design['sample'] : [];
         $live = InvitationCopy::fromWedding($wedding);
-        $sample = array_merge($baseSample, array_filter(
-            $live,
-            static fn (mixed $value): bool => $value !== null && $value !== '',
-        ));
+        // Demo copy replaces catalog copy outright so stale names or contacts never leak in.
+        $sample = ['modules' => $resolved['slug'] === 'corporate'
+            ? ['Agenda', 'Countdown', 'Registration', 'Venue']
+            : ($baseSample['modules'] ?? [])] + $live;
 
         $sample['hosts'] = (string) ($sample['hosts'] ?? $wedding->displayTitle() ?: $wedding->title);
         $sample['kicker'] = (string) ($sample['kicker'] ?? 'Live invite');

@@ -30,6 +30,11 @@ class WeddingGalleryPresentation
             return ['slug' => null, 'design' => null];
         }
 
+        if (MarketingDemos::isDemo($wedding)) {
+            $base = is_array($design['sample'] ?? null) ? $design['sample'] : [];
+            $design['sample'] = ['modules' => $base['modules'] ?? []] + InvitationCopy::fromWedding($wedding);
+        }
+
         return [
             'slug' => is_string($found['slug'] ?? null) ? $found['slug'] : null,
             'design' => $design,

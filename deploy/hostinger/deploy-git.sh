@@ -29,6 +29,10 @@ php artisan migrate --force --no-interaction || true
 php artisan optimize:clear || true
 php artisan optimize || true
 
+echo "==> Refresh marketing demo invites"
+php artisan marketing:prepare-demos --no-interaction \
+  || echo "WARNING: marketing:prepare-demos failed; homepage falls back to catalog samples."
+
 echo "==> Done pulling — bringing site back"
 php artisan up
 trap - EXIT

@@ -107,7 +107,7 @@ export function CustomWebsitePreview({
     const copy = useMemo(
         () =>
             resolveLiveSiteCopy(live, {
-                galleryIntro: 'A sample of the day ? tap any frame to open it.'}),
+                galleryIntro: 'A sample of the day — tap any frame to open it.'}),
         [live],
     );
     const sample = useMemo(
@@ -446,7 +446,7 @@ export function CustomWebsitePreview({
                             <ActionCard icon={<MessageCircle className="h-5 w-5" />} title={ui.whatsapp} subtitle={contactPhone} href={`https://wa.me/${contactTel.replace(/^\+/, '')}`} />
                         </>
                     ) : null}
-                    <ActionCard icon={<CalendarPlus className="h-5 w-5" />} title={ui.calendar} subtitle={`${sample.dateLabel} ? ${theme.venue}`} onClick={addToCalendar} />
+                    <ActionCard icon={<CalendarPlus className="h-5 w-5" />} title={ui.calendar} subtitle={`${sample.dateLabel} · ${theme.venue}`} onClick={addToCalendar} />
                     <ActionCard icon={<MapPin className="h-5 w-5" />} title="Table Map" subtitle={`${party.name}, ${theme.city}`} href={party.maps} />
                     <ActionCard icon={<MapPin className="h-5 w-5" />} title="Music Map" subtitle={`${afterparty.name}, ${theme.city}`} href={afterparty.maps} />
                     <ActionCard icon={<Share2 className="h-5 w-5" />} title="Share Invitation" subtitle={copied === 'share' ? 'Copied' : `${sample.name} ${sample.eventName}`} onClick={() => void shareInvite()} />
@@ -471,7 +471,7 @@ export function CustomWebsitePreview({
                     <p className="font-serif text-[1.85rem] italic text-[var(--w-accent)]">{sample.name}</p>
                     <p className="mt-1 font-serif text-[1.1rem] italic text-[var(--w-accent)]/80">{sample.eventName}</p>
                     <p className="mt-3 text-[10px] tracking-[0.22em] text-[var(--w-muted)] uppercase">
-                        {sample.dateLabel} ? {theme.venue}
+                        {sample.dateLabel} · {theme.venue}
                     </p>
                     <p className="mt-1 text-[10px] tracking-[0.28em] text-[var(--w-muted)] uppercase">{theme.city}</p>
                 </footer>

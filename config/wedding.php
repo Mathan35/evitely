@@ -22,13 +22,6 @@ return [
         'dev', 'local', 'beta', 'preview', 'owner', 'secure', 'account',
     ],
 
-    /*
-    | Dedicated marketing samples. Homepage prefers these published invites
-    | so a newly published customer site cannot replace the public demo.
-    */
-    'marketing_demo_wedding_slug' => env('MARKETING_DEMO_WEDDING_SLUG', 'the-glasshouse-romance-wedding'),
-    'marketing_demo_corporate_slug' => env('MARKETING_DEMO_CORPORATE_SLUG', 'tech-frontier-summit-corporate-event'),
-
     'themes' => [
         'classic' => [
             'id' => 'classic',

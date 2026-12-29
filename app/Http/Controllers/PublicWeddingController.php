@@ -17,6 +17,7 @@ use App\Services\WeddingAnalyticsService;
 use App\Services\WeddingThemeService;
 use App\Support\CalendarLinkFactory;
 use App\Support\InviteHost;
+use App\Support\MarketingDemos;
 use App\Support\WeddingGalleryPresentation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -160,6 +161,20 @@ class PublicWeddingController extends Controller
         $wedding = $this->published($slug);
         $this->assertPasscodeUnlocked($wedding, $passcodes);
         $payload = $request->validated();
+
+        if (MarketingDemos::isDemo($wedding)) {
+            $thankYou = [
+                'guest_name' => $payload['guest_name'],
+                'status' => $payload['status'],
+                'title' => $wedding->displayTitle(),
+                'message' => "Thank you, {$payload['guest_name']}. This is what your guests see after they reply. It's a sample invitation, so nothing was saved.",
+            ];
+            Inertia::flash('toast', ['type' => 'success', 'message' => 'Sample reply received. Nothing was saved.']);
+            Inertia::flash('rsvp_thank_you', $thankYou);
+
+            return back()->with('rsvp_thank_you', $thankYou);
+        }
+
         $rsvp = $rsvps->store($wedding, $payload);
 
         $thankYou = [
@@ -222,6 +237,13 @@ class PublicWeddingController extends Controller
     {
         $wedding = $this->published($slug);
         $this->assertPasscodeUnlocked($wedding, $passcodes);
+
+        if (MarketingDemos::isDemo($wedding)) {
+            Inertia::flash('toast', ['type' => 'success', 'message' => 'On your own invitation, wishes wait for your approval. Nothing was saved on this sample.']);
+
+            return back();
+        }
+
         $path = $request->file('photo')
             ? $images->store($request->file('photo'), 'weddings/'.$wedding->id.'/guestbook')
             : null;
@@ -530,7 +552,8 @@ class PublicWeddingController extends Controller
             'image_width' => $seo['image_width'] ?? null,
             'image_height' => $seo['image_height'] ?? null,
             'type' => 'website',
-            'robots' => 'index, follow',
+            // Fictional demo invites stay out of search so they don't compete with marketing pages.
+            'robots' => filled($weddingPayload['details']['marketing_demo'] ?? null) ? 'noindex, follow' : 'index, follow',
         ];
 
         return $props;

@@ -18,6 +18,9 @@ Schedule::command('billing:site-lifecycle')->everyFiveMinutes();
 
 Schedule::command('rsvp:remind')->dailyAt('09:00');
 
+// Keep the dedicated demo invites dated in the future.
+Schedule::command('marketing:prepare-demos')->dailyAt('03:15')->withoutOverlapping();
+
 $digestHour = max(0, min(23, (int) config('platform.host_digest_hour', 8)));
 Schedule::command('host:digest')
     ->dailyAt(sprintf('%02d:00', $digestHour))

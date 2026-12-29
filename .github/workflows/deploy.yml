@@ -30,3 +30,5 @@ jobs:
             export PATH=/opt/alt/php84/usr/bin:$PATH
             cd ~/domains/invidora.com/invidora
             bash deploy/hostinger/deploy-git.sh
+            # The server runs its previous copy of deploy-git.sh, so ensure demos here too.
+            php artisan marketing:prepare-demos --no-interaction

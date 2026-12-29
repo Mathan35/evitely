@@ -15,8 +15,9 @@ class SeoPageController extends Controller
         abort_unless(isset($pages[$page]), 404);
 
         $payload = $pages[$page];
-        $payload['sample_href'] = HomeMarketing::sampleInviteHref();
-        $payload['sample_label'] = (string) ($payload['sample_label'] ?? 'Open a live sample');
+        $payload['sample_href'] = HomeMarketing::sampleHrefForLanding($page);
+        $payload['sample_label'] = (string) ($payload['sample_label']
+            ?? (str_starts_with($payload['sample_href'], '/invite/') ? 'Open a live sample' : 'Browse sample designs'));
 
         return Inertia::render('seo/landing', [
             'page' => $payload,

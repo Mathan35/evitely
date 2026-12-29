@@ -108,7 +108,7 @@ export function BirthdayWebsitePreview({
     const copy = useMemo(
         () =>
             resolveLiveSiteCopy(live, {
-                galleryIntro: 'A sample of the night ? tap any frame to open it.'}),
+                galleryIntro: 'A sample of the night — tap any frame to open it.'}),
         [live],
     );
     const sample = useMemo(
@@ -468,7 +468,7 @@ export function BirthdayWebsitePreview({
                     <p className="font-serif text-[1.85rem] italic text-[var(--w-accent)]">{sample.name}</p>
                     <p className="mt-1 font-serif text-[1.1rem] italic text-[var(--w-accent)]/80">{sample.ageLine}</p>
                     <p className="mt-3 text-[10px] tracking-[0.22em] text-[var(--w-muted)] uppercase">
-                        {sample.dateLabel} ? {theme.venue}
+                        {sample.dateLabel} · {theme.venue}
                     </p>
                     <p className="mt-1 text-[10px] tracking-[0.28em] text-[var(--w-muted)] uppercase">{theme.city}</p>
                 </footer>

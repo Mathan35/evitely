@@ -391,9 +391,27 @@ class InvitationCopy
     /**
      * @return array<string, mixed>
      */
+    /**
+     * @return array{date_label: string, when: string, rsvp_line: string}
+     */
+    private static function weddingGalleryDates(): array
+    {
+        $date = MarketingDemos::upcomingDate();
+        $label = $date->format('l, F j, Y');
+
+        return [
+            'date_label' => $label,
+            'when' => $label,
+            'rsvp_line' => 'RSVP by '.$date->subDays(42)->format('F jS, Y'),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     private static function weddingGalleryIndian(): array
     {
-        return [
+        return self::weddingGalleryDates() + [
             'kind' => 'wedding',
             'blessing' => 'Together with their families',
             'request_line' => "request the pleasure of your company\nat their wedding celebration",
@@ -403,15 +421,12 @@ class InvitationCopy
             'groom' => 'Arjun',
             'hosts' => 'Ananya & Arjun',
             'kicker' => 'Together with their families',
-            'date_label' => 'Saturday, June 20, 2026',
-            'when' => 'Saturday, June 20, 2026',
             'ceremony_time' => 'at 4:00 PM',
             'reception_time' => 'Reception to follow',
-            'where' => 'The Glasshouse Pavilion, Vancouver',
+            'where' => 'The Glasshouse Pavilion, Bengaluru',
             'venue_name' => 'The Glasshouse Pavilion',
-            'venue_address' => "742 Evergreen Terrace\nVancouver, BC, Canada",
-            'map_url' => MapLinkFactory::url(null, null, 'The Glasshouse Pavilion, 742 Evergreen Terrace, Vancouver, BC, Canada'),
-            'rsvp_line' => 'RSVP by May 1st, 2026',
+            'venue_address' => "Palace Grounds\nBengaluru, Karnataka, India",
+            'map_url' => MapLinkFactory::url(null, null, 'Palace Grounds, Bengaluru, Karnataka, India'),
             'dress_code' => null,
             'hashtag' => null,
             'gift_note' => null,
@@ -426,7 +441,7 @@ class InvitationCopy
      */
     private static function weddingGalleryInternational(): array
     {
-        return [
+        return self::weddingGalleryDates() + [
             'kind' => 'wedding',
             'blessing' => 'Together with their families',
             'request_line' => "request the pleasure of your company\nat their wedding celebration",
@@ -436,15 +451,12 @@ class InvitationCopy
             'groom' => 'Alexander',
             'hosts' => 'Emma & Alexander',
             'kicker' => 'Together with their families',
-            'date_label' => 'Saturday, August 8, 2026',
-            'when' => 'Saturday, August 8, 2026',
             'ceremony_time' => 'at 4:00 PM',
             'reception_time' => 'Reception to follow',
             'where' => 'Hartwell Estate, Cotswolds',
             'venue_name' => 'Hartwell Estate',
             'venue_address' => "Hartwell Lane\nCotswolds, England",
             'map_url' => MapLinkFactory::url(null, null, 'Hartwell Estate, Cotswolds, England'),
-            'rsvp_line' => 'RSVP by July 1st, 2026',
             'dress_code' => null,
             'hashtag' => null,
             'gift_note' => null,

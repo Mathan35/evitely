@@ -29,7 +29,16 @@ class WeddingPageData
      */
     public function public(Wedding $wedding, ?WeddingGuest $guest = null, ?string $locale = null): array
     {
-        return $this->payload($wedding, false, $guest, $locale);
+        $payload = $this->payload($wedding, false, $guest, $locale);
+
+        if (\App\Support\MarketingDemos::isDemo($wedding)) {
+            // Marketing demos keep the "made with Invidora" signup badge.
+            $payload['site_billing']['features']['remove_branding'] = false;
+            $payload['site_billing']['has_paid_pack'] = false;
+            $payload['site_billing']['legacy_account_pro'] = false;
+        }
+
+        return $payload;
     }
 
     /**
@@ -264,6 +273,10 @@ class WeddingPageData
                 : [],
             'growth' => app(\App\Services\Growth\GrowthService::class)->shareState($wedding),
             'create_cta_url' => (function () use ($wedding): string {
+                if (\App\Support\MarketingDemos::isDemo($wedding)) {
+                    return url('/register?utm_source=live_sample&utm_medium=badge');
+                }
+
                 $code = $wedding->user
                     ? app(\App\Services\Growth\GrowthService::class)->ensureReferralCode($wedding->user)
                     : '';

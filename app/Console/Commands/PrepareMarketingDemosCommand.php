@@ -2,472 +2,384 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\WeddingStatus;
+use App\Enums\GuestbookStatus;
 use App\Models\EventType;
+use App\Models\GuestbookEntry;
 use App\Models\User;
 use App\Models\Wedding;
-use App\Models\WeddingEvent;
 use App\Services\Billing\SiteBillingService;
 use App\Services\WeddingPublishingService;
 use App\Services\WeddingService;
-use App\Support\MarketingAudience;
+use App\Support\CardLibrary;
+use App\Support\DesignGallery;
+use App\Support\EventCatalog;
+use App\Support\HomeMarketing;
+use App\Support\MapLinkFactory;
+use App\Support\MarketingDemos;
+use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
+/**
+ * Maintains a fixed set of studio-owned demo invites.
+ * Only events carrying a signed MarketingDemos marker are ever written to.
+ */
 class PrepareMarketingDemosCommand extends Command
 {
+    private const RSVP_LEAD_DAYS = 21;
+
+    private const ROLL_WITHIN_DAYS = 35;
+
     protected $signature = 'marketing:prepare-demos';
 
-    protected $description = 'Repair published marketing sample invites so homepage demos keep future dates, one name set, and real venue copy.';
+    protected $description = 'Create or refresh the dedicated marketing demo invites. Customer events are never touched.';
 
     public function handle(
         WeddingService $weddings,
         SiteBillingService $siteBilling,
         WeddingPublishingService $publishing,
     ): int {
-        $owner = $this->sampleOwner();
-        $repaired = 0;
+        $messages = DB::transaction(function () use ($weddings, $siteBilling, $publishing): array {
+            $owner = MarketingDemos::ensureOwner();
+            $existing = MarketingDemos::all();
+            $messages = [];
 
-        Wedding::query()
-            ->with(['hosts', 'events', 'setting', 'eventType'])
-            ->where('status', WeddingStatus::Published)
-            ->orderBy('id')
-            ->each(function (Wedding $wedding) use (&$repaired, $siteBilling, $publishing): void {
-                if (! $this->isMarketingSample($wedding)) {
-                    return;
-                }
+            foreach (MarketingDemos::KEYS as $key) {
+                $demo = $existing->get($key);
+                $profile = $this->profile($key);
+                $created = $demo === null;
+                $demo ??= $this->create($owner, $weddings, $profile);
 
-                $this->repairSample($wedding);
-                $this->keepSampleLive($wedding->fresh() ?? $wedding, $siteBilling, $publishing);
-                $repaired++;
-                $this->info('Repaired '.$wedding->slug);
-            });
+                $this->fill($demo, $key, $profile, $this->dateFor($demo, $profile['weekday']));
 
-        $weddingSlug = (string) config('wedding.marketing_demo_wedding_slug', 'the-glasshouse-romance-wedding');
-        if (! $this->publishedSampleExists($weddingSlug)) {
-            $created = $this->createWeddingSample($owner, $weddings, $siteBilling, $publishing, $weddingSlug);
-            $this->info('Created '.$created->slug);
+                // Open-ended window on studio-owned demos only, so they never expire.
+                $siteBilling->activatePaidWindow($demo->fresh(), $demo->site_pack_starts_at ?? now(), null);
+                $demo->forceFill(['live_paused_at' => null])->save();
+                $publishing->publish($demo->fresh(), skipBillingHook: true);
+
+                $messages[] = ($created ? 'Created ' : 'Refreshed ').'/invite/'.$demo->slug;
+            }
+
+            return $messages;
+        });
+
+        HomeMarketing::flushCache();
+
+        foreach ($messages as $message) {
+            $this->info($message);
         }
-
-        $corporateSlug = (string) config('wedding.marketing_demo_corporate_slug', 'tech-frontier-summit-corporate-event');
-        if (! $this->publishedSampleExists($corporateSlug)) {
-            $created = $this->createCorporateSample($owner, $weddings, $siteBilling, $publishing, $corporateSlug);
-            $this->info('Created '.$created->slug);
-        }
-
-        foreach ([MarketingAudience::REGION_IN, MarketingAudience::REGION_INTL] as $region) {
-            Cache::forget('home.marketing.payload.v15.'.$region);
-        }
-
-        $this->info("Marketing demos ready ({$repaired} repaired).");
+        $this->info('Marketing demos ready. Customer events were not modified.');
 
         return self::SUCCESS;
     }
 
-    private function sampleOwner(): User
+    /**
+     * @param  array<string, mixed>  $profile
+     */
+    private function create(User $owner, WeddingService $weddings, array $profile): Wedding
     {
-        $email = 'studio-samples@invidora.com';
-        $user = User::query()->where('email', $email)->first();
-
-        if ($user !== null) {
-            return $user;
+        if (! EventType::query()->where('slug', $profile['event_type'])->exists()) {
+            throw new RuntimeException('Missing event type: '.$profile['event_type']);
         }
 
-        return User::query()->create([
-            'name' => 'Invidora Sample Studio',
-            'email' => $email,
-            'password' => Str::password(24),
-            'email_verified_at' => now(),
+        return $weddings->createWithoutQuota($owner->id, [
+            'slug' => $profile['slug'],
+            'title' => $profile['title'],
+            'event_type' => $profile['event_type'],
+            'invitation_mode' => 'link',
+            'theme' => $profile['theme'],
+            'style' => $profile['style'],
+            'language' => 'en',
+            'timezone' => $profile['timezone'],
+            'details' => ['rsvp_reminders_enabled' => '0'],
         ]);
     }
 
-    private function publishedSampleExists(string $slug): bool
+    private function dateFor(Wedding $demo, int $weekday): CarbonImmutable
     {
-        return Wedding::query()
-            ->where('status', WeddingStatus::Published)
-            ->where(function ($query) use ($slug): void {
-                $query->where('slug', $slug)
-                    ->orWhere('slug', 'like', $slug.'-%');
-            })
-            ->exists();
+        if ($demo->starts_on !== null) {
+            $current = CarbonImmutable::parse($demo->starts_on->toDateString(), 'UTC');
+            if ($current->greaterThan(CarbonImmutable::now('UTC')->addDays(self::ROLL_WITHIN_DAYS))) {
+                return $current;
+            }
+        }
+
+        return MarketingDemos::upcomingDate(90, $weekday);
     }
 
-    private function isMarketingSample(Wedding $wedding): bool
+    /**
+     * @param  array<string, mixed>  $profile
+     */
+    private function fill(Wedding $demo, string $key, array $profile, CarbonImmutable $date): void
     {
-        $slug = Str::lower($wedding->slug);
-        $title = (string) $wedding->title;
-        $weddingDemo = Str::lower((string) config('wedding.marketing_demo_wedding_slug', ''));
-        $corporateDemo = Str::lower((string) config('wedding.marketing_demo_corporate_slug', ''));
+        $cardTemplate = (string) (DesignGallery::find($profile['template'])['invitation_card']['id'] ?? '');
+        $deadline = $date->subDays(self::RSVP_LEAD_DAYS);
+        $schedule = $profile['schedule'];
+        [$ceremonyTime, $ceremonyLabel] = $schedule[0];
+        [$receptionTime, $receptionLabel] = $schedule[$profile['reception_index']];
+        $clock = fn (string $time): string => CarbonImmutable::createFromFormat('H:i', $time)->format('g:i A');
+        $dateLabel = $date->format('l, j F Y');
 
-        if ($weddingDemo !== '' && ($slug === $weddingDemo || str_starts_with($slug, $weddingDemo.'-'))) {
-            return true;
-        }
+        $place = [
+            'venue_name' => $profile['venue'],
+            'venue_address' => $profile['address'].', '.$profile['city'],
+            'city' => $profile['city'],
+            'state' => $profile['state'],
+            'country' => $profile['country'],
+            'timezone' => $profile['timezone'],
+        ];
 
-        if ($corporateDemo !== '' && ($slug === $corporateDemo || str_starts_with($slug, $corporateDemo.'-'))) {
-            return true;
-        }
-
-        if (preg_match('/^(the-glasshouse-romance-wedding|black-tie-grandeur-wedding|boho-eucalyptus-wedding)(-\d+)?$/', $slug) === 1) {
-            return true;
-        }
-
-        if (in_array($slug, ['elena-marcus', 'ananya-vikram-reel'], true) || str_starts_with($slug, 'aria-noah-demo')) {
-            return true;
-        }
-
-        return str_ends_with($title, ' · Wedding') || str_ends_with($title, ' · Corporate Event');
-    }
-
-    private function repairSample(Wedding $wedding): void
-    {
-        $profile = $this->profileFor($wedding);
-
-        $wedding->forceFill([
+        $demo->forceFill([
+            ...$place,
             'title' => $profile['title'],
             'headline' => $profile['headline'],
             'host_message' => $profile['host_message'],
             'story' => $profile['story'],
-            'starts_on' => $profile['starts_on'],
-            'starts_at' => $profile['starts_at'],
-            'timezone' => $profile['timezone'],
-            'venue_name' => $profile['venue_name'],
-            'venue_address' => $profile['venue_address'],
-            'city' => $profile['city'],
-            'state' => $profile['state'],
-            'country' => $profile['country'],
+            'starts_on' => $date->toDateString(),
+            'starts_at' => $ceremonyTime,
+            'invitation_mode' => 'both',
         ])->save();
 
-        $wedding->hosts()->delete();
-        $wedding->hosts()->createMany($profile['hosts']);
+        $demo->hosts()->delete();
+        $demo->hosts()->createMany($profile['hosts']);
 
-        foreach ($wedding->events as $index => $event) {
-            $event->forceFill([
-                'event_date' => $profile['starts_on'],
-                'venue_name' => $profile['venue_name'],
-                'venue_address' => $profile['venue_address'],
-                'city' => $profile['city'],
-                'state' => $profile['state'],
-                'country' => $profile['country'],
-            ])->save();
+        // Update in place so per-event calendar links stay stable.
+        $rows = $demo->events()->get()->values();
+        foreach ($schedule as $index => [$time, $title, $type]) {
+            $attributes = [
+                ...$place,
+                'title' => $title,
+                'event_type' => $type,
+                'event_date' => $date->toDateString(),
+                'start_time' => $time,
+                'sort_order' => $index + 1,
+                'is_public' => true,
+            ];
+            isset($rows[$index]) ? $rows[$index]->update($attributes) : $demo->events()->create($attributes);
         }
+        $rows->slice(count($schedule))->each->delete();
 
-        $details = is_array($wedding->setting?->details) ? $wedding->setting->details : [];
-        $venueAddress = $profile['venue_address']."\n".$profile['city'].', '.$profile['country'];
-        $details['hosts'] = $profile['title'];
-        $details['hero_message'] = $profile['host_message'];
-        $details['story_body'] = $profile['story'];
-        $details['message'] = $profile['story'];
-        $details['request_line'] = $profile['host_message'];
-        $details['contact'] = '';
-        $details['contact_phone'] = '';
-        $details['rsvp_phone'] = '';
-        $details['event_line'] = $profile['event_line'];
-        $details['rsvp_line'] = $profile['rsvp_line'];
-        $details['date_label'] = $profile['event_line'];
-        $details['wedding_date_override'] = $profile['starts_on'];
-        $details['ceremony_name'] = $profile['venue_name'];
-        $details['ceremony_address'] = $venueAddress;
-        $details['reception_name'] = $profile['reception_name'];
-        $details['reception_address'] = $venueAddress;
-        $details['rsvp_deadline'] = $profile['rsvp_deadline'];
-        $details['guests_intro'] = 'Friends and family joining the celebration.';
-        $details['ceremony_json'] = $this->rewriteVenueJson(
-            $details['ceremony_json'] ?? null,
-            $profile['venue_name'],
-            $venueAddress,
+        $map = MapLinkFactory::url(null, null, $profile['address'].', '.$profile['city'].', '.$profile['state']);
+        $block = fn (string $name, string $label, string $time): string => (string) json_encode([
+            'title' => $label,
+            'name' => $name,
+            'time' => $clock($time),
+            'address' => $profile['venue'].', '.$place['venue_address'],
+            'maps_url' => $map,
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        $guests = array_map(fn (array $guest, int $i): array => [
+            'id' => 'demo-'.$i,
+            'name' => $guest[0],
+            'party' => $guest[1],
+            'status' => 'Attending',
+        ], $profile['guests'], array_keys($profile['guests']));
+
+        $details = [
+            'marketing_demo' => MarketingDemos::marker($demo, $key),
+            'gallery_template' => $profile['template'],
+            'card_template' => $cardTemplate !== '' ? $cardTemplate : 'none',
+            'hosts' => $profile['title'],
+            'event_name' => $profile['event_name'],
+            'kicker_override' => $profile['headline'],
+            'headline' => $profile['headline'],
+            'blessing' => $profile['headline'],
+            'hero_message' => $profile['host_message'],
+            'request_line' => $profile['host_message'],
+            'story_body' => $profile['story'],
+            'message' => $profile['story'],
+            'event_line' => $ceremonyLabel.' · '.$date->format('j F Y'),
+            'date_label' => $dateLabel,
+            'wedding_date_override' => $date->toDateString(),
+            'gallery_intro' => $profile['gallery_intro'],
+            'guests_intro' => $profile['guests_intro'],
+            'guests_json' => (string) json_encode($guests, JSON_UNESCAPED_UNICODE),
+            'ceremony_name' => $profile['ceremony'],
+            'ceremony_time' => $clock($ceremonyTime),
+            'ceremony_address' => $place['venue_address'],
+            'ceremony_json' => $block($profile['ceremony'], $ceremonyLabel, $ceremonyTime),
+            'reception_name' => $profile['reception'],
+            'reception_time' => $receptionLabel.' · '.$clock($receptionTime),
+            'reception_address' => $place['venue_address'],
+            'reception_json' => $block($profile['reception'], $receptionLabel, $receptionTime),
+            'rsvp_line' => 'Kindly RSVP by '.$deadline->format('j F Y'),
+            'rsvp_deadline' => $deadline->toDateString(),
+            'rsvp_soft_close' => '1',
+            'rsvp_reminders_enabled' => '0',
+            'photo_wall_enabled' => '0',
+            'contact' => '',
+            ...$profile['extra'],
+        ];
+
+        $sections = array_replace(
+            array_fill_keys(config('wedding.sections'), false),
+            EventCatalog::sectionsFor($profile['event_type']),
+            $profile['sections'],
         );
-        $details['reception_json'] = $this->rewriteVenueJson(
-            $details['reception_json'] ?? null,
-            $profile['reception_name'],
-            $venueAddress,
-        );
-        unset($details['share_public_template']);
 
-        $seo = is_array($wedding->setting?->seo) ? $wedding->setting->seo : [];
-        $seo['title'] = $profile['title'];
-        $seo['description'] = 'Save the date — celebrate '.$profile['title'].' · '.$profile['city'].'.';
-
-        $wedding->setting()->updateOrCreate([], [
+        $demo->setting()->updateOrCreate([], [
             'details' => $details,
-            'seo' => $seo,
+            'sections' => $sections,
+            'seo' => [
+                'title' => $profile['title'].' | Sample invitation',
+                'description' => $profile['seo'],
+            ],
         ]);
-    }
 
-    private function rewriteVenueJson(mixed $existing, string $name, string $address): string
-    {
-        $block = [];
-
-        if (is_string($existing) && $existing !== '') {
-            $decoded = json_decode($existing, true);
-            if (is_array($decoded)) {
-                $block = $decoded;
+        if (! $demo->guestbookEntries()->exists()) {
+            foreach ($profile['wishes'] as [$name, $message]) {
+                // Backdated so seeded wishes never trigger a host digest email.
+                $entry = new GuestbookEntry;
+                $entry->forceFill([
+                    'event_id' => $demo->id,
+                    'name' => $name,
+                    'message' => $message,
+                    'status' => GuestbookStatus::Approved->value,
+                    'created_at' => now()->subMonth(),
+                    'updated_at' => now()->subMonth(),
+                ])->save();
             }
-        } elseif (is_array($existing)) {
-            $block = $existing;
         }
 
-        $block['name'] = $name;
-        $block['address'] = $address;
-        $block['maps_url'] = 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($name.' '.$address);
+        $demo->refresh();
 
-        return json_encode($block, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '{}';
+        if ($cardTemplate !== '') {
+            $demo->card()->updateOrCreate([], [
+                ...CardLibrary::preset('portrait'),
+                'status' => 'generated',
+                'document' => CardLibrary::document($demo, $cardTemplate, true),
+            ]);
+        }
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function profileFor(Wedding $wedding): array
+    private function profile(string $key): array
     {
-        $slug = Str::lower($wedding->slug);
-        $type = Str::lower((string) ($wedding->eventType?->slug ?? ''));
-
-        if (str_contains($type, 'corporate') || str_contains($slug, 'corporate') || str_contains($slug, 'summit')) {
-            return [
-                'title' => 'Tech Frontier Summit',
-                'headline' => 'Connect, collaborate, celebrate',
-                'host_message' => 'Join product, design, and partner teams for a working day and an evening reception.',
-                'story' => 'A one-day summit with a morning keynote, afternoon sessions, and a reception for guests travelling in.',
-                'starts_on' => '2027-03-18',
-                'starts_at' => '09:00',
+        return match ($key) {
+            MarketingDemos::WEDDING_IN => [
+                'slug' => 'invidora-sample-wedding',
+                'event_type' => 'wedding',
+                'template' => 'wedding-link-glasshouse',
+                'theme' => 'classic',
+                'style' => 'indian',
+                'weekday' => CarbonImmutable::SUNDAY,
+                'title' => 'Karthik & Meera',
+                'event_name' => 'Wedding',
+                'headline' => 'Together with our families',
+                'host_message' => 'Join us for a morning of vows, blessings, and a festive lunch.',
+                'story' => 'We met over filter coffee on a rainy evening in Mylapore and talked until the café closed. Five years, two cities, and countless train rides later, we are ready to begin the next chapter. It would mean the world to have you with us.',
+                'timezone' => 'Asia/Kolkata',
+                'venue' => 'Malligai Mandapam',
+                'address' => 'Cathedral Road',
+                'city' => 'Chennai',
+                'state' => 'Tamil Nadu',
+                'country' => 'India',
+                'ceremony' => 'Temple Courtyard',
+                'reception' => 'Lotus Hall',
+                'reception_index' => 3,
+                'schedule' => [
+                    ['09:00', 'Muhurtham', 'ceremony'],
+                    ['12:30', 'Festive lunch', 'lunch'],
+                    ['17:30', 'Welcome & music', 'welcome'],
+                    ['19:00', 'Reception', 'reception'],
+                ],
+                'gallery_intro' => 'Wedding moments we love. Tap any frame to open it.',
+                'guests_intro' => 'Friends and family joining the celebration.',
+                'guests' => [['Lakshmi Iyer', '2 guests'], ['Aravind Krishnan', '3 guests'], ['Sanjay Kumar', '1 guest']],
+                'wishes' => [['Paati Visalam', 'May your home always be full of laughter and good filter coffee.'], ['Divya', 'Counting down the days. See you both in Chennai!']],
+                'hosts' => [
+                    ['name' => 'Meera', 'role' => 'bride', 'sort_order' => 1],
+                    ['name' => 'Karthik', 'role' => 'groom', 'sort_order' => 2],
+                ],
+                'sections' => ['travel' => false, 'accommodation' => false],
+                'extra' => ['hashtag' => '#KarthikAndMeera'],
+                'seo' => 'A sample Indian wedding invitation website made with Invidora: schedule, venue map, and RSVP in one link.',
+            ],
+            MarketingDemos::WEDDING_INTL => [
+                'slug' => 'invidora-sample-estate-wedding',
+                'event_type' => 'wedding',
+                'template' => 'wedding-link-estate',
+                'theme' => 'classic',
+                'style' => 'western',
+                'weekday' => CarbonImmutable::SATURDAY,
+                'title' => 'James & Eleanor',
+                'event_name' => 'Wedding',
+                'headline' => 'Together with our families',
+                'host_message' => 'Join us for an afternoon of vows on the lawn and dinner under the lights.',
+                'story' => 'We met when we both reached for the last copy of the same book in a tiny shop in Bath. Six years later we share one crowded bookshelf, a slightly chaotic garden, and this invitation. We would love you to celebrate with us.',
+                'timezone' => 'Europe/London',
+                'venue' => 'Hartwell Estate',
+                'address' => 'Barnsley',
+                'city' => 'Cirencester',
+                'state' => 'Gloucestershire',
+                'country' => 'United Kingdom',
+                'ceremony' => 'Chapel Lawn',
+                'reception' => 'Long Gallery',
+                'reception_index' => 2,
+                'schedule' => [
+                    ['14:00', 'Ceremony', 'ceremony'],
+                    ['15:30', 'Drinks on the lawn', 'welcome'],
+                    ['18:30', 'Reception dinner', 'reception'],
+                    ['21:00', 'First dance', 'custom'],
+                ],
+                'gallery_intro' => 'Wedding moments we love. Tap any frame to open it.',
+                'guests_intro' => 'Friends and family joining the celebration.',
+                'guests' => [['Olivia Bennett', '2 guests'], ['Theo Clarke', '2 guests'], ['Grace Turner', '1 guest']],
+                'wishes' => [['Aunt Margaret', 'So proud of you both. Wishing you a lifetime of happiness.'], ['Theo', 'Best news of the year. We will be the first on the dance floor.']],
+                'hosts' => [
+                    ['name' => 'Eleanor', 'role' => 'bride', 'sort_order' => 1],
+                    ['name' => 'James', 'role' => 'groom', 'sort_order' => 2],
+                ],
+                'sections' => ['travel' => false, 'accommodation' => false],
+                'extra' => ['hashtag' => '#JamesAndEleanor'],
+                'seo' => 'A sample wedding invitation website made with Invidora: schedule, venue map, and RSVP in one link.',
+            ],
+            MarketingDemos::CORPORATE => [
+                'slug' => 'invidora-sample-summit',
+                'event_type' => 'corporate-event',
+                'template' => 'corporate-link-tech-frontier',
+                'theme' => 'modern',
+                'style' => 'modern',
+                'weekday' => CarbonImmutable::THURSDAY,
+                'title' => 'Northwind Tech Summit',
+                // The corporate template renders the company as the host and event_name beneath it.
+                'event_name' => 'Tech Summit',
+                'headline' => 'Connect, build, celebrate',
+                'host_message' => 'One day of keynotes, hands-on sessions, and an evening reception with our partners.',
+                'story' => 'Our annual summit brings product, engineering, and partner teams into one room. Expect a morning keynote on the year ahead, afternoon workshops you can choose on the day, and an evening reception to keep the conversation going.',
                 'timezone' => 'America/Chicago',
-                'venue_name' => 'Meridian Hall',
-                'venue_address' => '2301 S King Drive',
+                'venue' => 'Meridian Hall',
+                'address' => '2301 S Martin Luther King Dr',
                 'city' => 'Chicago',
                 'state' => 'Illinois',
                 'country' => 'United States',
-                'event_line' => 'Thursday, 18 March 2027',
-                'rsvp_line' => 'Kindly RSVP by 4 March 2027',
-                'rsvp_deadline' => '2027-03-04',
-                'reception_name' => 'Blue Room',
-                'hosts' => [
-                    ['name' => 'Tech Frontier Summit', 'role' => 'host', 'sort_order' => 1],
+                'ceremony' => 'Main Stage',
+                'reception' => 'Blue Room',
+                'reception_index' => 3,
+                'schedule' => [
+                    ['09:00', 'Keynote', 'custom'],
+                    ['12:30', 'Networking lunch', 'lunch'],
+                    ['14:00', 'Workshops', 'custom'],
+                    ['18:00', 'Reception', 'reception'],
                 ],
-            ];
-        }
-
-        if ($slug === 'ananya-vikram-reel' || str_contains($slug, 'eucalyptus')) {
-            return $this->weddingProfile(
-                'Ananya & Vikram',
-                'Ananya Krishnan',
-                'Vikram Menon',
-                '2027-02-14',
-                'The Leela Palace',
-                'Adyar Seaface, MRC Nagar',
-                'Chennai',
-                'Tamil Nadu',
-                'India',
-                'Asia/Kolkata',
-            );
-        }
-
-        if ($slug === 'elena-marcus' || str_starts_with($slug, 'aria-noah-demo')) {
-            $bride = $slug === 'elena-marcus' ? 'Elena Rossi' : 'Aria Shah';
-            $groom = $slug === 'elena-marcus' ? 'Marcus Chen' : 'Noah Rahman';
-            $title = $slug === 'elena-marcus' ? 'Elena & Marcus' : 'Aria & Noah';
-
-            return $this->weddingProfile(
-                $title,
-                $bride,
-                $groom,
-                '2027-09-19',
-                'Canaves Oia Epitome',
-                'Oia, Santorini 847 02',
-                'Santorini',
-                'South Aegean',
-                'Greece',
-                'Europe/Athens',
-            );
-        }
-
-        if (str_contains($slug, 'black-tie')) {
-            return $this->weddingProfile(
-                'Grace & Michael',
-                'Grace Ellison',
-                'Michael Hart',
-                '2027-11-06',
-                'The Grand Ballroom',
-                '301 Park Avenue',
-                'New York',
-                'New York',
-                'United States',
-                'America/New_York',
-            );
-        }
-
-        return $this->weddingProfile(
-            'Emma & Alexander',
-            'Emma Hale',
-            'Alexander Quinn',
-            '2027-11-20',
-            'The Glasshouse Pavilion',
-            'Barnsley House, Barnsley',
-            'Cirencester',
-            'Gloucestershire',
-            'United Kingdom',
-            'Europe/London',
-        );
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function weddingProfile(
-        string $title,
-        string $bride,
-        string $groom,
-        string $date,
-        string $venue,
-        string $address,
-        string $city,
-        string $state,
-        string $country,
-        string $timezone,
-    ): array {
-        $starts = \Carbon\CarbonImmutable::parse($date);
-
-        return [
-            'title' => $title,
-            'headline' => 'Together with their families',
-            'host_message' => 'We would be honoured to celebrate with you.',
-            'story' => $title.' invite you to a weekend of vows, dinner, and dancing.',
-            'starts_on' => $date,
-            'starts_at' => '16:00',
-            'timezone' => $timezone,
-            'venue_name' => $venue,
-            'venue_address' => $address,
-            'city' => $city,
-            'state' => $state,
-            'country' => $country,
-            'event_line' => $starts->format('l, j F Y'),
-            'rsvp_line' => 'Kindly RSVP by '.$starts->subDays(21)->format('j F Y'),
-            'rsvp_deadline' => $starts->subDays(21)->toDateString(),
-            'reception_name' => $venue,
-            'hosts' => [
-                ['name' => $bride, 'role' => 'bride', 'sort_order' => 1],
-                ['name' => $groom, 'role' => 'groom', 'sort_order' => 2],
+                'gallery_intro' => 'A glimpse of the day. Tap any frame to open it.',
+                'guests_intro' => 'Colleagues and partners joining the summit.',
+                'guests' => [['Maya Chen', '1 guest'], ['Daniel Ortiz', '1 guest'], ['Priya Raman', '2 guests']],
+                'wishes' => [],
+                'hosts' => [
+                    ['name' => 'Northwind', 'role' => 'host', 'sort_order' => 1],
+                ],
+                'sections' => ['countdown' => true, 'story' => true, 'gallery' => true, 'speakers' => false, 'contact' => false],
+                'extra' => [
+                    'hosted_by' => 'Northwind',
+                    'headline' => 'Northwind Tech Summit',
+                    'compliments' => 'Meridian Hall, Chicago',
+                ],
+                'seo' => 'A sample corporate event website made with Invidora: agenda, venue map, and registration in one link.',
             ],
-        ];
-    }
-
-    private function createWeddingSample(
-        User $owner,
-        WeddingService $weddings,
-        SiteBillingService $siteBilling,
-        WeddingPublishingService $publishing,
-        string $slug,
-    ): Wedding {
-        $profile = $this->weddingProfile(
-            'Emma & Alexander',
-            'Emma Hale',
-            'Alexander Quinn',
-            '2027-11-20',
-            'The Glasshouse Pavilion',
-            'Barnsley House, Barnsley',
-            'Cirencester',
-            'Gloucestershire',
-            'United Kingdom',
-            'Europe/London',
-        );
-
-        $wedding = $weddings->createWithoutQuota($owner->id, [
-            'slug' => $slug,
-            'title' => $profile['title'],
-            'headline' => $profile['headline'],
-            'host_message' => $profile['host_message'],
-            'story' => $profile['story'],
-            'invitation_mode' => 'both',
-            'event_type_id' => EventType::query()->where('slug', 'wedding')->value('id'),
-            'starts_on' => $profile['starts_on'],
-            'starts_at' => $profile['starts_at'],
-            'timezone' => $profile['timezone'],
-            'venue_name' => $profile['venue_name'],
-            'venue_address' => $profile['venue_address'],
-            'city' => $profile['city'],
-            'state' => $profile['state'],
-            'country' => $profile['country'],
-            'theme' => 'classic',
-            'style' => 'western',
-            'language' => 'en',
-            'bride_name' => 'Emma Hale',
-            'groom_name' => 'Alexander Quinn',
-            'details' => [
-                'gallery_template' => 'wedding-link-glasshouse',
-                'hosts' => $profile['title'],
-            ],
-        ]);
-
-        $this->ensurePublished($wedding, $siteBilling, $publishing);
-
-        return $wedding->fresh() ?? $wedding;
-    }
-
-    private function createCorporateSample(
-        User $owner,
-        WeddingService $weddings,
-        SiteBillingService $siteBilling,
-        WeddingPublishingService $publishing,
-        string $slug,
-    ): Wedding {
-        $wedding = $weddings->createWithoutQuota($owner->id, [
-            'slug' => $slug,
-            'title' => 'Tech Frontier Summit',
-            'headline' => 'Connect, collaborate, celebrate',
-            'invitation_mode' => 'link',
-            'event_type_id' => EventType::query()->where('slug', 'corporate')->value('id')
-                ?? EventType::query()->where('slug', 'corporate-event')->value('id'),
-            'starts_on' => '2027-03-18',
-            'starts_at' => '09:00',
-            'timezone' => 'America/Chicago',
-            'venue_name' => 'Meridian Hall',
-            'venue_address' => '2301 S King Drive',
-            'city' => 'Chicago',
-            'state' => 'Illinois',
-            'country' => 'United States',
-            'theme' => 'classic',
-            'language' => 'en',
-            'host_name' => 'Tech Frontier Summit',
-            'details' => [
-                'gallery_template' => 'corporate-link-tech-frontier',
-            ],
-        ]);
-
-        if ($wedding->events()->count() === 0) {
-            WeddingEvent::query()->create([
-                'event_id' => $wedding->id,
-                'title' => 'Keynote',
-                'event_type' => 'ceremony',
-                'event_date' => '2027-03-18',
-                'start_time' => '09:00',
-                'timezone' => 'America/Chicago',
-                'venue_name' => 'Meridian Hall',
-                'city' => 'Chicago',
-                'country' => 'United States',
-                'sort_order' => 1,
-                'is_public' => true,
-            ]);
-        }
-
-        $this->ensurePublished($wedding, $siteBilling, $publishing);
-
-        return $wedding->fresh() ?? $wedding;
-    }
-
-    private function ensurePublished(
-        Wedding $wedding,
-        SiteBillingService $siteBilling,
-        WeddingPublishingService $publishing,
-    ): void {
-        $this->keepSampleLive($wedding, $siteBilling, $publishing);
-    }
-
-    private function keepSampleLive(
-        Wedding $wedding,
-        SiteBillingService $siteBilling,
-        WeddingPublishingService $publishing,
-    ): void {
-        $siteBilling->activatePaidWindow($wedding->fresh(), now(), now()->addYear());
-        $wedding->forceFill(['live_paused_at' => null])->save();
-        $publishing->publish($wedding->fresh(), skipBillingHook: true);
+        };
     }
 }
