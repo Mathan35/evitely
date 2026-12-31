@@ -4,8 +4,12 @@ namespace App\Services\Billing;
 
 use App\Models\User;
 use App\Models\Wedding;
+use App\Services\Business\BusinessEntitlementService;
 use App\Services\Growth\CouponService;
+use App\Services\ScheduledAutoShareService;
+use App\Services\TwilioMessagingService;
 use App\Services\WeddingPublishingService;
+use App\Support\ShareMessageFactory;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
@@ -107,6 +111,19 @@ class SiteBillingService
 
         $canPremium = $paidActive || $awaiting || $legacy;
 
+        $businessDraftTools = $user !== null
+            && $user->isBusiness()
+            && $isSite
+            && ! $expired
+            && app(BusinessEntitlementService::class)->profile($user)?->isApproved();
+        if ($businessDraftTools) {
+            $features = (array) config('billing.paid.features', []);
+            $canPremium = true;
+            $guestLimit = (int) config('billing.paid.guest_limit', 500);
+            $coHostLimit = (int) config('billing.paid.co_host_limit', 5);
+            $canEdit = true;
+        }
+
         $ownerAccount = $user !== null && app(BillingService::class)->isOwnerAccount($user);
         // Platform admins get the full paid feature set with no site-pack / trial gates.
         if ($ownerAccount) {
@@ -162,10 +179,10 @@ class SiteBillingService
      *
      * @return array{available: bool, used_on: array{id: int, title: string, status: string}|null}
      */
-    public function accountTrialUsage(\App\Models\User $user, ?Wedding $forWedding = null): array
+    public function accountTrialUsage(User $user, ?Wedding $forWedding = null): array
     {
-        if ($this->legacyAccountPro($user) || app(BillingService::class)->isOwnerAccount($user)) {
-            return ['available' => true, 'used_on' => null];
+        if ($this->legacyAccountPro($user) || app(BillingService::class)->isOwnerAccount($user) || $user->isBusiness()) {
+            return ['available' => ! $user->isBusiness(), 'used_on' => null];
         }
 
         // This event already consumed / owns the trial slot.
@@ -204,6 +221,12 @@ class SiteBillingService
     {
         $user = $wedding->user;
         if ($user === null || $this->isCardOnly($wedding) || $this->legacyAccountPro($user) || app(BillingService::class)->isOwnerAccount($user)) {
+            return;
+        }
+
+        if ($user->isBusiness()) {
+            app(BusinessEntitlementService::class)->assertCanPublish($wedding);
+
             return;
         }
 
@@ -254,6 +277,25 @@ class SiteBillingService
     public function handleAfterPublish(Wedding $wedding): void
     {
         if ($this->isCardOnly($wedding)) {
+            return;
+        }
+
+        if ($wedding->user?->isBusiness()) {
+            $entitlements = app(BusinessEntitlementService::class);
+            $entitlements->assertCanPublish($wedding);
+
+            $status = (string) ($wedding->site_billing_status ?: 'draft_ready');
+            if ($status === 'paid') {
+                return;
+            }
+            if ($status === 'awaiting_go_live' || filled($wedding->site_pack_paid_at) || filled($wedding->site_pack_sku)) {
+                $this->activateGoLive($wedding, alreadyPublished: true);
+
+                return;
+            }
+
+            $entitlements->consumeOnPublish($wedding);
+
             return;
         }
 
@@ -437,7 +479,11 @@ class SiteBillingService
             ]);
         }
 
-        if (! $state->hasPaidPack && ! $state->legacyAccountPro) {
+        $business = $wedding->user?->isBusiness() ?? false;
+        if ($business) {
+            $entitlements = app(BusinessEntitlementService::class);
+            $entitlements->assertCanPublish($wedding);
+        } elseif (! $state->hasPaidPack && ! $state->legacyAccountPro) {
             throw ValidationException::withMessages([
                 'schedule' => 'Pay for a site pack before scheduling publish.',
             ]);
@@ -488,7 +534,12 @@ class SiteBillingService
             $at = $from->copy()->startOfDay();
         }
 
-        if (! filled($wedding->site_pack_paid_at) && ! $this->legacyAccountPro($wedding->user)) {
+        if ($wedding->user?->isBusiness() && ! filled($wedding->site_pack_sku) && ! filled($wedding->site_pack_paid_at)) {
+            app(BusinessEntitlementService::class)->attachForSchedule($wedding);
+            $wedding->refresh();
+        }
+
+        if (! filled($wedding->site_pack_paid_at) && ! filled($wedding->site_pack_sku) && ! $this->legacyAccountPro($wedding->user)) {
             throw ValidationException::withMessages([
                 'schedule' => 'Pay for a site pack before scheduling publish.',
             ]);
@@ -538,7 +589,7 @@ class SiteBillingService
             'scheduled_publish_at' => $wedding->scheduled_publish_at ?? now(),
         ])->save();
 
-        app(\App\Services\ScheduledAutoShareService::class)->dispatchPending($wedding);
+        app(ScheduledAutoShareService::class)->dispatchPending($wedding);
     }
 
     public function activatePaidWindow(Wedding $wedding, CarbonInterface $starts, ?CarbonInterface $ends): void
@@ -666,9 +717,15 @@ class SiteBillingService
             'gateway' => $gateway,
             'gateway_label' => $currencyHelper->gatewayLabel($gateway),
             'message_credits' => $this->billing->messageCredits($user),
+            'business' => $user->isBusiness()
+                ? [
+                    'approved' => (bool) app(BusinessEntitlementService::class)->profile($user)?->isApproved(),
+                    'status' => app(BusinessEntitlementService::class)->profile($user)?->status,
+                ]
+                : null,
             'coupons' => app(CouponService::class)->availableForUser($user),
             'has_site_coupon' => app(CouponService::class)->availableForUser($user) !== [],
-            'site_packs' => collect($this->catalog->sitePacks())->map(function (array $row, string $key) use ($currency): array {
+            'site_packs' => collect($user->isBusiness() ? $this->catalog->businessSitePacks() : $this->catalog->sitePacks())->map(function (array $row, string $key) use ($currency): array {
                 $withCredits = $this->catalog->sitePackOffer($row, $currency, true);
                 $bare = $this->catalog->sitePackOffer($row, $currency, false);
 
@@ -697,7 +754,7 @@ class SiteBillingService
                 'features' => array_values((array) config('billing.site_custom.features', [])),
             ],
             'feature_comparison' => array_values((array) config('billing.feature_comparison', [])),
-            'credit_packs' => collect($this->catalog->creditPacks())->map(function (array $row, string $key) use ($currency): array {
+            'credit_packs' => collect($user->isBusiness() ? config('billing.business_credit_packs', []) : $this->catalog->creditPacks())->map(function (array $row, string $key) use ($currency): array {
                 $amount = $currency === 'usd'
                     ? (int) ($row['price_usd_cents'] ?? $row['price_cents'] ?? 0)
                     : (int) ($row['price_inr_paise'] ?? $row['price_cents'] ?? 0);
@@ -736,9 +793,9 @@ class SiteBillingService
                 ])
                 ->values()
                 ->all(),
-            'auto_share' => app(\App\Services\ScheduledAutoShareService::class)->pendingSummary($wedding),
-            'messaging' => app(\App\Services\TwilioMessagingService::class)->status(),
-            'share_templates' => \App\Support\ShareMessageFactory::editorState($wedding),
+            'auto_share' => app(ScheduledAutoShareService::class)->pendingSummary($wedding),
+            'messaging' => app(TwilioMessagingService::class)->status(),
+            'share_templates' => ShareMessageFactory::editorState($wedding),
         ];
     }
 

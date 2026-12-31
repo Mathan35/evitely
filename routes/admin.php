@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BillingController;
+use App\Http\Controllers\Admin\BusinessController;
 use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -31,6 +32,17 @@ Route::middleware(['auth', 'platform.admin'])
     ->name('admin.')
     ->group(function (): void {
         Route::get('/', DashboardController::class)->name('dashboard');
+
+        Route::get('businesses', [BusinessController::class, 'index'])->name('businesses.index');
+        Route::post('businesses', [BusinessController::class, 'store'])->middleware('throttle:20,1')->name('businesses.store');
+        Route::get('businesses/{business}', [BusinessController::class, 'show'])->name('businesses.show');
+        Route::post('businesses/{business}/approve', [BusinessController::class, 'approve'])->middleware('throttle:30,1')->name('businesses.approve');
+        Route::post('businesses/{business}/reject', [BusinessController::class, 'reject'])->middleware('throttle:30,1')->name('businesses.reject');
+        Route::post('businesses/{business}/suspend', [BusinessController::class, 'suspend'])->middleware('throttle:30,1')->name('businesses.suspend');
+        Route::post('businesses/{business}/grant', [BusinessController::class, 'grant'])->middleware('throttle:30,1')->name('businesses.grant');
+        Route::post('businesses/{business}/password-link', [BusinessController::class, 'passwordLink'])->middleware('throttle:10,1')->name('businesses.password-link');
+        Route::post('businesses/{business}/send-login', [BusinessController::class, 'sendLogin'])->middleware('throttle:10,1')->name('businesses.send-login');
+        Route::post('users/{user}/convert-business', [BusinessController::class, 'convert'])->middleware('throttle:10,1')->name('users.convert-business');
 
         Route::get('users', [UserController::class, 'index'])->name('users.index');
         Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');

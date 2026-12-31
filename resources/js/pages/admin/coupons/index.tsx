@@ -38,7 +38,8 @@ type Campaign = {
 
 const field =
     'mt-1.5 flex h-11 w-full items-center rounded-xl border border-zinc-200/90 bg-white px-3.5 text-[13.5px] text-zinc-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] outline-none transition placeholder:text-zinc-400 focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10';
-const labelCls = 'text-[11px] font-semibold tracking-[0.08em] text-zinc-500 uppercase';
+const labelCls =
+    'text-[11px] font-semibold tracking-[0.08em] text-zinc-500 uppercase';
 
 function toLocalInput(iso?: string | null): string {
     if (!iso) {
@@ -77,7 +78,11 @@ function notifyTone(status: string): string {
     return 'bg-zinc-100 text-zinc-600 ring-zinc-200';
 }
 
-export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[] }) {
+export default function CouponsIndex({
+    campaigns = [],
+}: {
+    campaigns?: Campaign[];
+}) {
     const list = Array.isArray(campaigns) ? campaigns : [];
     const [composerOpen, setComposerOpen] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
@@ -88,6 +93,11 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
         title: '',
         description: '',
         discount_type: 'percent' as 'percent' | 'amount',
+        audience: 'individual' as 'individual' | 'business' | 'both',
+        grant_type: 'discount' as 'discount' | 'event_count' | 'plan',
+        event_count: '1',
+        plan_key: 'business_starter',
+        live_days: '30',
         percent_off: '20',
         amount_rupees: '100',
         starts_at: '',
@@ -98,7 +108,10 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
         notify: true,
     });
 
-    const editing = useMemo(() => list.find((c) => c.id === editingId) ?? null, [list, editingId]);
+    const editing = useMemo(
+        () => list.find((c) => c.id === editingId) ?? null,
+        [list, editingId],
+    );
 
     const editForm = useForm({
         title: '',
@@ -114,7 +127,10 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
         const active = list.filter((c) => c.is_active).length;
         const claims = list.reduce((sum, c) => sum + (c.claimed_count || 0), 0);
         const capacity = list.reduce((sum, c) => sum + (c.max_claims || 0), 0);
-        const notified = list.reduce((sum, c) => sum + (c.notified_count || 0), 0);
+        const notified = list.reduce(
+            (sum, c) => sum + (c.notified_count || 0),
+            0,
+        );
         return { active, claims, capacity, notified, total: list.length };
     }, [list]);
 
@@ -137,8 +153,24 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
         event.preventDefault();
         form.transform((data) => ({
             ...data,
-            percent_off: data.discount_type === 'percent' ? Number(data.percent_off) : null,
-            amount_rupees: data.discount_type === 'amount' ? Number(data.amount_rupees) : null,
+            percent_off:
+                data.grant_type === 'discount' &&
+                data.discount_type === 'percent'
+                    ? Number(data.percent_off)
+                    : null,
+            amount_rupees:
+                data.grant_type === 'discount' &&
+                data.discount_type === 'amount'
+                    ? Number(data.amount_rupees)
+                    : null,
+            event_count:
+                data.grant_type === 'event_count'
+                    ? Number(data.event_count)
+                    : null,
+            live_days:
+                data.grant_type === 'discount' ? null : Number(data.live_days),
+            audience:
+                data.grant_type === 'discount' ? data.audience : 'business',
             max_claims: Number(data.max_claims),
             starts_at: data.starts_at || null,
             ends_at: data.no_expiry ? null : data.ends_at || null,
@@ -199,29 +231,45 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
             <div className="grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                     <label className={labelCls}>Title</label>
-                            <input
-                                className={field}
-                                value={form.data.title}
-                                onChange={(e) => form.setData('title', e.target.value)}
-                                placeholder="Spring launch offer"
-                                required
-                            />
-                    {form.errors.title ? <p className="mt-1.5 text-[12px] text-rose-600">{form.errors.title}</p> : null}
-                        </div>
-                        <div>
+                    <input
+                        className={field}
+                        value={form.data.title}
+                        onChange={(e) => form.setData('title', e.target.value)}
+                        placeholder="Spring launch offer"
+                        required
+                    />
+                    {form.errors.title ? (
+                        <p className="mt-1.5 text-[12px] text-rose-600">
+                            {form.errors.title}
+                        </p>
+                    ) : null}
+                </div>
+                <div>
                     <label className={labelCls}>Code</label>
                     <div className="relative">
                         <Hash className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-zinc-400" />
-                            <input
-                            className={cn(field, 'pl-9 font-mono tracking-wide')}
-                                value={form.data.code}
-                                onChange={(e) => form.setData('code', e.target.value.toUpperCase())}
+                        <input
+                            className={cn(
+                                field,
+                                'pl-9 font-mono tracking-wide',
+                            )}
+                            value={form.data.code}
+                            onChange={(e) =>
+                                form.setData(
+                                    'code',
+                                    e.target.value.toUpperCase(),
+                                )
+                            }
                             placeholder="AUTO"
-                            />
+                        />
                     </div>
-                    {form.errors.code ? <p className="mt-1.5 text-[12px] text-rose-600">{form.errors.code}</p> : null}
-                        </div>
-                        <div>
+                    {form.errors.code ? (
+                        <p className="mt-1.5 text-[12px] text-rose-600">
+                            {form.errors.code}
+                        </p>
+                    ) : null}
+                </div>
+                <div>
                     <label className={labelCls}>Claim count</label>
                     <div className="relative">
                         <Users className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-zinc-400" />
@@ -230,157 +278,299 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                             type="number"
                             min={1}
                             value={form.data.max_claims}
-                            onChange={(e) => form.setData('max_claims', e.target.value)}
+                            onChange={(e) =>
+                                form.setData('max_claims', e.target.value)
+                            }
                             required
                         />
                     </div>
                     {form.errors.max_claims ? (
-                        <p className="mt-1.5 text-[12px] text-rose-600">{form.errors.max_claims}</p>
+                        <p className="mt-1.5 text-[12px] text-rose-600">
+                            {form.errors.max_claims}
+                        </p>
                     ) : null}
                 </div>
             </div>
 
-            <div>
-                <p className={labelCls}>Discount</p>
-                <div className="mt-2 grid grid-cols-2 gap-1 rounded-2xl bg-zinc-100 p-1">
-                    {(
-                        [
-                            ['percent', 'Percentage', Percent],
-                            ['amount', 'Fixed ₹', IndianRupee],
-                        ] as const
-                    ).map(([value, text, Icon]) => {
-                        const active = form.data.discount_type === value;
-                        return (
-                            <button
-                                key={value}
-                                type="button"
-                                onClick={() => form.setData('discount_type', value)}
-                                className={cn(
-                                    'inline-flex h-11 items-center justify-center gap-2 rounded-xl text-[13px] font-semibold transition',
-                                    active
-                                        ? 'bg-white text-zinc-950 shadow-sm ring-1 ring-zinc-200/80'
-                                        : 'text-zinc-500 hover:text-zinc-800',
-                                )}
-                            >
-                                <Icon className="size-3.5" />
-                                {text}
-                            </button>
-                        );
-                    })}
-                        </div>
-                <div className="mt-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-sm">
+                    Audience
+                    <select
+                        className={field}
+                        value={form.data.audience}
+                        onChange={(e) =>
+                            form.setData(
+                                'audience',
+                                e.target.value as
+                                    | 'individual'
+                                    | 'business'
+                                    | 'both',
+                            )
+                        }
+                    >
+                        <option value="individual">Individual</option>
+                        <option value="business">Business</option>
+                        <option value="both">Both</option>
+                    </select>
+                </label>
+                <label className="text-sm">
+                    Grant
+                    <select
+                        className={field}
+                        value={form.data.grant_type}
+                        onChange={(e) =>
+                            form.setData(
+                                'grant_type',
+                                e.target.value as
+                                    | 'discount'
+                                    | 'event_count'
+                                    | 'plan',
+                            )
+                        }
+                    >
+                        <option value="discount">Checkout discount</option>
+                        <option value="event_count">Free publishes</option>
+                        <option value="plan">Business plan</option>
+                    </select>
+                </label>
+                {form.data.grant_type === 'event_count' ? (
+                    <label className="text-sm">
+                        Free publishes
+                        <input
+                            className={field}
+                            type="number"
+                            min={1}
+                            value={form.data.event_count}
+                            onChange={(e) =>
+                                form.setData('event_count', e.target.value)
+                            }
+                        />
+                    </label>
+                ) : null}
+                {form.data.grant_type === 'plan' ? (
+                    <label className="text-sm">
+                        Plan
+                        <select
+                            className={field}
+                            value={form.data.plan_key}
+                            onChange={(e) =>
+                                form.setData('plan_key', e.target.value)
+                            }
+                        >
+                            <option value="business_starter">
+                                Business Starter
+                            </option>
+                            <option value="business_studio">
+                                Business Studio
+                            </option>
+                        </select>
+                    </label>
+                ) : null}
+                {form.data.grant_type !== 'discount' ? (
+                    <label className="text-sm">
+                        Live days
+                        <input
+                            className={field}
+                            type="number"
+                            min={1}
+                            max={180}
+                            value={form.data.live_days}
+                            onChange={(e) =>
+                                form.setData('live_days', e.target.value)
+                            }
+                        />
+                    </label>
+                ) : null}
+            </div>
+
+            {form.data.grant_type === 'discount' ? (
+                <div>
+                    <p className={labelCls}>Discount</p>
+                    <div className="mt-2 grid grid-cols-2 gap-1 rounded-2xl bg-zinc-100 p-1">
+                        {(
+                            [
+                                ['percent', 'Percentage', Percent],
+                                ['amount', 'Fixed ₹', IndianRupee],
+                            ] as const
+                        ).map(([value, text, Icon]) => {
+                            const active = form.data.discount_type === value;
+                            return (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    onClick={() =>
+                                        form.setData('discount_type', value)
+                                    }
+                                    className={cn(
+                                        'inline-flex h-11 items-center justify-center gap-2 rounded-xl text-[13px] font-semibold transition',
+                                        active
+                                            ? 'bg-white text-zinc-950 shadow-sm ring-1 ring-zinc-200/80'
+                                            : 'text-zinc-500 hover:text-zinc-800',
+                                    )}
+                                >
+                                    <Icon className="size-3.5" />
+                                    {text}
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <div className="mt-3">
                         {form.data.discount_type === 'percent' ? (
-                        <>
-                            <label className={labelCls}>Percent off</label>
+                            <>
+                                <label className={labelCls}>Percent off</label>
                                 <input
                                     className={field}
                                     type="number"
                                     min={1}
                                     max={90}
                                     value={form.data.percent_off}
-                                    onChange={(e) => form.setData('percent_off', e.target.value)}
-                                required
+                                    onChange={(e) =>
+                                        form.setData(
+                                            'percent_off',
+                                            e.target.value,
+                                        )
+                                    }
+                                    required
                                 />
                                 {form.errors.percent_off ? (
-                                <p className="mt-1.5 text-[12px] text-rose-600">{form.errors.percent_off}</p>
+                                    <p className="mt-1.5 text-[12px] text-rose-600">
+                                        {form.errors.percent_off}
+                                    </p>
                                 ) : null}
-                        </>
+                            </>
                         ) : (
-                        <>
-                            <label className={labelCls}>Amount off (₹)</label>
+                            <>
+                                <label className={labelCls}>
+                                    Amount off (₹)
+                                </label>
                                 <input
                                     className={field}
                                     type="number"
                                     min={1}
                                     step="1"
                                     value={form.data.amount_rupees}
-                                    onChange={(e) => form.setData('amount_rupees', e.target.value)}
-                                required
+                                    onChange={(e) =>
+                                        form.setData(
+                                            'amount_rupees',
+                                            e.target.value,
+                                        )
+                                    }
+                                    required
                                 />
                                 {form.errors.amount_rupees ? (
-                                <p className="mt-1.5 text-[12px] text-rose-600">{form.errors.amount_rupees}</p>
+                                    <p className="mt-1.5 text-[12px] text-rose-600">
+                                        {form.errors.amount_rupees}
+                                    </p>
                                 ) : null}
-                        </>
-                    )}
+                            </>
+                        )}
+                    </div>
                 </div>
-            </div>
+            ) : null}
 
             <div className="rounded-2xl border border-zinc-200 bg-gradient-to-br from-zinc-50 to-white p-4">
                 <div className="mb-3 flex items-center gap-2">
                     <CalendarClock className="size-4 text-zinc-500" />
-                    <p className="text-[12px] font-semibold tracking-[0.1em] text-zinc-500 uppercase">Validity</p>
-                            </div>
+                    <p className="text-[12px] font-semibold tracking-[0.1em] text-zinc-500 uppercase">
+                        Validity
+                    </p>
+                </div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                            <div>
+                    <div>
                         <label className={labelCls}>Starts</label>
-                                <input
-                                    className={field}
-                                    type="datetime-local"
-                                    value={form.data.starts_at}
-                                    onChange={(e) => form.setData('starts_at', e.target.value)}
-                                />
-                            </div>
-                            <div>
+                        <input
+                            className={field}
+                            type="datetime-local"
+                            value={form.data.starts_at}
+                            onChange={(e) =>
+                                form.setData('starts_at', e.target.value)
+                            }
+                        />
+                    </div>
+                    <div>
                         <label className={labelCls}>Expiry</label>
-                                <input
-                            className={cn(field, form.data.no_expiry && 'opacity-50')}
-                                    type="datetime-local"
-                                    value={form.data.ends_at}
-                                    onChange={(e) => form.setData('ends_at', e.target.value)}
+                        <input
+                            className={cn(
+                                field,
+                                form.data.no_expiry && 'opacity-50',
+                            )}
+                            type="datetime-local"
+                            value={form.data.ends_at}
+                            onChange={(e) =>
+                                form.setData('ends_at', e.target.value)
+                            }
                             disabled={form.data.no_expiry}
                             required={!form.data.no_expiry}
-                                />
-                                {form.errors.ends_at ? (
-                            <p className="mt-1.5 text-[12px] text-rose-600">{form.errors.ends_at}</p>
-                                ) : null}
-                            </div>
-                        </div>
+                        />
+                        {form.errors.ends_at ? (
+                            <p className="mt-1.5 text-[12px] text-rose-600">
+                                {form.errors.ends_at}
+                            </p>
+                        ) : null}
+                    </div>
+                </div>
                 <label className="mt-3 flex items-center gap-2.5 text-[13px] text-zinc-700">
-                            <input
+                    <input
                         type="checkbox"
                         className="size-4 rounded border-zinc-300"
                         checked={form.data.no_expiry}
-                        onChange={(e) => form.setData('no_expiry', e.target.checked)}
+                        onChange={(e) =>
+                            form.setData('no_expiry', e.target.checked)
+                        }
                     />
                     No expiry date
                 </label>
-                        </div>
+            </div>
 
-                        <div>
+            <div>
                 <label className={labelCls}>Description</label>
-                            <textarea
+                <textarea
                     className={cn(field, 'h-24 resize-none py-3')}
-                                value={form.data.description}
-                                onChange={(e) => form.setData('description', e.target.value)}
-                                placeholder="Shown on the public coupons page"
-                            />
-                        </div>
+                    value={form.data.description}
+                    onChange={(e) =>
+                        form.setData('description', e.target.value)
+                    }
+                    placeholder="Shown on the public coupons page"
+                />
+            </div>
 
             <div className="grid gap-2 sm:grid-cols-2">
                 <label className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-3.5 py-3 text-[13px] text-zinc-700">
-                            <input
-                                type="checkbox"
+                    <input
+                        type="checkbox"
                         className="size-4 rounded border-zinc-300"
-                                checked={form.data.notify}
-                                onChange={(e) => form.setData('notify', e.target.checked)}
-                            />
+                        checked={form.data.notify}
+                        onChange={(e) =>
+                            form.setData('notify', e.target.checked)
+                        }
+                    />
                     <span>
-                        <span className="block font-semibold text-zinc-900">Notify users</span>
-                        <span className="text-[12px] text-zinc-500">Active hosts first</span>
+                        <span className="block font-semibold text-zinc-900">
+                            Notify users
+                        </span>
+                        <span className="text-[12px] text-zinc-500">
+                            Active hosts first
+                        </span>
                     </span>
-                        </label>
+                </label>
                 <label className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-3.5 py-3 text-[13px] text-zinc-700">
-                            <input
-                                type="checkbox"
+                    <input
+                        type="checkbox"
                         className="size-4 rounded border-zinc-300"
-                                checked={form.data.is_active}
-                                onChange={(e) => form.setData('is_active', e.target.checked)}
-                            />
+                        checked={form.data.is_active}
+                        onChange={(e) =>
+                            form.setData('is_active', e.target.checked)
+                        }
+                    />
                     <span>
-                        <span className="block font-semibold text-zinc-900">Active</span>
-                        <span className="text-[12px] text-zinc-500">Claimable when live</span>
+                        <span className="block font-semibold text-zinc-900">
+                            Active
+                        </span>
+                        <span className="text-[12px] text-zinc-500">
+                            Claimable when live
+                        </span>
                     </span>
-                        </label>
+                </label>
             </div>
 
             <button
@@ -390,8 +580,8 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
             >
                 <Plus className="size-4" />
                 {form.processing ? 'Creating…' : 'Create coupon'}
-                        </button>
-                    </form>
+            </button>
+        </form>
     );
 
     return (
@@ -418,7 +608,10 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
             <div className="mb-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
                 <AdminStat label="Campaigns" value={stats.total} />
                 <AdminStat label="Active" value={stats.active} />
-                <AdminStat label="Claims used" value={`${stats.claims}/${stats.capacity || 0}`} />
+                <AdminStat
+                    label="Claims used"
+                    value={`${stats.claims}/${stats.capacity || 0}`}
+                />
                 <AdminStat label="Notified" value={stats.notified} />
             </div>
 
@@ -442,7 +635,8 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                     New offer
                                 </h2>
                                 <p className="mt-1 text-[13px] leading-5 text-zinc-500">
-                                    Percent or fixed amount, with hard claim caps and expiry.
+                                    Percent or fixed amount, with hard claim
+                                    caps and expiry.
                                 </p>
                             </div>
                         </div>
@@ -458,7 +652,9 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                     <p className="text-[11px] font-semibold tracking-[0.14em] text-emerald-700/80 uppercase">
                                         Edit limits
                                     </p>
-                                    <p className="mt-0.5 font-mono text-sm text-zinc-700">{editing.code}</p>
+                                    <p className="mt-0.5 font-mono text-sm text-zinc-700">
+                                        {editing.code}
+                                    </p>
                                 </div>
                                 <button
                                     type="button"
@@ -468,31 +664,49 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                     Close
                                 </button>
                             </div>
-                            <form onSubmit={submitEdit} className="grid gap-4 px-5 py-5 sm:grid-cols-2">
+                            <form
+                                onSubmit={submitEdit}
+                                className="grid gap-4 px-5 py-5 sm:grid-cols-2"
+                            >
                                 <div className="sm:col-span-2">
                                     <label className={labelCls}>Title</label>
                                     <input
                                         className={field}
                                         value={editForm.data.title}
-                                        onChange={(e) => editForm.setData('title', e.target.value)}
+                                        onChange={(e) =>
+                                            editForm.setData(
+                                                'title',
+                                                e.target.value,
+                                            )
+                                        }
                                         required
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelCls}>Claim count</label>
+                                    <label className={labelCls}>
+                                        Claim count
+                                    </label>
                                     <input
                                         className={field}
                                         type="number"
                                         min={editing.claimed_count || 1}
                                         value={editForm.data.max_claims}
-                                        onChange={(e) => editForm.setData('max_claims', e.target.value)}
+                                        onChange={(e) =>
+                                            editForm.setData(
+                                                'max_claims',
+                                                e.target.value,
+                                            )
+                                        }
                                         required
                                     />
                                     {editForm.errors.max_claims ? (
-                                        <p className="mt-1.5 text-[12px] text-rose-600">{editForm.errors.max_claims}</p>
+                                        <p className="mt-1.5 text-[12px] text-rose-600">
+                                            {editForm.errors.max_claims}
+                                        </p>
                                     ) : (
                                         <p className="mt-1.5 text-[12px] text-zinc-500">
-                                            Already claimed: {editing.claimed_count}
+                                            Already claimed:{' '}
+                                            {editing.claimed_count}
                                         </p>
                                     )}
                                 </div>
@@ -502,7 +716,12 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                         className={field}
                                         type="datetime-local"
                                         value={editForm.data.starts_at}
-                                        onChange={(e) => editForm.setData('starts_at', e.target.value)}
+                                        onChange={(e) =>
+                                            editForm.setData(
+                                                'starts_at',
+                                                e.target.value,
+                                            )
+                                        }
                                     />
                                 </div>
                                 <div className="sm:col-span-2">
@@ -511,33 +730,49 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                             type="checkbox"
                                             className="size-4 rounded border-zinc-300"
                                             checked={editForm.data.no_expiry}
-                                            onChange={(e) => editForm.setData('no_expiry', e.target.checked)}
+                                            onChange={(e) =>
+                                                editForm.setData(
+                                                    'no_expiry',
+                                                    e.target.checked,
+                                                )
+                                            }
                                         />
                                         No expiry date
                                     </label>
                                 </div>
                                 {!editForm.data.no_expiry ? (
                                     <div className="sm:col-span-2">
-                                        <label className={labelCls}>Expiry</label>
+                                        <label className={labelCls}>
+                                            Expiry
+                                        </label>
                                         <input
                                             className={field}
                                             type="datetime-local"
                                             value={editForm.data.ends_at}
-                                            onChange={(e) => editForm.setData('ends_at', e.target.value)}
+                                            onChange={(e) =>
+                                                editForm.setData(
+                                                    'ends_at',
+                                                    e.target.value,
+                                                )
+                                            }
                                             required={!editForm.data.no_expiry}
                                         />
                                         {editForm.errors.ends_at ? (
-                                            <p className="mt-1.5 text-[12px] text-rose-600">{editForm.errors.ends_at}</p>
+                                            <p className="mt-1.5 text-[12px] text-rose-600">
+                                                {editForm.errors.ends_at}
+                                            </p>
                                         ) : null}
                                     </div>
                                 ) : null}
-                                <div className="sm:col-span-2 flex flex-wrap gap-2">
+                                <div className="flex flex-wrap gap-2 sm:col-span-2">
                                     <button
                                         type="submit"
                                         disabled={editForm.processing}
                                         className="inline-flex h-11 items-center rounded-xl bg-zinc-950 px-4 text-[13px] font-semibold text-white disabled:opacity-50"
                                     >
-                                        {editForm.processing ? 'Saving…' : 'Save counts & expiry'}
+                                        {editForm.processing
+                                            ? 'Saving…'
+                                            : 'Save counts & expiry'}
                                     </button>
                                 </div>
                             </form>
@@ -555,7 +790,9 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                 </h2>
                             </div>
                             <p className="text-[12px] text-zinc-500">
-                                {list.length === 0 ? 'No campaigns yet' : `${list.length} total`}
+                                {list.length === 0
+                                    ? 'No campaigns yet'
+                                    : `${list.length} total`}
                             </p>
                         </div>
 
@@ -564,10 +801,13 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                 <div className="flex size-14 items-center justify-center rounded-3xl bg-zinc-100 text-zinc-500">
                                     <Ticket className="size-6" />
                                 </div>
-                                <p className="mt-4 font-serif text-xl text-zinc-900">No coupons yet</p>
+                                <p className="mt-4 font-serif text-xl text-zinc-900">
+                                    No coupons yet
+                                </p>
                                 <p className="mt-1 max-w-sm text-[13px] leading-5 text-zinc-500">
-                                    Create your first offer with a claim count and expiry. It will show here for
-                                    tracking and edits.
+                                    Create your first offer with a claim count
+                                    and expiry. It will show here for tracking
+                                    and edits.
                                 </p>
                                 <button
                                     type="button"
@@ -581,7 +821,10 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                         ) : (
                             <ul className="divide-y divide-zinc-100">
                                 {list.map((row) => {
-                                    const progress = claimProgress(row.claimed_count, row.max_claims);
+                                    const progress = claimProgress(
+                                        row.claimed_count,
+                                        row.max_claims,
+                                    );
                                     return (
                                         <li
                                             key={row.id}
@@ -600,12 +843,16 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                                                 : 'bg-zinc-100 text-zinc-500 ring-zinc-200',
                                                         )}
                                                     >
-                                                        {row.is_active ? 'Active' : 'Off'}
+                                                        {row.is_active
+                                                            ? 'Active'
+                                                            : 'Off'}
                                                     </span>
                                                     <span
                                                         className={cn(
                                                             'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase ring-1',
-                                                            notifyTone(row.notify_status),
+                                                            notifyTone(
+                                                                row.notify_status,
+                                                            ),
                                                         )}
                                                     >
                                                         {row.notify_status}
@@ -617,7 +864,12 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                                     </code>
                                                     <button
                                                         type="button"
-                                                        onClick={() => copyCode(row.code, row.id)}
+                                                        onClick={() =>
+                                                            copyCode(
+                                                                row.code,
+                                                                row.id,
+                                                            )
+                                                        }
                                                         className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800"
                                                     >
                                                         {copiedId === row.id ? (
@@ -640,28 +892,42 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                                     <p className="mt-2 line-clamp-2 text-[12.5px] leading-5 text-zinc-500">
                                                         {row.description}
                                                     </p>
-                                            ) : null}
+                                                ) : null}
                                             </div>
 
                                             <div className="min-w-0 space-y-2">
                                                 <div className="flex items-center justify-between gap-3 text-[12px]">
                                                     <span className="font-medium text-zinc-700">
                                                         {row.claimed_count}
-                                                        <span className="text-zinc-400"> / {row.max_claims} claims</span>
+                                                        <span className="text-zinc-400">
+                                                            {' '}
+                                                            / {
+                                                                row.max_claims
+                                                            }{' '}
+                                                            claims
+                                                        </span>
                                                     </span>
-                                                    <span className="text-zinc-500">{progress}%</span>
+                                                    <span className="text-zinc-500">
+                                                        {progress}%
+                                                    </span>
                                                 </div>
                                                 <div className="h-2 overflow-hidden rounded-full bg-zinc-100">
                                                     <div
                                                         className="h-full rounded-full bg-gradient-to-r from-zinc-800 to-emerald-600 transition-all"
-                                                        style={{ width: `${Math.max(progress, progress > 0 ? 4 : 0)}%` }}
+                                                        style={{
+                                                            width: `${Math.max(progress, progress > 0 ? 4 : 0)}%`,
+                                                        }}
                                                     />
                                                 </div>
                                                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-zinc-500">
                                                     <span>
                                                         Expiry{' '}
                                                         <span className="font-medium text-zinc-700">
-                                                            {row.ends_at ? shortDate(row.ends_at) : 'None'}
+                                                            {row.ends_at
+                                                                ? shortDate(
+                                                                      row.ends_at,
+                                                                  )
+                                                                : 'None'}
                                                         </span>
                                                     </span>
                                                     <span>
@@ -669,14 +935,16 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                                         <span className="font-medium text-zinc-700">
                                                             {row.notified_count}
                                                         </span>
-                                            </span>
+                                                    </span>
                                                 </div>
                                             </div>
 
                                             <div className="flex flex-wrap gap-2 lg:justify-end">
                                                 <button
                                                     type="button"
-                                                    onClick={() => openEdit(row)}
+                                                    onClick={() =>
+                                                        openEdit(row)
+                                                    }
                                                     className="inline-flex h-10 items-center rounded-xl border border-zinc-200 bg-white px-3 text-[12px] font-semibold text-zinc-800 hover:bg-zinc-50"
                                                 >
                                                     Edit limits
@@ -686,27 +954,38 @@ export default function CouponsIndex({ campaigns = [] }: { campaigns?: Campaign[
                                                     onClick={() =>
                                                         router.post(
                                                             `/admin/coupons/${row.id}`,
-                                                            { is_active: !row.is_active },
-                                                            { preserveScroll: true },
+                                                            {
+                                                                is_active:
+                                                                    !row.is_active,
+                                                            },
+                                                            {
+                                                                preserveScroll: true,
+                                                            },
                                                         )
                                                     }
                                                     className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-[12px] font-semibold text-zinc-800 hover:bg-zinc-50"
                                                 >
                                                     <Power className="size-3.5" />
-                                                        {row.is_active ? 'Deactivate' : 'Activate'}
-                                                    </button>
+                                                    {row.is_active
+                                                        ? 'Deactivate'
+                                                        : 'Activate'}
+                                                </button>
                                                 <button
                                                     type="button"
                                                     onClick={() =>
-                                                        router.post(`/admin/coupons/${row.id}/notify`, {}, {
-                                                            preserveScroll: true,
-                                                        })
+                                                        router.post(
+                                                            `/admin/coupons/${row.id}/notify`,
+                                                            {},
+                                                            {
+                                                                preserveScroll: true,
+                                                            },
+                                                        )
                                                     }
                                                     className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-[12px] font-semibold text-zinc-800 hover:bg-zinc-50"
                                                 >
                                                     <Bell className="size-3.5" />
-                                                        Re-notify
-                                                    </button>
+                                                    Re-notify
+                                                </button>
                                             </div>
                                         </li>
                                     );

@@ -208,7 +208,9 @@ class MessageCreditActivationService
             return $fromMeta;
         }
 
-        return (int) ($this->catalog->pack($payment->sku)['credits'] ?? 0);
+        $pack = $this->catalog->pack($payment->sku) ?? $this->catalog->businessCreditPack($payment->sku);
+
+        return (int) ($pack['credits'] ?? 0);
     }
 
     private function pendingQuery()

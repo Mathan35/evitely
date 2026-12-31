@@ -5,6 +5,10 @@ namespace App\Services\Billing;
 use App\Models\BillingPayment;
 use App\Models\User;
 use App\Models\Wedding;
+use App\Services\Business\BusinessCreditService;
+use App\Services\Business\BusinessEntitlementService;
+use App\Services\PlatformReadinessService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Laravel\Cashier\Checkout;
@@ -113,7 +117,7 @@ class BillingService
      */
     public function eventLimit(User $user): ?int
     {
-        if ($this->isOwnerAccount($user)) {
+        if ($this->isOwnerAccount($user) || $user->isBusiness()) {
             return null;
         }
 
@@ -123,7 +127,7 @@ class BillingService
     /** Platform owner admin — unlimited events and publish, no site pack required. */
     public function isOwnerAccount(?User $user): bool
     {
-        return $user !== null && app(\App\Services\PlatformReadinessService::class)->isAdmin($user);
+        return $user !== null && app(PlatformReadinessService::class)->isAdmin($user);
     }
 
     public function ownedEventCount(User $user): int
@@ -283,9 +287,58 @@ class BillingService
         ]);
     }
 
+    public function assertHasCreditsForEvent(User $user, Wedding $wedding, int $needed = 1): void
+    {
+        if ($this->isOwnerAccount($user)) {
+            return;
+        }
+
+        if ($user->isBusiness()) {
+            app(BusinessEntitlementService::class)->assertApprovedForCommerce($user);
+            $remaining = app(BusinessCreditService::class)->remainingFor($wedding);
+            if ($remaining >= $needed) {
+                return;
+            }
+
+            throw ValidationException::withMessages([
+                'guest_ids' => 'This event has no message credits allocated. Add credits from the business billing page.',
+            ]);
+        }
+
+        $this->assertHasCredits($user, $needed);
+    }
+
+    public function consumeCreditsForEvent(User $user, Wedding $wedding, int $amount = 1): bool
+    {
+        if ($this->isOwnerAccount($user)) {
+            return true;
+        }
+
+        if ($user->isBusiness()) {
+            return app(BusinessCreditService::class)->consume($wedding, $amount);
+        }
+
+        return $this->consumeCredits($user, $amount);
+    }
+
+    public function refundCreditsForEvent(User $user, Wedding $wedding, int $amount = 1): void
+    {
+        if ($this->isOwnerAccount($user)) {
+            return;
+        }
+
+        if ($user->isBusiness()) {
+            app(BusinessCreditService::class)->refund($wedding, $amount);
+
+            return;
+        }
+
+        $this->grantCredits($user, $amount);
+    }
+
     public function isBillingAdmin(User $user): bool
     {
-        if (app(\App\Services\PlatformReadinessService::class)->isAdmin($user)) {
+        if (app(PlatformReadinessService::class)->isAdmin($user)) {
             return true;
         }
 
@@ -388,7 +441,7 @@ class BillingService
         int $includedCredits = 0,
     ): void {
         $ends = $endsAt
-            ? \Illuminate\Support\Carbon::parse($endsAt)
+            ? Carbon::parse($endsAt)
             : now()->addMonths(12);
 
         $user->forceFill([
@@ -482,6 +535,7 @@ class BillingService
 
     /**
      * @deprecated Use checkoutSeason — kept for older routes
+     *
      * @return Checkout|null
      */
     public function checkoutPro(User $user, string $successUrl, string $cancelUrl): mixed

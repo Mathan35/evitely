@@ -4,7 +4,10 @@ import { CardCanvas } from '@/components/cards/card-canvas';
 import { PreviewLeaves } from '@/components/marketing/preview-effects';
 import { PreviewDeviceShell } from '@/components/preview/preview-device-shell';
 import { useSitePublishFlow } from '@/components/studio/site-publish-flow';
-import { WeddingSiteView, type WeddingSiteUserCard } from '@/components/wedding/wedding-site-view';
+import {
+    WeddingSiteView,
+    type WeddingSiteUserCard,
+} from '@/components/wedding/wedding-site-view';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import type { GalleryDesign } from '@/types/gallery';
 import type { WeddingPage } from '@/types/wedding';
@@ -24,13 +27,18 @@ export default function WeddingPreview({
     editorHref?: string | null;
     previewKind?: 'card' | 'site';
 }) {
-    const page = usePage<{ growth?: { trial_days?: number } }>();
+    const page = usePage<{
+        growth?: { trial_days?: number };
+        business?: { approved?: boolean } | null;
+    }>();
     const trialDays = page.props.growth?.trial_days ?? 30;
     const [confirmStopLive, setConfirmStopLive] = useState(false);
     const [publishing, setPublishing] = useState(false);
     const backHref =
         editorHref ||
-        (previewKind === 'card' ? `/events/${wedding.id}/card` : `/events/${wedding.id}/edit`);
+        (previewKind === 'card'
+            ? `/events/${wedding.id}/card`
+            : `/events/${wedding.id}/edit`);
     const userCard = useMemo<WeddingSiteUserCard>(() => {
         if (!selectedUserCard?.document) {
             return null;
@@ -40,22 +48,30 @@ export default function WeddingPreview({
 
     const showCardFace = previewKind === 'card' && Boolean(userCard?.document);
     const siteBilling =
-        wedding.owner?.messaging?.billing?.site
-        ?? (wedding as { site_billing?: {
-            trial_available?: boolean;
-            trial_used_on?: { id: number; title: string; status: string } | null;
-            has_paid_pack?: boolean;
-            legacy_account_pro?: boolean;
-            can_schedule_publish?: boolean;
-            is_view_only?: boolean;
-            is_card_only?: boolean;
-            is_site?: boolean;
-            upgrade_url?: string;
-            is_live_paused?: boolean;
-        } }).site_billing;
+        wedding.owner?.messaging?.billing?.site ??
+        (
+            wedding as {
+                site_billing?: {
+                    trial_available?: boolean;
+                    trial_used_on?: {
+                        id: number;
+                        title: string;
+                        status: string;
+                    } | null;
+                    has_paid_pack?: boolean;
+                    legacy_account_pro?: boolean;
+                    can_schedule_publish?: boolean;
+                    is_view_only?: boolean;
+                    is_card_only?: boolean;
+                    is_site?: boolean;
+                    upgrade_url?: string;
+                    is_live_paused?: boolean;
+                };
+            }
+        ).site_billing;
     const isLivePaused = Boolean(
-        siteBilling?.is_live_paused
-            || (wedding as { live_paused_at?: string | null }).live_paused_at,
+        siteBilling?.is_live_paused ||
+        (wedding as { live_paused_at?: string | null }).live_paused_at,
     );
 
     const { beginSitePublish, sitePublishDialogs } = useSitePublishFlow({
@@ -64,38 +80,51 @@ export default function WeddingPreview({
         siteBilling,
         trialDays,
         publishing,
+        businessAccount: Boolean(page.props.business),
         onPublish: (paid) => {
             setPublishing(true);
-            router.post(`/events/${wedding.id}/publish`, paid ? { paid: 1 } : {}, {
-                preserveScroll: true,
-                preserveState: true,
-                showProgress: false,
-                onFinish: () => setPublishing(false),
-            });
+            router.post(
+                `/events/${wedding.id}/publish`,
+                paid ? { paid: 1 } : {},
+                {
+                    preserveScroll: true,
+                    preserveState: true,
+                    showProgress: false,
+                    onFinish: () => setPublishing(false),
+                },
+            );
         },
     });
 
     function requestPublish(): void {
         if (wedding.status === 'published' && isLivePaused) {
             setPublishing(true);
-            router.post(`/events/${wedding.id}/publish`, {}, {
-                preserveScroll: true,
-                preserveState: true,
-                showProgress: false,
-                onFinish: () => setPublishing(false),
-            });
+            router.post(
+                `/events/${wedding.id}/publish`,
+                {},
+                {
+                    preserveScroll: true,
+                    preserveState: true,
+                    showProgress: false,
+                    onFinish: () => setPublishing(false),
+                },
+            );
             return;
         }
         if (beginSitePublish()) {
             return;
         }
         setPublishing(true);
-        router.post(`/events/${wedding.id}/publish`, {}, {
-            preserveScroll: true,
-            preserveState: true,
-            showProgress: false,
-            onFinish: () => setPublishing(false),
-        });
+        router.post(
+            `/events/${wedding.id}/publish`,
+            {},
+            {
+                preserveScroll: true,
+                preserveState: true,
+                showProgress: false,
+                onFinish: () => setPublishing(false),
+            },
+        );
     }
 
     return (
@@ -104,7 +133,8 @@ export default function WeddingPreview({
             <div className="flex min-h-screen flex-col bg-[#1c1814] text-[#f4efe6]">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
                     <p className="text-sm text-white/70">
-                        Preview · {wedding.status === 'published'
+                        Preview ·{' '}
+                        {wedding.status === 'published'
                             ? isLivePaused
                                 ? 'live stopped for guests'
                                 : 'guests see the live link'
@@ -158,7 +188,9 @@ export default function WeddingPreview({
                     description="Guests will not open the public link until you go live again. Your plan keeps running."
                     confirmLabel="Stop live"
                     tone="danger"
-                    onConfirm={() => router.delete(`/events/${wedding.id}/publish`)}
+                    onConfirm={() =>
+                        router.delete(`/events/${wedding.id}/publish`)
+                    }
                 />
 
                 {showCardFace && userCard?.document ? (
@@ -170,7 +202,11 @@ export default function WeddingPreview({
                                 width={userCard.width || 1080}
                                 height={userCard.height || 1440}
                                 fitWidth={420}
-                                musicUrl={wedding.music_enabled ? wedding.music_url : null}
+                                musicUrl={
+                                    wedding.music_enabled
+                                        ? wedding.music_url
+                                        : null
+                                }
                                 className="mx-auto"
                             />
                         </div>
@@ -178,7 +214,10 @@ export default function WeddingPreview({
                 ) : (
                     <div
                         className="flex min-h-0 flex-1 flex-col items-center px-3 py-4 sm:px-6"
-                        style={{ ['--preview-accent' as string]: '#c6a36a', ['--preview-btn' as string]: '#2b241c' }}
+                        style={{
+                            ['--preview-accent' as string]: '#c6a36a',
+                            ['--preview-btn' as string]: '#2b241c',
+                        }}
                     >
                         <div className="relative flex min-h-0 w-full max-w-[1140px] flex-1 flex-col">
                             <PreviewDeviceShell className="h-[min(78vh,840px)] overflow-hidden rounded-[1.15rem] shadow-[0_28px_80px_-24px_rgba(20,16,12,0.45)]">

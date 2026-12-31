@@ -27,6 +27,7 @@ class CustomSitePackPricer
         CarbonInterface|string $endsOn,
         string $currency = 'inr',
         bool $includeCredits = true,
+        bool $business = false,
     ): array {
         $currency = strtolower($currency) === 'usd' ? 'usd' : 'inr';
         $includeCredits = (bool) $includeCredits;
@@ -74,8 +75,14 @@ class CustomSitePackPricer
                 : (int) ($cfg['daily_bare_inr_paise'] ?? $cfg['daily_inr_paise'] ?? 3800);
         }
 
+        if ($business && $currency === 'inr') {
+            $daily = $includeCredits
+                ? (int) config('billing.business_site_custom.daily_inr_paise', (int) round($daily * 0.9))
+                : (int) config('billing.business_site_custom.daily_bare_inr_paise', (int) round($daily * 0.9));
+        }
+
         $raw = $days * max(1, $daily);
-        $floor = $this->undercutFloor($days, $currency, $includeCredits);
+        $floor = $business ? 0 : $this->undercutFloor($days, $currency, $includeCredits);
         $amount = max($raw, $floor);
 
         $creditsPerDay = max(0, (float) ($cfg['credits_per_day'] ?? 4));

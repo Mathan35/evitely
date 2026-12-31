@@ -1,32 +1,41 @@
 <?php
 
 use App\Http\Controllers\AgentController;
+use App\Http\Controllers\AppNotificationController;
 use App\Http\Controllers\Auth\SocialAuthController;
-use App\Http\Controllers\MarketingPageController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\PublicMediaController;
-use App\Http\Controllers\DesignGalleryController;
-use App\Http\Controllers\EventCardController;
-use App\Http\Controllers\GalleryFavoriteController;
+use App\Http\Controllers\Business\BusinessWorkspaceController;
 use App\Http\Controllers\CollaboratorController;
+use App\Http\Controllers\CouponPageController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DesignGalleryController;
+use App\Http\Controllers\EventBillingController;
+use App\Http\Controllers\EventCardController;
+use App\Http\Controllers\EventGrowthController;
 use App\Http\Controllers\EventTableController;
+use App\Http\Controllers\GalleryFavoriteController;
 use App\Http\Controllers\GiftClaimController;
 use App\Http\Controllers\GuestbookModerationController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\GuestCsvController;
+use App\Http\Controllers\GuestGroupController;
 use App\Http\Controllers\GuestPhotoController;
 use App\Http\Controllers\GuestPhotoModerationController;
-use App\Http\Controllers\GuestGroupController;
+use App\Http\Controllers\InviteDeliveryModeController;
 use App\Http\Controllers\LegalController;
-use App\Http\Controllers\SupportController;
-use App\Http\Controllers\RsvpReminderController;
-use App\Http\Controllers\TranslateContentController;
+use App\Http\Controllers\MarketingPageController;
+use App\Http\Controllers\PublicCelebrateController;
+use App\Http\Controllers\PublicMediaController;
 use App\Http\Controllers\PublicWeddingController;
+use App\Http\Controllers\RazorpayWebhookController;
+use App\Http\Controllers\RegionController;
 use App\Http\Controllers\RobotsController;
+use App\Http\Controllers\RsvpReminderController;
 use App\Http\Controllers\SeoPageController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\StudioDirectoryController;
-use App\Support\MarketingSeo;
+use App\Http\Controllers\SupportController;
+use App\Http\Controllers\TranslateContentController;
 use App\Http\Controllers\WeddingController;
 use App\Http\Controllers\WeddingDuplicateController;
 use App\Http\Controllers\WeddingEventController;
@@ -39,13 +48,15 @@ use App\Http\Middleware\RejectReservedInviteSubdomain;
 use App\Support\DesignGallery;
 use App\Support\HomeMarketing;
 use App\Support\InviteHost;
+use App\Support\MarketingAudience;
+use App\Support\MarketingSeo;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
-Route::post('region', \App\Http\Controllers\RegionController::class)->middleware('throttle:30,1')->name('region.update');
+Route::post('region', RegionController::class)->middleware('throttle:30,1')->name('region.update');
 
 // Public uploads (heroes, gallery, covers). Explicit so production never depends on
 // Laravel ServeFile binding the private disk when routes/config are cached.
@@ -62,7 +73,7 @@ Route::get('/mcp', [AgentController::class, 'mcpInfo']);
 Route::post('/mcp', [AgentController::class, 'mcp'])->middleware('throttle:60,1')->name('agent.mcp');
 
 Route::get('/', function () {
-    $audience = \App\Support\MarketingAudience::detect(request());
+    $audience = MarketingAudience::detect(request());
 
     return Inertia::render('welcome', [
         'canRegister' => Features::enabled(Features::registration()),
@@ -83,7 +94,7 @@ Route::get('designs', function () {
 Route::get('designs/weddings', function () {
     return Inertia::render('marketing/wedding-formats', [
         'canRegister' => Features::enabled(Features::registration()),
-        'sampleHref' => \App\Support\HomeMarketing::sampleInviteHref(),
+        'sampleHref' => HomeMarketing::sampleInviteHref(),
         'seo' => MarketingSeo::weddingFormats(),
     ]);
 })->name('designs.weddings');
@@ -106,7 +117,7 @@ Route::get('terms', [LegalController::class, 'terms'])->name('legal.terms');
 Route::get('cookies', [LegalController::class, 'cookies'])->name('legal.cookies');
 Route::get('refund', [LegalController::class, 'refund'])->name('legal.refund');
 Route::get('cancellation', [LegalController::class, 'cancellation'])->name('legal.cancellation');
-Route::get('coupons', [\App\Http\Controllers\CouponPageController::class, 'index'])->name('coupons.index');
+Route::get('coupons', [CouponPageController::class, 'index'])->name('coupons.index');
 
 Route::get('support', [SupportController::class, 'show'])->name('support');
 Route::post('support', [SupportController::class, 'store'])
@@ -150,7 +161,7 @@ $inviteRoutes = function (callable $name): void {
     Route::post('share', [PublicWeddingController::class, 'share'])
         ->middleware('throttle:30,1')
         ->name($name('share'));
-    Route::post('celebrate', \App\Http\Controllers\PublicCelebrateController::class)
+    Route::post('celebrate', PublicCelebrateController::class)
         ->middleware('throttle:60,1')
         ->name($name('celebrate'));
     Route::get('calendar.ics', [PublicWeddingController::class, 'calendar'])->name($name('calendar'));
@@ -198,38 +209,48 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('favorites', [GalleryFavoriteController::class, 'destroy'])->name('favorites.destroy');
 
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('business/customers', [BusinessWorkspaceController::class, 'customers'])->name('business.customers');
+    Route::post('business/customers', [BusinessWorkspaceController::class, 'storeCustomer'])->name('business.customers.store');
+    Route::put('business/customers/{customer}', [BusinessWorkspaceController::class, 'updateCustomer'])->name('business.customers.update');
+    Route::post('business/customers/{customer}/archive', [BusinessWorkspaceController::class, 'archiveCustomer'])->name('business.customers.archive');
+    Route::delete('business/customers/{customer}', [BusinessWorkspaceController::class, 'destroyCustomer'])->name('business.customers.destroy');
+    Route::get('business/billing', [BusinessWorkspaceController::class, 'billing'])->name('business.billing');
+    Route::post('business/billing/bulk', [BusinessWorkspaceController::class, 'checkoutBulk'])->name('business.billing.bulk');
+    Route::post('business/billing/allocate', [BusinessWorkspaceController::class, 'allocate'])->name('business.billing.allocate');
+    Route::post('business/billing/reclaim', [BusinessWorkspaceController::class, 'reclaim'])->name('business.billing.reclaim');
+    Route::post('business/resubmit', [BusinessWorkspaceController::class, 'resubmit'])->name('business.resubmit');
     Route::get('guests', [StudioDirectoryController::class, 'guests'])->name('guests.index');
     Route::get('analytics', [StudioDirectoryController::class, 'analytics'])->name('analytics');
 
-    Route::post('coupons/claim', [\App\Http\Controllers\CouponPageController::class, 'claim'])
+    Route::post('coupons/claim', [CouponPageController::class, 'claim'])
         ->middleware('throttle:20,1')
         ->name('coupons.claim');
 
-    Route::get('notifications', [\App\Http\Controllers\AppNotificationController::class, 'index'])->name('notifications.index');
-    Route::get('notifications/feed', [\App\Http\Controllers\AppNotificationController::class, 'feed'])
+    Route::get('notifications', [AppNotificationController::class, 'index'])->name('notifications.index');
+    Route::get('notifications/feed', [AppNotificationController::class, 'feed'])
         ->middleware('throttle:120,1')
         ->name('notifications.feed');
-    Route::post('notifications/read-all', [\App\Http\Controllers\AppNotificationController::class, 'markAllRead'])
+    Route::post('notifications/read-all', [AppNotificationController::class, 'markAllRead'])
         ->middleware('throttle:30,1')
         ->name('notifications.read-all');
-    Route::post('notifications/clear', [\App\Http\Controllers\AppNotificationController::class, 'clear'])
+    Route::post('notifications/clear', [AppNotificationController::class, 'clear'])
         ->middleware('throttle:30,1')
         ->name('notifications.clear');
-    Route::post('notifications/{notification}/read', [\App\Http\Controllers\AppNotificationController::class, 'markRead'])
+    Route::post('notifications/{notification}/read', [AppNotificationController::class, 'markRead'])
         ->middleware('throttle:60,1')
         ->name('notifications.read');
 
     Route::post('events/{wedding}/publish', [WeddingPublicationController::class, 'store'])->name('weddings.publish');
     Route::delete('events/{wedding}/publish', [WeddingPublicationController::class, 'destroy'])->name('weddings.unpublish');
-    Route::post('events/{wedding}/growth/share', [\App\Http\Controllers\EventGrowthController::class, 'recordShare'])
+    Route::post('events/{wedding}/growth/share', [EventGrowthController::class, 'recordShare'])
         ->middleware('throttle:60,1')
         ->name('weddings.growth.share');
-    Route::get('events/{wedding}/billing', [\App\Http\Controllers\EventBillingController::class, 'show'])->name('weddings.billing');
-    Route::post('events/{wedding}/billing/quote', [\App\Http\Controllers\EventBillingController::class, 'quote'])->name('weddings.billing.quote');
-    Route::post('events/{wedding}/billing/schedule', [\App\Http\Controllers\EventBillingController::class, 'schedule'])->name('weddings.billing.schedule');
-    Route::post('events/{wedding}/billing/checkout/site-pack', [\App\Http\Controllers\EventBillingController::class, 'checkoutSitePack'])->name('weddings.billing.checkout.site-pack');
-    Route::post('events/{wedding}/billing/checkout/site-custom', [\App\Http\Controllers\EventBillingController::class, 'checkoutSiteCustom'])->name('weddings.billing.checkout.site-custom');
-    Route::post('events/{wedding}/billing/checkout/credits', [\App\Http\Controllers\EventBillingController::class, 'checkoutCredits'])->name('weddings.billing.checkout.credits');
+    Route::get('events/{wedding}/billing', [EventBillingController::class, 'show'])->name('weddings.billing');
+    Route::post('events/{wedding}/billing/quote', [EventBillingController::class, 'quote'])->name('weddings.billing.quote');
+    Route::post('events/{wedding}/billing/schedule', [EventBillingController::class, 'schedule'])->name('weddings.billing.schedule');
+    Route::post('events/{wedding}/billing/checkout/site-pack', [EventBillingController::class, 'checkoutSitePack'])->name('weddings.billing.checkout.site-pack');
+    Route::post('events/{wedding}/billing/checkout/site-custom', [EventBillingController::class, 'checkoutSiteCustom'])->name('weddings.billing.checkout.site-custom');
+    Route::post('events/{wedding}/billing/checkout/credits', [EventBillingController::class, 'checkoutCredits'])->name('weddings.billing.checkout.credits');
     Route::post('events/{wedding}/duplicate', [WeddingDuplicateController::class, 'store'])->name('weddings.duplicate');
 
     Route::put('events/{wedding}/card', [EventCardController::class, 'update'])->name('weddings.card.update');
@@ -257,7 +278,7 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('events/{wedding}/groups/{group}', [GuestGroupController::class, 'destroy'])->name('weddings.groups.destroy');
 
     Route::post('events/{wedding}/guests/bulk', [GuestController::class, 'bulk'])->name('weddings.guests.bulk');
-    Route::put('events/{wedding}/invite-delivery-mode', [\App\Http\Controllers\InviteDeliveryModeController::class, 'update'])
+    Route::put('events/{wedding}/invite-delivery-mode', [InviteDeliveryModeController::class, 'update'])
         ->name('weddings.invite-delivery-mode');
     Route::get('events/{wedding}/guests/export', [GuestCsvController::class, 'exportGuests'])->name('weddings.guests.export');
     Route::get('events/{wedding}/guests/import-sample', [GuestCsvController::class, 'sample'])->name('weddings.guests.import-sample');
@@ -306,10 +327,10 @@ Route::get('weddings/{path?}', function (?string $path = null) {
     return redirect('/events'.($path ? '/'.$path : ''), 301);
 })->where('path', '.*');
 
-Route::post('stripe/webhook', [\App\Http\Controllers\StripeWebhookController::class, 'handleWebhook'])
+Route::post('stripe/webhook', [StripeWebhookController::class, 'handleWebhook'])
     ->name('cashier.webhook');
 
-Route::post('razorpay/webhook', \App\Http\Controllers\RazorpayWebhookController::class)
+Route::post('razorpay/webhook', RazorpayWebhookController::class)
     ->name('razorpay.webhook');
 
 require __DIR__.'/settings.php';

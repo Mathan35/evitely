@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\Wedding;
 use App\Services\Billing\BillingCurrency;
 use App\Services\Billing\BillingService;
@@ -10,12 +11,16 @@ use App\Services\Billing\PlanCatalog;
 use App\Services\Billing\RazorpayService;
 use App\Services\Billing\SiteBillingService;
 use App\Services\Billing\StripeSiteCheckoutService;
+use App\Services\Business\BusinessEntitlementService;
 use App\Services\Growth\CouponService;
+use App\Services\ScheduledAutoShareService;
+use App\Support\ShareMessageFactory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -65,7 +70,7 @@ class EventBillingController extends Controller
         $includeCredits = array_key_exists('include_credits', $data)
             ? (bool) $data['include_credits']
             : false;
-        $quote = $pricer->quote($data['starts_on'], $data['ends_on'], $currency, $includeCredits);
+        $quote = $pricer->quote($data['starts_on'], $data['ends_on'], $currency, $includeCredits, (bool) $request->user()?->isBusiness());
 
         return response()->json(['quote' => $quote]);
     }
@@ -74,7 +79,7 @@ class EventBillingController extends Controller
         Request $request,
         Wedding $wedding,
         SiteBillingService $siteBilling,
-        \App\Services\ScheduledAutoShareService $autoShare,
+        ScheduledAutoShareService $autoShare,
     ): RedirectResponse|JsonResponse {
         Gate::authorize('update', $wedding);
 
@@ -103,7 +108,7 @@ class EventBillingController extends Controller
             'share_public_template' => $data['share_public_template'] ?? null,
         ], fn ($value) => $value !== null);
         if ($templateInput !== []) {
-            \App\Support\ShareMessageFactory::persistTemplates($wedding, $templateInput);
+            ShareMessageFactory::persistTemplates($wedding, $templateInput);
         }
 
         $auto = $data['auto_share'] ?? null;
@@ -159,6 +164,7 @@ class EventBillingController extends Controller
         }
 
         $user = $request->user();
+        $this->assertCatalogForAccount($user, str_starts_with($data['sku'], 'biz_'));
         $currency = $currencyHelper->normalizeCheckoutCurrency(
             $data['currency'] ?? $currencyHelper->forRequest($request, $user),
         );
@@ -239,6 +245,7 @@ class EventBillingController extends Controller
         SiteBillingService $siteBilling,
     ): JsonResponse {
         Gate::authorize('update', $wedding);
+        $this->assertCatalogForAccount($request->user(), (bool) $request->user()?->isBusiness());
 
         $data = $request->validate([
             'starts_on' => ['required', 'date'],
@@ -257,8 +264,8 @@ class EventBillingController extends Controller
             ? (bool) $data['include_credits']
             : false;
         $useCoupon = (bool) ($data['use_coupon'] ?? false);
-        $bareQuote = $pricer->quote($data['starts_on'], $data['ends_on'], $currency, false);
-        $withCreditsQuote = $pricer->quote($data['starts_on'], $data['ends_on'], $currency, true);
+        $bareQuote = $pricer->quote($data['starts_on'], $data['ends_on'], $currency, false, $user->isBusiness());
+        $withCreditsQuote = $pricer->quote($data['starts_on'], $data['ends_on'], $currency, true, $user->isBusiness());
         $quote = $includeCredits ? $withCreditsQuote : $bareQuote;
         $priced = app(CouponService::class)->priceWithOptionalCoupon(
             $user,
@@ -344,17 +351,20 @@ class EventBillingController extends Controller
             'currency' => ['nullable', 'in:inr,usd'],
         ]);
 
-        if ($catalog->pack($data['pack']) === null) {
+        $user = $request->user();
+        $businessPack = str_starts_with($data['pack'], 'biz_');
+        $this->assertCatalogForAccount($user, $businessPack);
+        $pack = $businessPack ? $catalog->businessCreditPack($data['pack']) : $catalog->pack($data['pack']);
+        if ($pack === null) {
             return response()->json(['message' => 'Unknown credit pack.'], 422);
         }
 
-        $user = $request->user();
         $currency = $currencyHelper->normalizeCheckoutCurrency(
             $data['currency'] ?? $currencyHelper->forRequest($request, $user),
         );
 
         if ($billing->allowLocalActivate() && ! $billing->razorpayReady() && ! $billing->stripeReady()) {
-            $credits = (int) ($catalog->pack($data['pack'])['credits'] ?? 0);
+            $credits = (int) ($pack['credits'] ?? 0);
             $billing->grantCredits($user, $credits);
 
             return response()->json(['ok' => true, 'local' => true]);
@@ -368,7 +378,9 @@ class EventBillingController extends Controller
             }
 
             return response()->json([
-                'checkout' => $razorpay->createPackOrder($user, $data['pack']),
+                'checkout' => $businessPack
+                    ? $razorpay->createBusinessCreditOrder($user, $data['pack'])
+                    : $razorpay->createPackOrder($user, $data['pack']),
                 'gateway' => 'razorpay',
             ]);
         }
@@ -383,5 +395,29 @@ class EventBillingController extends Controller
             'checkout_url' => $stripe->checkoutCredits($user, $data['pack'], $currency),
             'gateway' => 'stripe',
         ]);
+    }
+
+    private function assertCatalogForAccount(?User $user, bool $businessSku): void
+    {
+        if ($user === null) {
+            abort(403);
+        }
+
+        if ($user->isBusiness()) {
+            app(BusinessEntitlementService::class)->assertApprovedForCommerce($user);
+            if (! $businessSku) {
+                throw ValidationException::withMessages([
+                    'sku' => 'Business accounts buy the business catalog.',
+                ]);
+            }
+
+            return;
+        }
+
+        if ($businessSku) {
+            throw ValidationException::withMessages([
+                'sku' => 'This pack is only for business accounts.',
+            ]);
+        }
     }
 }

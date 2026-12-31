@@ -27,6 +27,7 @@ export function useSitePublishFlow({
     siteBilling,
     trialDays = 30,
     publishing = false,
+    businessAccount = false,
     onPublish,
 }: {
     weddingId: number;
@@ -34,6 +35,7 @@ export function useSitePublishFlow({
     siteBilling?: SitePublishBilling | null;
     trialDays?: number;
     publishing?: boolean;
+    businessAccount?: boolean;
     onPublish: (paid: boolean) => void;
 }): {
     beginSitePublish: () => boolean;
@@ -44,11 +46,12 @@ export function useSitePublishFlow({
 
     const trialAvailable = siteBilling?.trial_available !== false;
     const trialUsedOn = siteBilling?.trial_used_on ?? null;
-    const billingUrl = siteBilling?.upgrade_url || `/events/${weddingId}/billing`;
+    const billingUrl =
+        siteBilling?.upgrade_url || `/events/${weddingId}/billing`;
     const isSiteInvitation =
-        invitationMode !== 'card'
-        && siteBilling?.is_site !== false
-        && siteBilling?.is_card_only !== true;
+        invitationMode !== 'card' &&
+        siteBilling?.is_site !== false &&
+        siteBilling?.is_card_only !== true;
 
     function beginSitePublish(): boolean {
         if (siteBilling?.is_view_only) {
@@ -57,6 +60,10 @@ export function useSitePublishFlow({
         }
         if (!isSiteInvitation) {
             return false;
+        }
+        if (businessAccount) {
+            onPublish(false);
+            return true;
         }
         if (trialAvailable) {
             setTrialConfirmOpen(true);
@@ -98,8 +105,10 @@ export function useSitePublishFlow({
                 title="Use your one free trial publish?"
                 description={
                     <>
-                        Free accounts can publish only one guest site with the {trialDays}-day trial. Other events will
-                        need a paid pack. Are you sure you want to publish this invitation with your free try?
+                        Free accounts can publish only one guest site with the{' '}
+                        {trialDays}-day trial. Other events will need a paid
+                        pack. Are you sure you want to publish this invitation
+                        with your free try?
                         <button
                             type="button"
                             className="mt-3 block text-left text-[13px] font-medium text-zinc-700 underline-offset-2 hover:underline"
@@ -116,7 +125,10 @@ export function useSitePublishFlow({
                 onConfirm={proceedTrialPublish}
             />
 
-            <Dialog open={publishChooserOpen} onOpenChange={setPublishChooserOpen}>
+            <Dialog
+                open={publishChooserOpen}
+                onOpenChange={setPublishChooserOpen}
+            >
                 <DialogContent className="gap-5 rounded-[1.35rem] border-zinc-200/80 p-6 shadow-2xl shadow-zinc-950/15 sm:max-w-md">
                     <DialogHeader className="gap-2 text-left">
                         <DialogTitle className="text-[17px] font-semibold tracking-tight text-zinc-900">
@@ -137,7 +149,8 @@ export function useSitePublishFlow({
                             disabled={publishing}
                             onClick={confirmPublishPaid}
                         >
-                            {siteBilling?.has_paid_pack || siteBilling?.legacy_account_pro
+                            {siteBilling?.has_paid_pack ||
+                            siteBilling?.legacy_account_pro
                                 ? 'Publish with paid plan'
                                 : 'Publish with paid pack…'}
                         </Button>
@@ -148,7 +161,9 @@ export function useSitePublishFlow({
                             disabled={publishing}
                             onClick={confirmSchedulePublish}
                         >
-                            {siteBilling?.has_paid_pack || siteBilling?.legacy_account_pro || siteBilling?.can_schedule_publish
+                            {siteBilling?.has_paid_pack ||
+                            siteBilling?.legacy_account_pro ||
+                            siteBilling?.can_schedule_publish
                                 ? 'Schedule publish…'
                                 : 'Schedule publish (pay first)…'}
                         </Button>
@@ -159,7 +174,9 @@ export function useSitePublishFlow({
                                 className="h-10 rounded-full text-zinc-600"
                                 onClick={() => {
                                     setPublishChooserOpen(false);
-                                    window.location.assign(`/events/${trialUsedOn.id}`);
+                                    window.location.assign(
+                                        `/events/${trialUsedOn.id}`,
+                                    );
                                 }}
                             >
                                 Open “{trialUsedOn.title}”

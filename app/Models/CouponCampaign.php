@@ -49,6 +49,11 @@ class CouponCampaign extends Model
         'amount_off_minor',
         'currency',
         'applies_to',
+        'audience',
+        'grant_type',
+        'event_count',
+        'plan_key',
+        'live_days',
         'starts_at',
         'ends_at',
         'max_claims',
@@ -70,6 +75,8 @@ class CouponCampaign extends Model
             'max_per_user' => 'integer',
             'is_active' => 'boolean',
             'notified_count' => 'integer',
+            'event_count' => 'integer',
+            'live_days' => 'integer',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
         ];
@@ -115,8 +122,26 @@ class CouponCampaign extends Model
         return $this->is_active && $this->isWithinValidity() && $this->hasClaimsRemaining();
     }
 
+    public function matchesAudience(User $user): bool
+    {
+        $audience = $this->audience ?: 'individual';
+        if ($audience === 'both') {
+            return true;
+        }
+
+        return $user->isBusiness() ? $audience === 'business' : $audience === 'individual';
+    }
+
     public function discountLabel(): string
     {
+        $grant = $this->grant_type ?: 'discount';
+        if ($grant === 'event_count') {
+            return ((int) $this->event_count).' free publishes · '.((int) $this->live_days).' live days';
+        }
+        if ($grant === 'plan') {
+            return 'Plan '.((string) $this->plan_key);
+        }
+
         if ($this->discount_type === self::DISCOUNT_AMOUNT) {
             $minor = (int) ($this->amount_off_minor ?? 0);
             $currency = strtolower((string) $this->currency) === 'usd' ? 'usd' : 'inr';

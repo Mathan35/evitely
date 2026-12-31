@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     BarChart3,
     LayoutDashboard,
@@ -29,6 +29,11 @@ export const STUDIO_PRIMARY_LINKS: StudioNavItem[] = [
     { href: '/analytics', label: 'Analytics', icon: BarChart3 },
 ];
 
+export const STUDIO_BUSINESS_LINKS: StudioNavItem[] = [
+    { href: '/business/customers', label: 'Customers', icon: Users },
+    { href: '/business/billing', label: 'Business billing', icon: Settings },
+];
+
 export const STUDIO_SETTINGS_LINK: StudioNavItem = {
     href: '/settings/profile',
     label: 'Settings',
@@ -42,16 +47,31 @@ export const STUDIO_NAV_LINKS: StudioNavItem[] = [
     STUDIO_SETTINGS_LINK,
 ];
 
+export function studioNavLinksFor(business: boolean): StudioNavItem[] {
+    return business
+        ? [
+              ...STUDIO_PRIMARY_LINKS,
+              ...STUDIO_BUSINESS_LINKS,
+              STUDIO_SETTINGS_LINK,
+          ]
+        : STUDIO_NAV_LINKS;
+}
+
 export function useStudioNavActive() {
     const { currentUrl, isCurrentOrParentUrl, isCurrentUrl } = useCurrentUrl();
     const dashboardPath = dashboard.url();
 
     return (item: StudioNavItem): boolean => {
         if (item.matchPrefix) {
-            return currentUrl === item.matchPrefix || currentUrl.startsWith(`${item.matchPrefix}/`);
+            return (
+                currentUrl === item.matchPrefix ||
+                currentUrl.startsWith(`${item.matchPrefix}/`)
+            );
         }
 
-        return item.href === dashboardPath ? isCurrentUrl(item.href) : isCurrentOrParentUrl(item.href);
+        return item.href === dashboardPath
+            ? isCurrentUrl(item.href)
+            : isCurrentOrParentUrl(item.href);
     };
 }
 
@@ -65,16 +85,21 @@ export function StudioNavLinks({
     showIcons?: boolean;
 }) {
     const linkActive = useStudioNavActive();
+    const business = usePage<{ business?: { status?: string } | null }>().props
+        .business;
+    const links = business
+        ? [...STUDIO_PRIMARY_LINKS, ...STUDIO_BUSINESS_LINKS]
+        : STUDIO_PRIMARY_LINKS;
 
     return (
         <nav
             className={cn(
-                'flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:gap-1.5',
+                'flex min-w-0 [scrollbar-width:none] flex-nowrap items-center gap-1 overflow-x-auto text-sm xl:gap-1.5 [&::-webkit-scrollbar]:hidden',
                 className,
             )}
             aria-label="Studio"
         >
-            {STUDIO_PRIMARY_LINKS.map((item) => {
+            {links.map((item) => {
                 const active = linkActive(item);
                 const Icon = item.icon;
 
@@ -84,7 +109,7 @@ export function StudioNavLinks({
                         href={item.href}
                         onClick={onNavigate}
                         className={cn(
-                            'inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-medium transition-colors xl:px-3.5',
+                            'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-medium whitespace-nowrap transition-colors xl:px-3.5',
                             active
                                 ? 'bg-zinc-950 text-white shadow-sm shadow-zinc-950/15 dark:bg-white dark:text-zinc-950'
                                 : 'text-zinc-600 hover:bg-zinc-950/5 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white',
@@ -124,17 +149,27 @@ export function StudioSettingsIconLink({ className }: { className?: string }) {
                 className,
             )}
         >
-            <Icon absoluteStrokeWidth className="size-4 sm:size-[18px]" strokeWidth={2} aria-hidden />
+            <Icon
+                absoluteStrokeWidth
+                className="size-4 sm:size-[18px]"
+                strokeWidth={2}
+                aria-hidden
+            />
         </Link>
     );
 }
 
-export function StudioNavSheetLinks({ onNavigate }: { onNavigate?: () => void }) {
+export function StudioNavSheetLinks({
+    onNavigate,
+}: {
+    onNavigate?: () => void;
+}) {
     const linkActive = useStudioNavActive();
+    const business = Boolean(usePage<{ business?: unknown }>().props.business);
 
     return (
         <nav className="flex flex-col gap-1.5 p-4" aria-label="Studio">
-            {STUDIO_NAV_LINKS.map((item) => {
+            {studioNavLinksFor(business).map((item) => {
                 const active = linkActive(item);
                 const Icon = item.icon;
 

@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Wedding;
 use App\Services\Billing\SiteBillingService;
-use App\Services\GuestStudioService;
+use App\Services\Business\BusinessEntitlementService;
 use App\Services\Growth\GrowthService;
+use App\Services\GuestStudioService;
 use App\Services\WeddingPublishingService;
+use App\Support\InviteHost;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -41,6 +43,9 @@ class WeddingPublicationController extends Controller
         Gate::authorize('update', $wedding);
 
         if ($wedding->isLivePaused()) {
+            if ($wedding->user?->isBusiness()) {
+                app(BusinessEntitlementService::class)->assertCanPublish($wedding);
+            }
             $publishing->resumeLive($wedding);
 
             Inertia::flash('toast', [
@@ -61,7 +66,9 @@ class WeddingPublicationController extends Controller
 
         try {
             $state = $siteBilling->state($wedding);
-            if (($wedding->invitation_mode ?? 'link') !== 'card'
+            if ($wedding->user?->isBusiness()) {
+                app(BusinessEntitlementService::class)->assertCanPublish($wedding);
+            } elseif (($wedding->invitation_mode ?? 'link') !== 'card'
                 && ! $state->hasPaidPack
                 && ! $state->legacyAccountPro
             ) {
@@ -71,7 +78,7 @@ class WeddingPublicationController extends Controller
             $publishing->publish($wedding);
         } catch (ValidationException $e) {
             $messages = $e->errors();
-            $usedOn = $wedding->user
+            $usedOn = $wedding->user && ! $wedding->user->isBusiness()
                 ? $siteBilling->accountTrialUsage($wedding->user, $wedding)['used_on']
                 : null;
             Inertia::flash('toast', [
@@ -82,8 +89,12 @@ class WeddingPublicationController extends Controller
                 Inertia::flash('trial_used_on', $usedOn);
             }
 
+            $billingQuery = $wedding->user?->isBusiness()
+                ? 'intent=publish'
+                : 'intent=publish&trial=used';
+
             return redirect()
-                ->to('/events/'.$wedding->id.'/billing?intent=publish&trial=used')
+                ->to('/events/'.$wedding->id.'/billing?'.$billingQuery)
                 ->withErrors($e->errors());
         }
 
@@ -102,7 +113,7 @@ class WeddingPublicationController extends Controller
         if (($wedding->invitation_mode ?? 'link') !== 'card') {
             Inertia::flash('publish_growth', [
                 'open' => true,
-                'share_url' => \App\Support\InviteHost::publicUrl($wedding->slug),
+                'share_url' => InviteHost::publicUrl($wedding->slug),
                 'title' => $wedding->displayTitle(),
                 'growth' => $growth->shareState($wedding),
             ]);

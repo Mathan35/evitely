@@ -103,9 +103,15 @@ function formatDate(value: string | null): string | null {
 export default function WeddingIndex({
     weddings,
     eventTypes = [],
+    businessCustomers = [],
+    selectedCustomerId = null,
+    requiresCustomer = false,
 }: {
     weddings: WeddingSummary[];
     eventTypes?: EventTypeOption[];
+    businessCustomers?: { id: number; name: string }[];
+    selectedCustomerId?: number | null;
+    requiresCustomer?: boolean;
 }) {
     const page = usePage<{
         billing?: {
@@ -119,29 +125,44 @@ export default function WeddingIndex({
     const canCreateEvent = page.props.billing?.can_create_event !== false;
     const freeEventLimit = page.props.billing?.event_limit ?? 1;
     const upgradeUrl = page.props.billing?.upgrade_url || '/settings/billing';
-    const existingEventHref = weddings[0] ? `/events/${weddings[0].id}/edit` : '/events';
+    const existingEventHref = weddings[0]
+        ? `/events/${weddings[0].id}/edit`
+        : '/events';
     const [mode, setMode] = useState<ModeFilter>('all');
     const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
     const [layout, setLayout] = useState<LayoutView>('grid');
     const [createOpen, setCreateOpen] = useState(() => {
         if (typeof window !== 'undefined') {
-            return new URLSearchParams(window.location.search).get('create') === '1' && canCreateEvent;
+            return (
+                new URLSearchParams(window.location.search).get('create') ===
+                    '1' && canCreateEvent
+            );
         }
         return page.url.includes('create=1') && canCreateEvent;
     });
     const [limitOpen, setLimitOpen] = useState(() => {
         const wantsCreate =
             typeof window !== 'undefined'
-                ? new URLSearchParams(window.location.search).get('create') === '1'
+                ? new URLSearchParams(window.location.search).get('create') ===
+                  '1'
                 : page.url.includes('create=1');
-        return Boolean(page.props.flash?.trial_event_limit) || (wantsCreate && !canCreateEvent);
+        return (
+            Boolean(page.props.flash?.trial_event_limit) ||
+            (wantsCreate && !canCreateEvent)
+        );
     });
     const [createQuery, setCreateQuery] = useState('');
     const [panelReady, setPanelReady] = useState(true);
     const [panelKey, setPanelKey] = useState('all-grid');
 
     const customType = useMemo(
-        () => eventTypes.find((type) => type.slug === 'custom' && type.available && type.designs_href),
+        () =>
+            eventTypes.find(
+                (type) =>
+                    type.slug === 'custom' &&
+                    type.available &&
+                    type.designs_href,
+            ),
         [eventTypes],
     );
 
@@ -165,8 +186,12 @@ export default function WeddingIndex({
     const statusCounts = useMemo(
         () => ({
             all: weddings.filter((w) => matchesMode(w, mode)).length,
-            published: weddings.filter((w) => matchesMode(w, mode) && w.status === 'published').length,
-            draft: weddings.filter((w) => matchesMode(w, mode) && w.status !== 'published').length,
+            published: weddings.filter(
+                (w) => matchesMode(w, mode) && w.status === 'published',
+            ).length,
+            draft: weddings.filter(
+                (w) => matchesMode(w, mode) && w.status !== 'published',
+            ).length,
         }),
         [mode, weddings],
     );
@@ -190,7 +215,9 @@ export default function WeddingIndex({
             if (!needle) {
                 return true;
             }
-            const categoryLabel = (categoryLabels[type.category] ?? type.category).toLowerCase();
+            const categoryLabel = (
+                categoryLabels[type.category] ?? type.category
+            ).toLowerCase();
             const haystack = [
                 type.name,
                 type.slug,
@@ -228,6 +255,15 @@ export default function WeddingIndex({
             setCreateQuery('');
         }
     }, [createOpen]);
+
+    useEffect(() => {
+        if (selectedCustomerId) {
+            sessionStorage.setItem(
+                'business_customer_id',
+                String(selectedCustomerId),
+            );
+        }
+    }, [selectedCustomerId]);
 
     function clearCreateQueryParam(): void {
         if (typeof window === 'undefined') {
@@ -309,13 +345,15 @@ export default function WeddingIndex({
         <>
             <Head title="My Events" />
             <StudioSurface>
-                <header className="animate-in fade-in slide-in-from-bottom-2 fill-mode-both duration-500">
+                <header className="animate-in duration-500 fill-mode-both fade-in slide-in-from-bottom-2">
                     <div className="flex flex-wrap items-end justify-between gap-5">
                         <div className="max-w-xl">
                             <StudioEyebrow>Library</StudioEyebrow>
                             <StudioTitle>My Events</StudioTitle>
                             <p className="mt-3 text-sm leading-relaxed text-zinc-500">
-                                Every invitation card and guest site in one place. Switch views, open the studio, or start a new celebration.
+                                Every invitation card and guest site in one
+                                place. Switch views, open the studio, or start a
+                                new celebration.
                             </p>
                         </div>
                         <Button
@@ -334,7 +372,9 @@ export default function WeddingIndex({
                         <StudioFilterSelect
                             label="Format"
                             value={mode}
-                            onValueChange={(value) => transitionTo(value as ModeFilter, layout)}
+                            onValueChange={(value) =>
+                                transitionTo(value as ModeFilter, layout)
+                            }
                             options={[
                                 {
                                     value: 'all',
@@ -361,7 +401,9 @@ export default function WeddingIndex({
                         <StudioFilterSelect
                             label="Status"
                             value={statusFilter}
-                            onValueChange={(value) => setStatusFilter(value as StatusFilter)}
+                            onValueChange={(value) =>
+                                setStatusFilter(value as StatusFilter)
+                            }
                             options={[
                                 {
                                     value: 'all',
@@ -393,7 +435,7 @@ export default function WeddingIndex({
                         <div
                             role="group"
                             aria-label="View layout"
-                            className="flex h-11 w-full rounded-full border border-zinc-200/90 bg-white/90 p-1 shadow-[0_1px_0_rgba(24,24,27,0.04)] ring-1 ring-zinc-950/[0.04] backdrop-blur dark:border-white/10 dark:bg-zinc-950/70 sm:w-auto"
+                            className="flex h-11 w-full rounded-full border border-zinc-200/90 bg-white/90 p-1 shadow-[0_1px_0_rgba(24,24,27,0.04)] ring-1 ring-zinc-950/[0.04] backdrop-blur sm:w-auto dark:border-white/10 dark:bg-zinc-950/70"
                         >
                             {(
                                 [
@@ -414,7 +456,10 @@ export default function WeddingIndex({
                                             : 'text-zinc-500 hover:text-zinc-950 dark:hover:text-white',
                                     )}
                                 >
-                                    <Icon className="size-4 shrink-0" aria-hidden />
+                                    <Icon
+                                        className="size-4 shrink-0"
+                                        aria-hidden
+                                    />
                                     <span className="sm:hidden">{label}</span>
                                 </button>
                             ))}
@@ -446,7 +491,9 @@ export default function WeddingIndex({
                                     Create your first invitation
                                 </h2>
                                 <p className="mt-3 text-sm text-zinc-500">
-                                    Choose an event type, then design a printable card, publish a guest site, or do both.
+                                    Choose an event type, then design a
+                                    printable card, publish a guest site, or do
+                                    both.
                                 </p>
                                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                                     <Button
@@ -457,8 +504,14 @@ export default function WeddingIndex({
                                         <Plus className="mr-1.5 size-4" />
                                         Create Invitation
                                     </Button>
-                                    <Button asChild variant="outline" className="rounded-full border-zinc-200 bg-white/80 px-5">
-                                        <Link href="/designs">Browse templates</Link>
+                                    <Button
+                                        asChild
+                                        variant="outline"
+                                        className="rounded-full border-zinc-200 bg-white/80 px-5"
+                                    >
+                                        <Link href="/designs">
+                                            Browse templates
+                                        </Link>
                                     </Button>
                                 </div>
                             </div>
@@ -466,29 +519,40 @@ export default function WeddingIndex({
                     ) : filtered.length === 0 ? (
                         <StudioCard className="p-8 text-center">
                             <p className="font-serif text-2xl text-zinc-950 dark:text-white">
-                                No {mode === 'card' ? 'cards' : 'sites'} in this view
+                                No {mode === 'card' ? 'cards' : 'sites'} in this
+                                view
                             </p>
                             <p className="mt-2 text-sm text-zinc-500">
-                                Try another filter, or create a new invitation with that format.
+                                Try another filter, or create a new invitation
+                                with that format.
                             </p>
                             <Button
                                 type="button"
                                 className="mt-5 rounded-full bg-zinc-950 px-5 text-white hover:bg-zinc-800"
                                 onClick={requestCreate}
                             >
-                                Create {mode === 'card' ? 'card' : 'site'} invitation
+                                Create {mode === 'card' ? 'card' : 'site'}{' '}
+                                invitation
                             </Button>
                         </StudioCard>
                     ) : layout === 'grid' ? (
                         <div className="grid gap-4 md:grid-cols-2">
                             {filtered.map((wedding, index) => (
-                                <EventCard key={wedding.id} wedding={wedding} delay={index * 35} />
+                                <EventCard
+                                    key={wedding.id}
+                                    wedding={wedding}
+                                    delay={index * 35}
+                                />
                             ))}
                         </div>
                     ) : (
                         <div className="grid gap-3">
                             {filtered.map((wedding, index) => (
-                                <EventRow key={wedding.id} wedding={wedding} delay={index * 25} />
+                                <EventRow
+                                    key={wedding.id}
+                                    wedding={wedding}
+                                    delay={index * 25}
+                                />
                             ))}
                         </div>
                     )}
@@ -502,13 +566,18 @@ export default function WeddingIndex({
                 onQueryChange={setCreateQuery}
                 groups={groupedTypes}
                 customHref={customType?.designs_href ?? '/designs/custom'}
+                customers={businessCustomers}
+                selectedCustomerId={selectedCustomerId}
+                requiresCustomer={requiresCustomer}
             />
 
             <TrialEventLimitDialog
                 open={limitOpen}
                 onOpenChange={setLimitOpen}
                 upgradeUrl={upgradeUrl}
-                eventLimit={typeof freeEventLimit === 'number' ? freeEventLimit : 1}
+                eventLimit={
+                    typeof freeEventLimit === 'number' ? freeEventLimit : 1
+                }
                 existingEventHref={existingEventHref}
             />
         </>
@@ -522,6 +591,9 @@ function CreateInvitationDialog({
     onQueryChange,
     groups,
     customHref,
+    customers = [],
+    selectedCustomerId = null,
+    requiresCustomer = false,
 }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
@@ -529,9 +601,29 @@ function CreateInvitationDialog({
     onQueryChange: (value: string) => void;
     groups: { id: string; label: string; types: EventTypeOption[] }[];
     customHref: string;
+    customers?: { id: number; name: string }[];
+    selectedCustomerId?: number | null;
+    requiresCustomer?: boolean;
 }) {
+    const [customerId, setCustomerId] = useState(
+        selectedCustomerId ? String(selectedCustomerId) : '',
+    );
+
+    function withCustomer(href: string): string {
+        if (customers.length === 0 && !customerId) {
+            return href;
+        }
+        const join = href.includes('?') ? '&' : '?';
+        return customerId
+            ? `${href}${join}business_customer_id=${customerId}`
+            : href;
+    }
+
     function pickOccasion(href: string): void {
-        router.visit(href);
+        if (requiresCustomer && !customerId) {
+            return;
+        }
+        router.visit(withCustomer(href));
     }
 
     return (
@@ -545,14 +637,50 @@ function CreateInvitationDialog({
                         Create Invitation
                     </DialogTitle>
                     <DialogDescription className="mt-1.5 text-sm text-zinc-500">
-                        Pick an occasion → choose a design → customize → publish &amp; share. Cards stay free forever.
+                        Pick an occasion → choose a design → customize → publish
+                        &amp; share. Cards stay free forever.
                     </DialogDescription>
+                    {requiresCustomer && customers.length === 0 ? (
+                        <p className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                            Add a customer before creating an invitation.{' '}
+                            <a
+                                href="/business/customers?create_event=1"
+                                className="font-medium underline"
+                            >
+                                Open customers
+                            </a>
+                        </p>
+                    ) : null}
+                    {customers.length > 0 || selectedCustomerId ? (
+                        <label className="mt-4 block text-sm">
+                            Customer
+                            <select
+                                value={customerId}
+                                onChange={(event) =>
+                                    setCustomerId(event.target.value)
+                                }
+                                className="mt-1 h-11 w-full rounded-2xl border border-zinc-950/10 bg-white px-3"
+                            >
+                                <option value="">Choose a customer</option>
+                                {customers.map((customer) => (
+                                    <option
+                                        key={customer.id}
+                                        value={customer.id}
+                                    >
+                                        {customer.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    ) : null}
                     <div className="relative mt-4">
                         <Search className="pointer-events-none absolute top-1/2 left-3 z-[1] size-4 -translate-y-1/2 text-zinc-400" />
                         <input
                             type="search"
                             value={query}
-                            onChange={(event) => onQueryChange(event.target.value)}
+                            onChange={(event) =>
+                                onQueryChange(event.target.value)
+                            }
                             onKeyDown={(event) => event.stopPropagation()}
                             onPointerDown={(event) => event.stopPropagation()}
                             placeholder="Search events…"
@@ -560,14 +688,16 @@ function CreateInvitationDialog({
                             autoCorrect="off"
                             spellCheck={false}
                             aria-label="Search events"
-                            className="h-11 w-full rounded-full border border-zinc-950/10 bg-zinc-50/80 pr-4 pl-10 text-sm outline-none ring-emerald-500/30 focus:ring-2 dark:border-white/10 dark:bg-zinc-900/60"
+                            className="h-11 w-full rounded-full border border-zinc-950/10 bg-zinc-50/80 pr-4 pl-10 text-sm ring-emerald-500/30 outline-none focus:ring-2 dark:border-white/10 dark:bg-zinc-900/60"
                         />
                     </div>
                 </DialogHeader>
 
                 <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
                     {groups.length === 0 ? (
-                        <p className="py-10 text-center text-sm text-zinc-500">No events match that search.</p>
+                        <p className="py-10 text-center text-sm text-zinc-500">
+                            No events match that search.
+                        </p>
                     ) : (
                         groups.map((group) => (
                             <section key={group.id}>
@@ -579,11 +709,15 @@ function CreateInvitationDialog({
                                         <button
                                             key={type.slug}
                                             type="button"
-                                            onClick={() => pickOccasion(type.designs_href!)}
+                                            onClick={() =>
+                                                pickOccasion(type.designs_href!)
+                                            }
                                             className="group flex items-center justify-between gap-3 rounded-2xl border border-zinc-950/8 bg-white/80 px-4 py-3 text-left transition hover:-translate-y-0.5 hover:border-zinc-950/15 hover:bg-zinc-950 hover:text-white hover:shadow-lg dark:border-white/10 dark:bg-zinc-950/40 dark:hover:bg-white dark:hover:text-zinc-950"
                                         >
                                             <span>
-                                                <span className="block text-sm font-medium">{type.name}</span>
+                                                <span className="block text-sm font-medium">
+                                                    {type.name}
+                                                </span>
                                                 <span className="mt-0.5 block text-[11px] tracking-wide text-emerald-700 uppercase group-hover:text-emerald-300 dark:text-emerald-400 dark:group-hover:text-emerald-700">
                                                     Site & card designs
                                                 </span>
@@ -600,7 +734,8 @@ function CreateInvitationDialog({
                 <div className="border-t border-zinc-950/8 bg-zinc-50/80 px-6 py-4 dark:border-white/10 dark:bg-zinc-950/40">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <p className="text-sm text-zinc-500">
-                            Need a different occasion? Start from Custom — it works for any celebration.
+                            Need a different occasion? Start from Custom — it
+                            works for any celebration.
                         </p>
                         <Button
                             type="button"
@@ -617,15 +752,22 @@ function CreateInvitationDialog({
     );
 }
 
-function EventCard({ wedding, delay }: { wedding: WeddingSummary; delay: number }) {
-    const title = wedding.title || `${wedding.bride_name} & ${wedding.groom_name}`;
+function EventCard({
+    wedding,
+    delay,
+}: {
+    wedding: WeddingSummary;
+    delay: number;
+}) {
+    const title =
+        wedding.title || `${wedding.bride_name} & ${wedding.groom_name}`;
     const live = wedding.status === 'published';
     const date = formatDate(wedding.wedding_date);
     const invitation = wedding.invitation_mode ?? 'both';
 
     return (
         <article
-            className="group relative animate-in fade-in slide-in-from-bottom-2 fill-mode-both overflow-hidden rounded-3xl border border-zinc-950/8 bg-white/80 shadow-[0_1px_0_rgba(255,255,255,0.8)_inset] backdrop-blur transition duration-300 hover:-translate-y-0.5 hover:border-zinc-950/15 hover:shadow-xl dark:border-white/10 dark:bg-zinc-950/55"
+            className="group relative animate-in overflow-hidden rounded-3xl border border-zinc-950/8 bg-white/80 shadow-[0_1px_0_rgba(255,255,255,0.8)_inset] backdrop-blur transition duration-300 fill-mode-both fade-in slide-in-from-bottom-2 hover:-translate-y-0.5 hover:border-zinc-950/15 hover:shadow-xl dark:border-white/10 dark:bg-zinc-950/55"
             style={{ animationDelay: `${delay}ms`, animationDuration: '420ms' }}
         >
             <div
@@ -639,7 +781,10 @@ function EventCard({ wedding, delay }: { wedding: WeddingSummary; delay: number 
             />
             <div className="relative p-6">
                 <div className="flex flex-wrap items-center gap-2">
-                    <StatusPill status={wedding.status} paused={Boolean(wedding.live_paused)} />
+                    <StatusPill
+                        status={wedding.status}
+                        paused={Boolean(wedding.live_paused)}
+                    />
                     <span className="rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-semibold tracking-[0.14em] text-zinc-500 uppercase ring-1 ring-zinc-950/5 dark:bg-zinc-900/80">
                         {modeLabel(invitation)}
                     </span>
@@ -670,41 +815,76 @@ function EventCard({ wedding, delay }: { wedding: WeddingSummary; delay: number 
                 </div>
 
                 <div className="mt-5 grid grid-cols-2 gap-3">
-                    <MetricChip icon={<Users className="size-3.5" />} label="Guests" value={wedding.guests_count} />
-                    <MetricChip icon={<Sparkles className="size-3.5" />} label="Replies" value={wedding.rsvps_count} />
+                    <MetricChip
+                        icon={<Users className="size-3.5" />}
+                        label="Guests"
+                        value={wedding.guests_count}
+                    />
+                    <MetricChip
+                        icon={<Sparkles className="size-3.5" />}
+                        label="Replies"
+                        value={wedding.rsvps_count}
+                    />
                 </div>
 
                 <div className="mt-5 flex flex-wrap gap-2">
-                    <Button asChild size="sm" className="rounded-full bg-zinc-950 px-3.5 text-white hover:bg-zinc-800">
+                    <Button
+                        asChild
+                        size="sm"
+                        className="rounded-full bg-zinc-950 px-3.5 text-white hover:bg-zinc-800"
+                    >
                         <Link href={`/events/${wedding.id}`}>
                             Manage
                             <ArrowUpRight className="ml-1 size-3.5" />
                         </Link>
                     </Button>
                     {wedding.rsvps_count > 0 ? (
-                        <Button asChild size="sm" variant="outline" className="rounded-full border-emerald-200 bg-emerald-50/80 px-3.5 text-emerald-800">
+                        <Button
+                            asChild
+                            size="sm"
+                            variant="outline"
+                            className="rounded-full border-emerald-200 bg-emerald-50/80 px-3.5 text-emerald-800"
+                        >
                             <Link href={`/events/${wedding.id}#rsvps`}>
                                 RSVPs · {wedding.rsvps_count}
                             </Link>
                         </Button>
                     ) : null}
                     {invitation === 'card' || invitation === 'both' ? (
-                        <Button asChild size="sm" variant="outline" className="rounded-full border-zinc-200 bg-white/80 px-3.5">
+                        <Button
+                            asChild
+                            size="sm"
+                            variant="outline"
+                            className="rounded-full border-zinc-200 bg-white/80 px-3.5"
+                        >
                             <Link href={`/events/${wedding.id}/card`}>
                                 {invitation === 'both' ? 'Edit card' : 'Edit'}
                             </Link>
                         </Button>
                     ) : null}
                     {invitation === 'link' || invitation === 'both' ? (
-                        <Button asChild size="sm" variant="outline" className="rounded-full border-zinc-200 bg-white/80 px-3.5">
+                        <Button
+                            asChild
+                            size="sm"
+                            variant="outline"
+                            className="rounded-full border-zinc-200 bg-white/80 px-3.5"
+                        >
                             <Link href={`/events/${wedding.id}/edit`}>
                                 {invitation === 'both' ? 'Edit site' : 'Edit'}
                             </Link>
                         </Button>
                     ) : null}
                     {live ? (
-                        <Button asChild size="sm" variant="outline" className="rounded-full border-emerald-200 bg-emerald-50/80 px-3.5 text-emerald-800">
-                            <Link href={`/invite/${wedding.slug}`} target="_blank">
+                        <Button
+                            asChild
+                            size="sm"
+                            variant="outline"
+                            className="rounded-full border-emerald-200 bg-emerald-50/80 px-3.5 text-emerald-800"
+                        >
+                            <Link
+                                href={`/invite/${wedding.slug}`}
+                                target="_blank"
+                            >
                                 Open live
                             </Link>
                         </Button>
@@ -715,36 +895,58 @@ function EventCard({ wedding, delay }: { wedding: WeddingSummary; delay: number 
     );
 }
 
-function EventRow({ wedding, delay }: { wedding: WeddingSummary; delay: number }) {
-    const title = wedding.title || `${wedding.bride_name} & ${wedding.groom_name}`;
+function EventRow({
+    wedding,
+    delay,
+}: {
+    wedding: WeddingSummary;
+    delay: number;
+}) {
+    const title =
+        wedding.title || `${wedding.bride_name} & ${wedding.groom_name}`;
     const date = formatDate(wedding.wedding_date);
 
     return (
         <Link
             href={`/events/${wedding.id}`}
-            className="group flex animate-in fade-in slide-in-from-bottom-1 fill-mode-both flex-wrap items-center justify-between gap-4 rounded-2xl border border-zinc-950/8 bg-white/75 px-5 py-4 backdrop-blur transition duration-300 hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-zinc-950/55"
+            className="group flex animate-in flex-wrap items-center justify-between gap-4 rounded-2xl border border-zinc-950/8 bg-white/75 px-5 py-4 backdrop-blur transition duration-300 fill-mode-both fade-in slide-in-from-bottom-1 hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-zinc-950/55"
             style={{ animationDelay: `${delay}ms`, animationDuration: '380ms' }}
         >
             <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                    <StatusPill status={wedding.status} paused={Boolean(wedding.live_paused)} />
+                    <StatusPill
+                        status={wedding.status}
+                        paused={Boolean(wedding.live_paused)}
+                    />
                     <span className="text-[10px] font-semibold tracking-[0.14em] text-zinc-500 uppercase">
                         {modeLabel(wedding.invitation_mode)}
                     </span>
                 </div>
-                <p className="mt-1.5 font-serif text-2xl tracking-tight text-zinc-950 dark:text-white">{title}</p>
+                <p className="mt-1.5 font-serif text-2xl tracking-tight text-zinc-950 dark:text-white">
+                    {title}
+                </p>
                 <p className="mt-1 text-sm text-zinc-500">
-                    {[date, wedding.city, wedding.event_type].filter(Boolean).join(' · ')}
+                    {[date, wedding.city, wedding.event_type]
+                        .filter(Boolean)
+                        .join(' · ')}
                 </p>
             </div>
             <div className="flex items-center gap-5 text-sm">
                 <div className="text-right">
-                    <p className="tabular-nums text-zinc-950 dark:text-white">{wedding.guests_count}</p>
-                    <p className="text-[11px] tracking-wide text-zinc-500 uppercase">Guests</p>
+                    <p className="text-zinc-950 tabular-nums dark:text-white">
+                        {wedding.guests_count}
+                    </p>
+                    <p className="text-[11px] tracking-wide text-zinc-500 uppercase">
+                        Guests
+                    </p>
                 </div>
                 <div className="text-right">
-                    <p className="tabular-nums text-zinc-950 dark:text-white">{wedding.rsvps_count}</p>
-                    <p className="text-[11px] tracking-wide text-zinc-500 uppercase">Replies</p>
+                    <p className="text-zinc-950 tabular-nums dark:text-white">
+                        {wedding.rsvps_count}
+                    </p>
+                    <p className="text-[11px] tracking-wide text-zinc-500 uppercase">
+                        Replies
+                    </p>
                 </div>
                 <ArrowUpRight className="size-4 text-zinc-400 transition group-hover:text-zinc-950 dark:group-hover:text-white" />
             </div>
@@ -752,7 +954,13 @@ function EventRow({ wedding, delay }: { wedding: WeddingSummary; delay: number }
     );
 }
 
-function StatusPill({ status, paused = false }: { status: string; paused?: boolean }) {
+function StatusPill({
+    status,
+    paused = false,
+}: {
+    status: string;
+    paused?: boolean;
+}) {
     const live = status === 'published' && !paused;
     const stopped = status === 'published' && paused;
     return (
@@ -769,7 +977,11 @@ function StatusPill({ status, paused = false }: { status: string; paused?: boole
             <span
                 className={cn(
                     'size-1.5 rounded-full',
-                    live ? 'bg-emerald-500' : stopped ? 'bg-amber-500' : 'bg-zinc-400',
+                    live
+                        ? 'bg-emerald-500'
+                        : stopped
+                          ? 'bg-amber-500'
+                          : 'bg-zinc-400',
                 )}
             />
             {live ? 'Live' : stopped ? 'Stopped' : status}
@@ -792,7 +1004,9 @@ function MetricChip({
                 {icon}
                 {label}
             </div>
-            <p className="mt-1 font-serif text-2xl tabular-nums tracking-tight text-zinc-950 dark:text-white">{value}</p>
+            <p className="mt-1 font-serif text-2xl tracking-tight text-zinc-950 tabular-nums dark:text-white">
+                {value}
+            </p>
         </div>
     );
 }

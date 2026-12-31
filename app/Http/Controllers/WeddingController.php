@@ -7,17 +7,19 @@ use App\Http\Requests\Weddings\StoreWeddingRequest;
 use App\Http\Requests\Weddings\UpdateWeddingRequest;
 use App\Models\Wedding;
 use App\Services\Billing\BillingService;
+use App\Services\Billing\SiteBillingService;
 use App\Services\GuestStudioService;
 use App\Services\WeddingPublishingService;
 use App\Services\WeddingService;
 use App\Support\DesignGallery;
 use App\Support\EventCatalog;
 use App\Support\MarketingAudience;
+use App\Support\PublicMedia;
+use App\Support\SampleNames;
 use App\Support\WeddingGalleryPresentation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -74,9 +76,16 @@ class WeddingController extends Controller
             ->values()
             ->all();
 
+        $user = request()->user();
+
         return Inertia::render('weddings/index', [
             'weddings' => $weddings,
             'eventTypes' => $eventTypes,
+            'businessCustomers' => $user?->isBusiness()
+                ? $user->businessCustomers()->whereNull('archived_at')->orderBy('name')->get(['id', 'name'])
+                : [],
+            'selectedCustomerId' => request()->integer('business_customer_id') ?: null,
+            'requiresCustomer' => (bool) $user?->isBusiness(),
         ]);
     }
 
@@ -142,8 +151,8 @@ class WeddingController extends Controller
         $sample = is_array($design['sample'] ?? null) ? $design['sample'] : [];
         $hostsLabel = trim((string) ($sample['hosts'] ?? ''));
         $audienceCountry = $request->string('country')->toString()
-            ?: (\App\Support\MarketingAudience::countryCode($request) ?? '');
-        $sampleCouple = \App\Support\SampleNames::couple($audienceCountry !== '' ? $audienceCountry : null);
+            ?: (MarketingAudience::countryCode($request) ?? '');
+        $sampleCouple = SampleNames::couple($audienceCountry !== '' ? $audienceCountry : null);
         $brideName = trim((string) ($sample['bride'] ?? '')) ?: $sampleCouple['bride'];
         $groomName = trim((string) ($sample['groom'] ?? '')) ?: $sampleCouple['groom'];
         if (trim((string) ($sample['bride'] ?? '')) === '' && trim((string) ($sample['groom'] ?? '')) === '' && $hostsLabel !== '') {
@@ -178,7 +187,12 @@ class WeddingController extends Controller
             : Str::of($lookupId)->afterLast('-')->replace('-', ' ')->title()->toString();
         $typeName = EventCatalog::type($eventType)['name'] ?? Str::title(str_replace('-', ' ', $eventType));
 
+        if ($user !== null && $user->isBusiness() && ! $request->filled('business_customer_id')) {
+            return redirect()->to('/business/customers?create_event=1');
+        }
+
         $attributes = [
+            'business_customer_id' => $request->integer('business_customer_id') ?: null,
             'event_type' => $eventType,
             'invitation_mode' => $mode,
             'theme' => $theme,
@@ -244,7 +258,7 @@ class WeddingController extends Controller
             return to_route('weddings.card.edit', $wedding);
         }
 
-        if ($user !== null && ! $billing->isPro($user)) {
+        if ($user !== null && ! $user->isBusiness() && ! $billing->isPro($user)) {
             session()->flash('trial_welcome', true);
         }
 
@@ -338,7 +352,7 @@ class WeddingController extends Controller
                         'width' => $ownedWedding->card->width,
                         'height' => $ownedWedding->card->height,
                         'document' => $ownedWedding->card->document,
-                        'preview_path' => \App\Support\PublicMedia::urlIfExists($ownedWedding->card->preview_path),
+                        'preview_path' => PublicMedia::urlIfExists($ownedWedding->card->preview_path),
                         'edit_url' => route('weddings.card.edit', $ownedWedding),
                         'is_current' => $isCurrent,
                         'event_type_id' => $ownedWedding->event_type_id,
@@ -346,7 +360,7 @@ class WeddingController extends Controller
                 }
 
                 if ($ownedWedding->cover_image) {
-                    $coverSrc = \App\Support\PublicMedia::urlIfExists($ownedWedding->cover_image);
+                    $coverSrc = PublicMedia::urlIfExists($ownedWedding->cover_image);
                     if ($coverSrc) {
                         $libraryImages[] = [
                             'id' => 'cover-'.$ownedWedding->id,
@@ -429,8 +443,8 @@ class WeddingController extends Controller
         Wedding $wedding,
         WeddingService $weddings,
         GuestStudioService $guestStudio,
-        \App\Services\Billing\BillingService $billing,
-        \App\Services\Billing\SiteBillingService $siteBilling,
+        BillingService $billing,
+        SiteBillingService $siteBilling,
     ): RedirectResponse {
         try {
             $guestStudio->claimOrFail($request, $wedding);
@@ -543,6 +557,7 @@ class WeddingController extends Controller
 
                 if (str_contains($heroStyle, '-classic')) {
                     $classic[] = $row;
+
                     continue;
                 }
 

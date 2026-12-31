@@ -34,12 +34,15 @@ import {
     useInertiaNavigating,
 } from '@/hooks/use-inertia-navigating';
 import type { AppLayoutProps, Auth } from '@/types';
+import { BusinessStatusBanner } from '@/components/studio/business-status-banner';
 
 /** Studio body skeleton — skip when AuthGate or settings panel owns the overlay. */
 function AppBodyLoadingFrame({ children }: { children: ReactNode }) {
     const page = usePage();
     const { kind } = useInertiaNavigating();
-    const currentShell = skeletonShell(resolveSkeletonKind(page.component || page.url));
+    const currentShell = skeletonShell(
+        resolveSkeletonKind(page.component || page.url),
+    );
     const nextShell = skeletonShell(kind);
 
     // Fullscreen / auth destinations are handled by AuthGate.
@@ -72,7 +75,7 @@ export default function AppSidebarLayout({
     return (
         <div className="min-h-svh min-w-0 overflow-x-clip bg-background text-foreground">
             <header className="sticky top-0 z-40 border-b border-zinc-950/8 bg-background/90 shadow-[0_1px_0_rgba(255,255,255,0.6)_inset] backdrop-blur-xl dark:border-white/10 dark:shadow-none">
-                <div className="mx-auto flex h-14 w-full min-w-0 max-w-7xl items-center gap-3 px-4 sm:h-16 sm:gap-4 sm:px-6">
+                <div className="mx-auto flex h-14 w-full max-w-7xl min-w-0 items-center gap-3 px-4 sm:h-16 sm:gap-4 sm:px-6">
                     <div className="flex min-w-0 shrink-0 items-center gap-2.5">
                         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                             <SheetTrigger asChild>
@@ -92,14 +95,19 @@ export default function AppSidebarLayout({
                             >
                                 <SheetHeader className="shrink-0 border-b border-zinc-950/8 px-5 py-5 text-left dark:border-white/10">
                                     <BrandMark href="/" />
-                                    <SheetTitle className="sr-only">Studio menu</SheetTitle>
+                                    <SheetTitle className="sr-only">
+                                        Studio menu
+                                    </SheetTitle>
                                     <SheetDescription className="mt-2 text-sm text-zinc-500">
-                                        Jump between your events, guests, and analytics.
+                                        Jump between your events, guests, and
+                                        analytics.
                                     </SheetDescription>
                                 </SheetHeader>
 
                                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]">
-                                    <StudioNavSheetLinks onNavigate={() => setMobileOpen(false)} />
+                                    <StudioNavSheetLinks
+                                        onNavigate={() => setMobileOpen(false)}
+                                    />
                                 </div>
 
                                 <div className="shrink-0 border-t border-zinc-950/8 p-4 dark:border-white/10">
@@ -111,7 +119,9 @@ export default function AppSidebarLayout({
                                     </div>
                                     <InstallAppButton
                                         variant="sheet"
-                                        onAfterClick={() => setMobileOpen(false)}
+                                        onAfterClick={() =>
+                                            setMobileOpen(false)
+                                        }
                                     />
                                     <Link
                                         href="/"
@@ -125,17 +135,30 @@ export default function AppSidebarLayout({
                         </Sheet>
 
                         <div className="shrink-0">
-                            <BrandMark href="/" showName={false} className="lg:hidden" />
-                            <BrandMark href="/" className="hidden lg:inline-flex" />
+                            <BrandMark
+                                href="/"
+                                showName={false}
+                                className="lg:hidden"
+                            />
+                            <BrandMark
+                                href="/"
+                                className="hidden lg:inline-flex"
+                            />
                         </div>
                     </div>
 
-                    <StudioNavLinks showIcons className="ml-1 hidden min-w-0 lg:flex xl:ml-2" />
+                    <StudioNavLinks
+                        showIcons
+                        className="ml-1 hidden min-w-0 lg:flex xl:ml-2"
+                    />
 
                     <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
                         {user ? <NotificationsBell /> : null}
                         <ThemeToggle className="hidden lg:inline-flex" />
-                        <InstallAppButton variant="nav" className="hidden xl:inline-flex" />
+                        <InstallAppButton
+                            variant="nav"
+                            className="hidden xl:inline-flex"
+                        />
                         <StudioSettingsIconLink className="hidden lg:inline-flex" />
                         {user ? (
                             <DropdownMenu modal={false}>
@@ -163,6 +186,7 @@ export default function AppSidebarLayout({
                     </div>
                 ) : null}
             </header>
+            <BusinessStatusBanner />
             <AppBodyLoadingFrame>{children}</AppBodyLoadingFrame>
         </div>
     );

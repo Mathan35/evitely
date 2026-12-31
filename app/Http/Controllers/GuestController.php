@@ -11,6 +11,7 @@ use App\Services\Billing\BillingService;
 use App\Services\GuestInvitationService;
 use App\Services\TwilioMessagingService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
@@ -94,14 +95,14 @@ class GuestController extends Controller
 
         if ($action === 'send_sms' || $action === 'send_whatsapp') {
             $billing->assertCanUseAutomated($user, $wedding);
-            $billing->assertHasCredits($user, max(1, $ids->count()));
+            $billing->assertHasCreditsForEvent($user, $wedding, max(1, $ids->count()));
 
             $channel = $action === 'send_sms' ? 'sms' : 'whatsapp';
             $result = $this->queueEach(
                 $wedding,
                 $ids,
-                function (WeddingGuest $guest) use ($guests, $twilio, $billing, $channel, $user): array {
-                    if (! $billing->consumeCredits($user, 1)) {
+                function (WeddingGuest $guest) use ($guests, $twilio, $billing, $channel, $user, $wedding): array {
+                    if (! $billing->consumeCreditsForEvent($user, $wedding, 1)) {
                         return [
                             'ok' => false,
                             'skipped' => true,
@@ -111,7 +112,7 @@ class GuestController extends Controller
 
                     $queued = $guests->queueTwilio($guest, $channel, $twilio);
                     if (! $queued['ok']) {
-                        $billing->grantCredits($user, 1);
+                        $billing->refundCreditsForEvent($user, $wedding, 1);
                     }
 
                     return $queued;
@@ -130,7 +131,7 @@ class GuestController extends Controller
                 $this->queueEach(
                     $wedding,
                     $ids,
-                    function (WeddingGuest $guest) use ($guests, $twilio, $billing, $user): array {
+                    function (WeddingGuest $guest) use ($guests, $twilio, $billing, $user, $wedding): array {
                         $needsTwilio = filled($guest->whatsapp_last_error)
                             || filled($guest->sms_last_error)
                             || (
@@ -146,7 +147,7 @@ class GuestController extends Controller
                                     'message' => 'Pro required for Twilio retry',
                                 ];
                             }
-                            if (! $billing->consumeCredits($user, 1)) {
+                            if (! $billing->consumeCreditsForEvent($user, $wedding, 1)) {
                                 return [
                                     'ok' => false,
                                     'skipped' => true,
@@ -157,7 +158,7 @@ class GuestController extends Controller
 
                         $result = $guests->retryFailed($guest, $twilio);
                         if ($needsTwilio && ! $result['ok']) {
-                            $billing->grantCredits($user, 1);
+                            $billing->refundCreditsForEvent($user, $wedding, 1);
                         }
 
                         return $result;
@@ -174,7 +175,7 @@ class GuestController extends Controller
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, int>  $ids
+     * @param  Collection<int, int>  $ids
      * @param  callable(WeddingGuest): array{ok: bool, skipped: bool, message: string}  $callback
      * @return array{sent: int, skipped: int, failed: int}
      */

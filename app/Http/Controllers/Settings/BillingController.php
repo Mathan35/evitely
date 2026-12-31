@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Models\BillingPayment;
 use App\Services\Billing\BillingService;
+use App\Services\Billing\MessageCreditActivationService;
 use App\Services\Billing\PlanCatalog;
 use App\Services\Billing\RazorpayService;
+use App\Services\Billing\StripeSiteCheckoutService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,8 +18,12 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class BillingController extends Controller
 {
-    public function edit(Request $request, BillingService $billing): Response
+    public function edit(Request $request, BillingService $billing): Response|RedirectResponse
     {
+        if ($request->user()?->isBusiness()) {
+            return redirect()->route('business.billing');
+        }
+
         return Inertia::render('settings/billing', [
             'billing' => $billing->summary($request->user()),
         ]);
@@ -75,7 +81,7 @@ class BillingController extends Controller
 
         $payment = $razorpay->verifyAndFulfill($request->user(), $data);
 
-        $credits = app(\App\Services\Billing\MessageCreditActivationService::class);
+        $credits = app(MessageCreditActivationService::class);
         $message = match (true) {
             $payment->kind === 'season' => 'Payment successful. Pro season is now active.',
             $credits->isCreditPack($payment) => $credits->userNotice(),
@@ -121,7 +127,7 @@ class BillingController extends Controller
             ]);
         }
 
-        $credits = app(\App\Services\Billing\MessageCreditActivationService::class);
+        $credits = app(MessageCreditActivationService::class);
         $message = match (true) {
             ! $payment->isPaid() => 'Payment still pending.',
             $payment->kind === 'season' => 'Payment successful. Pro season is now active.',
@@ -262,7 +268,7 @@ class BillingController extends Controller
     public function success(
         Request $request,
         BillingService $billing,
-        \App\Services\Billing\StripeSiteCheckoutService $stripeCheckout,
+        StripeSiteCheckoutService $stripeCheckout,
     ): RedirectResponse {
         $sessionId = (string) $request->query('session_id', '');
         if ($sessionId !== '' && str_starts_with($sessionId, 'cs_')) {
@@ -271,7 +277,7 @@ class BillingController extends Controller
 
         $billing->syncFromSubscription($request->user()->fresh());
 
-        $pendingPacks = app(\App\Services\Billing\MessageCreditActivationService::class)
+        $pendingPacks = app(MessageCreditActivationService::class)
             ->pendingForUser($request->user()->fresh());
         $toastMessage = $pendingPacks->isNotEmpty()
             ? $pendingPacks->first()['message']

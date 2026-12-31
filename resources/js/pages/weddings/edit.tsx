@@ -46,7 +46,10 @@ import {
     isRsvpRemindersEnabled,
     PreferencesPanel,
 } from '@/components/studio/preferences-panel';
-import { isSitePasscodeEnabled, SecurityPanel } from '@/components/studio/security-panel';
+import {
+    isSitePasscodeEnabled,
+    SecurityPanel,
+} from '@/components/studio/security-panel';
 import { SeoPanel } from '@/components/studio/seo-panel';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { publishBlocking, publishChecks } from '@/lib/publish-readiness';
@@ -60,15 +63,24 @@ import {
     sectionRequiresPremium,
 } from '@/lib/editor-premium';
 import { ownCardImagesFromDetails } from '@/components/marketing/site-previews/preview-site-card';
-import { InvitationIntroGate, buildInvitationIntroContent } from '@/components/invitation/invitation-intro';
+import {
+    InvitationIntroGate,
+    buildInvitationIntroContent,
+} from '@/components/invitation/invitation-intro';
 import { formatIntroHosts } from '@/lib/invitation-intro-theme';
-import { DEFAULT_INTRO_STYLE, resolveIntroStyleId } from '@/lib/invitation-intro-styles';
+import {
+    DEFAULT_INTRO_STYLE,
+    resolveIntroStyleId,
+} from '@/lib/invitation-intro-styles';
 import { DEFAULT_HERO_STYLE } from '@/lib/hero-section-styles';
 import { DEFAULT_HEADER_STYLE } from '@/lib/header-nav-styles';
 import { DEFAULT_GALLERY_STYLE } from '@/lib/gallery-section-styles';
 import { DEFAULT_COUNTDOWN_TIMER_STYLE } from '@/lib/countdown-timer-styles';
 import { MUSIC_LIBRARY } from '@/lib/template-preview-model';
-import { CORE_SITE_SECTION_KEYS, coreExtrasFromDetails } from '@/lib/core-site-sections';
+import {
+    CORE_SITE_SECTION_KEYS,
+    coreExtrasFromDetails,
+} from '@/lib/core-site-sections';
 import { acquireDocumentScrollLock } from '@/lib/document-scroll-lock';
 import { resolveSiteBackgroundOverride } from '@/lib/site-backgrounds';
 import {
@@ -117,7 +129,8 @@ function buildInitialForm(
         wedding_time: wedding.wedding_time ?? '',
         timezone: wedding.timezone,
         venue_name: wedding.venue_name ?? '',
-        venue_address: wedding.venue_address || galleryDesign?.sample?.venue_address || '',
+        venue_address:
+            wedding.venue_address || galleryDesign?.sample?.venue_address || '',
         city: wedding.city ?? '',
         state: wedding.state ?? '',
         country: wedding.country ?? '',
@@ -135,24 +148,65 @@ function buildInitialForm(
         seo_title: wedding.seo.title,
         seo_description: wedding.seo.description,
         sections: {
-            ...Object.fromEntries(CORE_SITE_SECTION_KEYS.map((key) => [key, false])),
-            ...(wedding.sections ?? {}),
+            ...Object.fromEntries(
+                CORE_SITE_SECTION_KEYS.map((key) => [key, false]),
+            ),
+            ...wedding.sections,
         },
         translation_locale: wedding.secondary_language ?? '',
         translation: {
-            headline: owner?.translations.find((item) => item.locale === wedding.secondary_language)?.content?.headline ?? '',
-            story: owner?.translations.find((item) => item.locale === wedding.secondary_language)?.content?.story ?? '',
-            host_message: owner?.translations.find((item) => item.locale === wedding.secondary_language)?.content?.host_message ?? '',
-            hero_message: owner?.translations.find((item) => item.locale === wedding.secondary_language)?.content?.hero_message ?? '',
-            story_heading: owner?.translations.find((item) => item.locale === wedding.secondary_language)?.content?.story_heading ?? '',
-            story_eyebrow: owner?.translations.find((item) => item.locale === wedding.secondary_language)?.content?.story_eyebrow ?? '',
-            gallery_eyebrow: owner?.translations.find((item) => item.locale === wedding.secondary_language)?.content?.gallery_eyebrow ?? '',
-            gallery_title: owner?.translations.find((item) => item.locale === wedding.secondary_language)?.content?.gallery_title ?? '',
-            gallery_intro: owner?.translations.find((item) => item.locale === wedding.secondary_language)?.content?.gallery_intro ?? '',
-            guests_intro: owner?.translations.find((item) => item.locale === wedding.secondary_language)?.content?.guests_intro ?? '',
-            event_line: owner?.translations.find((item) => item.locale === wedding.secondary_language)?.content?.event_line ?? '',
-            bride_display_name: owner?.translations.find((item) => item.locale === wedding.secondary_language)?.content?.bride_display_name ?? '',
-            groom_display_name: owner?.translations.find((item) => item.locale === wedding.secondary_language)?.content?.groom_display_name ?? '',
+            headline:
+                owner?.translations.find(
+                    (item) => item.locale === wedding.secondary_language,
+                )?.content?.headline ?? '',
+            story:
+                owner?.translations.find(
+                    (item) => item.locale === wedding.secondary_language,
+                )?.content?.story ?? '',
+            host_message:
+                owner?.translations.find(
+                    (item) => item.locale === wedding.secondary_language,
+                )?.content?.host_message ?? '',
+            hero_message:
+                owner?.translations.find(
+                    (item) => item.locale === wedding.secondary_language,
+                )?.content?.hero_message ?? '',
+            story_heading:
+                owner?.translations.find(
+                    (item) => item.locale === wedding.secondary_language,
+                )?.content?.story_heading ?? '',
+            story_eyebrow:
+                owner?.translations.find(
+                    (item) => item.locale === wedding.secondary_language,
+                )?.content?.story_eyebrow ?? '',
+            gallery_eyebrow:
+                owner?.translations.find(
+                    (item) => item.locale === wedding.secondary_language,
+                )?.content?.gallery_eyebrow ?? '',
+            gallery_title:
+                owner?.translations.find(
+                    (item) => item.locale === wedding.secondary_language,
+                )?.content?.gallery_title ?? '',
+            gallery_intro:
+                owner?.translations.find(
+                    (item) => item.locale === wedding.secondary_language,
+                )?.content?.gallery_intro ?? '',
+            guests_intro:
+                owner?.translations.find(
+                    (item) => item.locale === wedding.secondary_language,
+                )?.content?.guests_intro ?? '',
+            event_line:
+                owner?.translations.find(
+                    (item) => item.locale === wedding.secondary_language,
+                )?.content?.event_line ?? '',
+            bride_display_name:
+                owner?.translations.find(
+                    (item) => item.locale === wedding.secondary_language,
+                )?.content?.bride_display_name ?? '',
+            groom_display_name:
+                owner?.translations.find(
+                    (item) => item.locale === wedding.secondary_language,
+                )?.content?.groom_display_name ?? '',
         },
         details: {
             // Keep every saved template detail (gallery_json, hero_*, ceremony_json, …)
@@ -163,24 +217,55 @@ function buildInitialForm(
                     value == null ? '' : String(value),
                 ]),
             ),
-            gallery_template: wedding.details?.gallery_template ?? galleryDesign?.id ?? '',
+            gallery_template:
+                wedding.details?.gallery_template ?? galleryDesign?.id ?? '',
             card_template: wedding.details?.card_template || '',
             user_card_event_id: wedding.details?.user_card_event_id || '',
-            blessing: wedding.details?.blessing || galleryDesign?.sample?.blessing || '',
+            blessing:
+                wedding.details?.blessing ||
+                galleryDesign?.sample?.blessing ||
+                '',
             request_line: wedding.details?.request_line || seed.request_line,
             message: wedding.details?.message || seed.message,
             event_name: wedding.details?.event_name || seed.event_name,
-            ceremony_time: wedding.details?.ceremony_time || galleryDesign?.sample?.ceremony_time || '',
-            reception_time: wedding.details?.reception_time || galleryDesign?.sample?.reception_time || '',
-            puja_time: wedding.details?.puja_time || galleryDesign?.sample?.puja_time || '',
-            meal_time: wedding.details?.meal_time || galleryDesign?.sample?.meal_time || '',
+            ceremony_time:
+                wedding.details?.ceremony_time ||
+                galleryDesign?.sample?.ceremony_time ||
+                '',
+            reception_time:
+                wedding.details?.reception_time ||
+                galleryDesign?.sample?.reception_time ||
+                '',
+            puja_time:
+                wedding.details?.puja_time ||
+                galleryDesign?.sample?.puja_time ||
+                '',
+            meal_time:
+                wedding.details?.meal_time ||
+                galleryDesign?.sample?.meal_time ||
+                '',
             rsvp_line: wedding.details?.rsvp_line || seed.rsvp_line,
             dress_code: wedding.details?.dress_code || seed.dress_code,
-            hashtag: wedding.details?.hashtag || galleryDesign?.sample?.hashtag || '',
-            gift_note: wedding.details?.gift_note || galleryDesign?.sample?.gift_note || '',
-            compliments: wedding.details?.compliments || galleryDesign?.sample?.compliments || '',
-            hosted_by: wedding.details?.hosted_by || galleryDesign?.sample?.hosted_by || '',
-            contact: wedding.details?.contact || galleryDesign?.sample?.contact || '',
+            hashtag:
+                wedding.details?.hashtag ||
+                galleryDesign?.sample?.hashtag ||
+                '',
+            gift_note:
+                wedding.details?.gift_note ||
+                galleryDesign?.sample?.gift_note ||
+                '',
+            compliments:
+                wedding.details?.compliments ||
+                galleryDesign?.sample?.compliments ||
+                '',
+            hosted_by:
+                wedding.details?.hosted_by ||
+                galleryDesign?.sample?.hosted_by ||
+                '',
+            contact:
+                wedding.details?.contact ||
+                galleryDesign?.sample?.contact ||
+                '',
         },
         heading_font: wedding.theme.headingFont,
         body_font: wedding.theme.bodyFont,
@@ -267,44 +352,82 @@ function withoutEditorOnly(data: FormState) {
     };
 }
 
-const SECTION_COPY: Record<EditorSectionId, { title: string; description: string }> = {
-    names: { title: 'Names & date', description: 'These update the live invitation as you type.' },
-    content: { title: 'Content', description: 'Hero, story, gallery, and RSVP copy on the template.' },
-    hero: { title: 'Hero image', description: 'Background image for the top of the website.' },
-    design: { title: 'Background', description: 'Soft page colors that work on every event website.' },
+const SECTION_COPY: Record<
+    EditorSectionId,
+    { title: string; description: string }
+> = {
+    names: {
+        title: 'Names & date',
+        description: 'These update the live invitation as you type.',
+    },
+    content: {
+        title: 'Content',
+        description: 'Hero, story, gallery, and RSVP copy on the template.',
+    },
+    hero: {
+        title: 'Hero image',
+        description: 'Background image for the top of the website.',
+    },
+    design: {
+        title: 'Background',
+        description: 'Soft page colors that work on every event website.',
+    },
     intro: {
         title: 'Intro',
-        description: 'Pick how guests open the invitation — preview plays on the template instantly.',
+        description:
+            'Pick how guests open the invitation — preview plays on the template instantly.',
     },
-    invitation: { title: 'Invitation card', description: 'Optional — use a card you already created.' },
+    invitation: {
+        title: 'Invitation card',
+        description: 'Optional — use a card you already created.',
+    },
     timer: {
         title: 'Countdown',
-        description: 'Pick a live timer design — couples, rings, and more update in real time on the site.',
+        description:
+            'Pick a live timer design — couples, rings, and more update in real time on the site.',
     },
     guide: {
         title: 'Custom sections',
-        description: 'Optional pages for guests — FAQ, attire, gifts, travel, and more. All off until you enable them.',
+        description:
+            'Optional pages for guests — FAQ, attire, gifts, travel, and more. All off until you enable them.',
     },
-    location: { title: 'Location', description: 'Itinerary and event venues for this invitation.' },
-    photos: { title: 'Photos', description: 'Every gallery tile from the template — replace each one.' },
+    location: {
+        title: 'Location',
+        description: 'Itinerary and event venues for this invitation.',
+    },
+    photos: {
+        title: 'Photos',
+        description: 'Every gallery tile from the template — replace each one.',
+    },
     guests: {
         title: 'Guests',
-        description: 'Public “Who is coming” showcase on your site — separate from private Guests & RSVPs.',
+        description:
+            'Public “Who is coming” showcase on your site — separate from private Guests & RSVPs.',
     },
-    music: { title: 'Music', description: 'Library tracks, upload, or URL for the mute control.' },
+    music: {
+        title: 'Music',
+        description: 'Library tracks, upload, or URL for the mute control.',
+    },
     preferences: {
         title: 'Preferences',
-        description: 'Language, culture, celebrate button, and RSVP reminder options.',
+        description:
+            'Language, culture, celebrate button, and RSVP reminder options.',
     },
     seo: {
         title: 'Share & SEO',
-        description: 'How your invite appears when shared in chat apps and search results.',
+        description:
+            'How your invite appears when shared in chat apps and search results.',
     },
     security: {
         title: 'Security',
-        description: 'Optional passcode gate for the public invitation and personal guest links.',
+        description:
+            'Optional passcode gate for the public invitation and personal guest links.',
     },
-    site: { title: 'Guest link', description: 'Public URL for this invitation — not a template page section.' },
+    site: {
+        title: 'Guest link',
+        description:
+            'Public URL for this invitation — not a template page section.',
+    },
 };
 
 export default function EditWedding({
@@ -351,33 +474,47 @@ export default function EditWedding({
             event_limit?: number | null;
             can_create_event?: boolean;
         } | null;
+        business?: { approved?: boolean; status?: string | null } | null;
     }>();
     const isAuthenticated = Boolean(page.props.auth?.user);
     const useGalleryPreview =
-        wedding.invitation_mode !== 'card' && Boolean(galleryDesign && galleryDesign.kind === 'link');
-    const isFreePlan = !page.props.billing?.is_pro;
+        wedding.invitation_mode !== 'card' &&
+        Boolean(galleryDesign && galleryDesign.kind === 'link');
+    const isFreePlan = !page.props.billing?.is_pro && !page.props.business;
     const trialDays = page.props.growth?.trial_days ?? 30;
+    const isBusinessAccount = Boolean(page.props.business);
 
     const [trialWelcomeOpen, setTrialWelcomeOpen] = useState(
-        () => Boolean(page.props.flash?.trial_welcome) && isFreePlan,
+        () =>
+            Boolean(page.props.flash?.trial_welcome) &&
+            isFreePlan &&
+            !isBusinessAccount,
     );
-    const [growthOpen, setGrowthOpen] = useState(
-        () => Boolean(page.props.flash?.publish_growth?.open),
+    const [growthOpen, setGrowthOpen] = useState(() =>
+        Boolean(page.props.flash?.publish_growth?.open),
     );
     const [section, setSection] = useState<EditorSectionId>('names');
     /** Bump to remount / replay the invitation intro on the template canvas. */
     const [introReplayKey, setIntroReplayKey] = useState(0);
     /** Live-preview scroll target — bumped on every content-layer / section click. */
-    const [previewFocus, setPreviewFocus] = useState<{ anchor: string; key: number }>({
+    const [previewFocus, setPreviewFocus] = useState<{
+        anchor: string;
+        key: number;
+    }>({
         anchor: 'home',
         key: 0,
     });
     const [device, setDevice] = useState<EditorDevice>(() =>
-        typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop',
+        typeof window !== 'undefined' &&
+        window.matchMedia('(max-width: 767px)').matches
+            ? 'mobile'
+            : 'desktop',
     );
     const [navOpen, setNavOpen] = useState(true);
     const [inspectorOpen, setInspectorOpen] = useState(() =>
-        typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : false,
+        typeof window !== 'undefined'
+            ? window.matchMedia('(min-width: 768px)').matches
+            : false,
     );
     const [savedAt, setSavedAt] = useState<string | null>(null);
     const [dirty, setDirty] = useState(false);
@@ -392,7 +529,9 @@ export default function EditWedding({
     const [leaveOpen, setLeaveOpen] = useState(false);
     const [countdownPlanOpen, setCountdownPlanOpen] = useState(false);
     const [leaving, setLeaving] = useState(false);
-    const [previewLocale, setPreviewLocale] = useState(() => wedding.language || 'en');
+    const [previewLocale, setPreviewLocale] = useState(
+        () => wedding.language || 'en',
+    );
     const [listed, setListed] = useState(() => {
         if (wedding.status === 'published') {
             return true;
@@ -428,17 +567,34 @@ export default function EditWedding({
     // Lock page scroll so dock taps never jump the page (parity with card editor).
     useEffect(() => acquireDocumentScrollLock(), []);
 
-    const form = useForm<FormState>(buildInitialForm(wedding, galleryDesign, gallerySlug));
-    const selectedUserCardEventId = form.data.details.user_card_event_id || (selectedUserCard ? String(selectedUserCard.event_id) : '');
+    const form = useForm<FormState>(
+        buildInitialForm(wedding, galleryDesign, gallerySlug),
+    );
+    const selectedUserCardEventId =
+        form.data.details.user_card_event_id ||
+        (selectedUserCard ? String(selectedUserCard.event_id) : '');
     const activeUserCard = useMemo(() => {
         if (form.data.details.card_template === 'none') {
             return null;
         }
         if (selectedUserCardEventId) {
-            return userCards.find((card) => String(card.event_id) === selectedUserCardEventId) ?? selectedUserCard;
+            return (
+                userCards.find(
+                    (card) => String(card.event_id) === selectedUserCardEventId,
+                ) ?? selectedUserCard
+            );
         }
-        return userCards.find((card) => card.is_current) ?? selectedUserCard ?? null;
-    }, [form.data.details.card_template, selectedUserCard, selectedUserCardEventId, userCards]);
+        return (
+            userCards.find((card) => card.is_current) ??
+            selectedUserCard ??
+            null
+        );
+    }, [
+        form.data.details.card_template,
+        selectedUserCard,
+        selectedUserCardEventId,
+        userCards,
+    ]);
 
     const templateModel = useMemo(
         () =>
@@ -452,7 +608,15 @@ export default function EditWedding({
                 },
                 gallerySlug || wedding.occasion,
             ),
-        [form.data.city, form.data.details, form.data.venue_address, form.data.venue_name, galleryDesign, gallerySlug, wedding.occasion],
+        [
+            form.data.city,
+            form.data.details,
+            form.data.venue_address,
+            form.data.venue_name,
+            galleryDesign,
+            gallerySlug,
+            wedding.occasion,
+        ],
     );
 
     useEffect(() => {
@@ -471,7 +635,10 @@ export default function EditWedding({
     }, []);
 
     const live = useMemo<WeddingPage>(() => {
-        const theme = wedding.options.themes.find((item) => item.id === form.data.theme) ?? wedding.theme;
+        const theme =
+            wedding.options.themes.find(
+                (item) => item.id === form.data.theme,
+            ) ?? wedding.theme;
         return {
             ...wedding,
             ...form.data,
@@ -497,7 +664,9 @@ export default function EditWedding({
                 bodyFont: form.data.body_font || theme.bodyFont,
             },
             theme_key: form.data.theme,
-            music_url: form.data.music_enabled ? form.data.music_url || null : null,
+            music_url: form.data.music_enabled
+                ? form.data.music_url || null
+                : null,
             music_enabled: form.data.music_enabled,
             story: form.data.story,
             headline: form.data.headline,
@@ -518,16 +687,23 @@ export default function EditWedding({
             return [];
         }
         const codes = [form.data.language, form.data.secondary_language].filter(
-            (code, index, all): code is string => Boolean(code?.trim()) && all.indexOf(code) === index,
+            (code, index, all): code is string =>
+                Boolean(code?.trim()) && all.indexOf(code) === index,
         );
         if (codes.length < 2) {
             return [];
         }
         return codes.map((code) => ({
             code,
-            label: wedding.options?.locales?.[code]?.native ?? code.toUpperCase(),
+            label:
+                wedding.options?.locales?.[code]?.native ?? code.toUpperCase(),
         }));
-    }, [form.data.language, form.data.secondary_language, status, wedding.options?.locales]);
+    }, [
+        form.data.language,
+        form.data.secondary_language,
+        status,
+        wedding.options?.locales,
+    ]);
 
     useEffect(() => {
         const primary = form.data.language || 'en';
@@ -549,47 +725,50 @@ export default function EditWedding({
         }
     }, [form.data.language, previewLocale, previewLocaleOptions, status]);
 
-    const fallbackIntroContent = useMemo(
-        () => {
-            const eventSlug = form.data.occasion || wedding.occasion || wedding.event_type || 'wedding';
-            const eventTitle = eventSlug.replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-            return buildInvitationIntroContent({
-                eventSlug,
-                eventTitle,
-                locale: form.data.language || 'en',
-                hosts:
-                    formatIntroHosts(
-                        form.data.groom_display_name || form.data.groom_name,
-                        form.data.bride_display_name || form.data.bride_name,
-                    ) ||
-                    form.data.headline ||
-                    undefined,
-                paper: live.theme?.backgroundColor || '#f9ebe7',
-                ink: live.theme?.textColor || '#7a514d',
-                seal: live.theme?.primaryColor || '#a67068',
-                date: form.data.wedding_date || null,
-                time: form.data.wedding_time || null,
-                place: form.data.city || null,
-            });
-        },
-        [
-            form.data.bride_display_name,
-            form.data.bride_name,
-            form.data.city,
-            form.data.groom_display_name,
-            form.data.groom_name,
-            form.data.headline,
-            form.data.language,
-            form.data.occasion,
-            form.data.wedding_date,
-            form.data.wedding_time,
-            live.theme?.backgroundColor,
-            live.theme?.primaryColor,
-            live.theme?.textColor,
-            wedding.event_type,
-            wedding.occasion,
-        ],
-    );
+    const fallbackIntroContent = useMemo(() => {
+        const eventSlug =
+            form.data.occasion ||
+            wedding.occasion ||
+            wedding.event_type ||
+            'wedding';
+        const eventTitle = eventSlug
+            .replace(/[_-]+/g, ' ')
+            .replace(/\b\w/g, (c) => c.toUpperCase());
+        return buildInvitationIntroContent({
+            eventSlug,
+            eventTitle,
+            locale: form.data.language || 'en',
+            hosts:
+                formatIntroHosts(
+                    form.data.groom_display_name || form.data.groom_name,
+                    form.data.bride_display_name || form.data.bride_name,
+                ) ||
+                form.data.headline ||
+                undefined,
+            paper: live.theme?.backgroundColor || '#f9ebe7',
+            ink: live.theme?.textColor || '#7a514d',
+            seal: live.theme?.primaryColor || '#a67068',
+            date: form.data.wedding_date || null,
+            time: form.data.wedding_time || null,
+            place: form.data.city || null,
+        });
+    }, [
+        form.data.bride_display_name,
+        form.data.bride_name,
+        form.data.city,
+        form.data.groom_display_name,
+        form.data.groom_name,
+        form.data.headline,
+        form.data.language,
+        form.data.occasion,
+        form.data.wedding_date,
+        form.data.wedding_time,
+        live.theme?.backgroundColor,
+        live.theme?.primaryColor,
+        live.theme?.textColor,
+        wedding.event_type,
+        wedding.occasion,
+    ]);
 
     const previewLive = useMemo(() => {
         const bgOverride = resolveSiteBackgroundOverride(
@@ -605,7 +784,10 @@ export default function EditWedding({
         const translation = form.data.translation || {};
         const primaryHeadline = form.data.headline || templateModel.kicker;
         const primaryStory = form.data.story || templateModel.story_body;
-        const primaryHero = templateModel.hero_message || form.data.host_message || primaryHeadline;
+        const primaryHero =
+            templateModel.hero_message ||
+            form.data.host_message ||
+            primaryHeadline;
 
         return buildPreviewLiveFromForm({
             locale: previewLocale || form.data.language || 'en',
@@ -624,7 +806,9 @@ export default function EditWedding({
             headline: useSecondary
                 ? translation.headline || primaryHeadline
                 : primaryHeadline,
-            story: useSecondary ? translation.story || primaryStory : primaryStory,
+            story: useSecondary
+                ? translation.story || primaryStory
+                : primaryStory,
             host_message: useSecondary
                 ? translation.host_message || form.data.host_message
                 : form.data.host_message,
@@ -646,7 +830,9 @@ export default function EditWedding({
             storyEyebrow: useSecondary
                 ? translation.story_eyebrow || templateModel.story_eyebrow
                 : templateModel.story_eyebrow,
-            storyBody: useSecondary ? translation.story || primaryStory : primaryStory,
+            storyBody: useSecondary
+                ? translation.story || primaryStory
+                : primaryStory,
             galleryEyebrow: useSecondary
                 ? translation.gallery_eyebrow || templateModel.gallery_eyebrow
                 : templateModel.gallery_eyebrow,
@@ -674,7 +860,9 @@ export default function EditWedding({
             gallery: templateModel.gallery,
             guests: templateModel.guests,
             customTexts: templateModel.custom_texts,
-            musicUrl: form.data.music_enabled ? form.data.music_url || null : null,
+            musicUrl: form.data.music_enabled
+                ? form.data.music_url || null
+                : null,
             siteBg: bgOverride?.bg ?? null,
             siteSurface: bgOverride?.surface ?? null,
             timerStyle: form.data.details.timer_style || null,
@@ -683,11 +871,24 @@ export default function EditWedding({
             galleryStyle: form.data.details.gallery_style || null,
             sections: form.data.sections,
             sectionNotes: sectionNotesFromDetails(form.data.details),
-            coreExtras: coreExtrasFromDetails(form.data.details, form.data.occasion || wedding.occasion),
+            coreExtras: coreExtrasFromDetails(
+                form.data.details,
+                form.data.occasion || wedding.occasion,
+            ),
             celebrateEnabled: isCelebrateEnabled(form.data.details),
-            googleCalendarUrl: wedding.google_calendar_url || wedding.events?.[0]?.google_calendar_url || null,
+            googleCalendarUrl:
+                wedding.google_calendar_url ||
+                wedding.events?.[0]?.google_calendar_url ||
+                null,
         });
-    }, [form.data, previewLocale, templateModel, wedding.occasion, wedding.google_calendar_url, wedding.events]);
+    }, [
+        form.data,
+        previewLocale,
+        templateModel,
+        wedding.occasion,
+        wedding.google_calendar_url,
+        wedding.events,
+    ]);
 
     function selectSection(id: EditorSectionId): void {
         setSection(id);
@@ -699,7 +900,9 @@ export default function EditWedding({
             key: prev.key + 1,
         }));
 
-        const mobile = device === 'mobile' || window.matchMedia('(max-width: 767px)').matches;
+        const mobile =
+            device === 'mobile' ||
+            window.matchMedia('(max-width: 767px)').matches;
         if (!mobile) {
             return;
         }
@@ -708,13 +911,23 @@ export default function EditWedding({
 
         window.requestAnimationFrame(() => {
             window.requestAnimationFrame(() => {
-                const sheet = window.document.querySelector<HTMLElement>('[data-mobile-editor-sheet]');
+                const sheet = window.document.querySelector<HTMLElement>(
+                    '[data-mobile-editor-sheet]',
+                );
                 sheet
-                    ?.querySelector<HTMLElement>('[data-editor-inspector-scroll]')
+                    ?.querySelector<HTMLElement>(
+                        '[data-editor-inspector-scroll]',
+                    )
                     ?.scrollTo({ top: 0, behavior: 'smooth' });
                 window.document
-                    .querySelector<HTMLElement>('[data-mobile-editor-dock] [aria-current="true"]')
-                    ?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                    .querySelector<HTMLElement>(
+                        '[data-mobile-editor-dock] [aria-current="true"]',
+                    )
+                    ?.scrollIntoView({
+                        behavior: 'smooth',
+                        inline: 'center',
+                        block: 'nearest',
+                    });
             });
         });
     }
@@ -731,12 +944,17 @@ export default function EditWedding({
         const nextData: FormState = {
             ...form.data,
             details: syncDetailsFromModel(form.data.details, nextModel),
-            ...(patch.story_body !== undefined ? { story: patch.story_body } : {}),
+            ...(patch.story_body !== undefined
+                ? { story: patch.story_body }
+                : {}),
             ...(patch.kicker !== undefined ? { headline: patch.kicker } : {}),
         };
 
         if (!skippingHistory.current) {
-            setPast((stack) => [...stack.slice(-39), JSON.stringify(form.data)]);
+            setPast((stack) => [
+                ...stack.slice(-39),
+                JSON.stringify(form.data),
+            ]);
             setFuture([]);
         }
         form.setData(nextData);
@@ -744,9 +962,15 @@ export default function EditWedding({
         setSavedAt('Unsaved changes');
     }
 
-    function change<K extends keyof FormState>(key: K, value: FormState[K]): void {
+    function change<K extends keyof FormState>(
+        key: K,
+        value: FormState[K],
+    ): void {
         if (!skippingHistory.current) {
-            setPast((stack) => [...stack.slice(-39), JSON.stringify(form.data)]);
+            setPast((stack) => [
+                ...stack.slice(-39),
+                JSON.stringify(form.data),
+            ]);
             setFuture([]);
         }
         form.setData(key as never, value as never);
@@ -762,12 +986,17 @@ export default function EditWedding({
         return withoutEditorOnly({ ...form.data, details });
     }
 
-    function requireAuthToPersist(then: 'publish' | 'publish-paid' | 'leave' | null = null): boolean {
+    function requireAuthToPersist(
+        then: 'publish' | 'publish-paid' | 'leave' | null = null,
+    ): boolean {
         if (isAuthenticated) {
             return true;
         }
 
-        openAuthGate({ type: 'studio-persist', weddingId: wedding.id, then }, 'login');
+        openAuthGate(
+            { type: 'studio-persist', weddingId: wedding.id, then },
+            'login',
+        );
 
         return false;
     }
@@ -779,8 +1008,8 @@ export default function EditWedding({
         }
 
         if (
-            timerOptionsLocked
-            && !isCountdownStyleFreeOnTrial(form.data.details.timer_style)
+            timerOptionsLocked &&
+            !isCountdownStyleFreeOnTrial(form.data.details.timer_style)
         ) {
             setCountdownPlanOpen(true);
             setSavedAt('Unsaved changes');
@@ -798,8 +1027,11 @@ export default function EditWedding({
                 setDirty(false);
                 setListed(true);
                 setSavedAt('Saved');
-                const nextDetails = (page.props as { wedding?: { details?: Record<string, string> } })
-                    ?.wedding?.details;
+                const nextDetails = (
+                    page.props as {
+                        wedding?: { details?: Record<string, string> };
+                    }
+                )?.wedding?.details;
                 if (nextDetails) {
                     form.setData('details', {
                         ...form.data.details,
@@ -807,13 +1039,16 @@ export default function EditWedding({
                         site_passcode: '',
                         site_passcode_clear: '',
                     });
-                } else if ((form.data.details.site_passcode || '').trim().length >= 4) {
+                } else if (
+                    (form.data.details.site_passcode || '').trim().length >= 4
+                ) {
                     form.setData('details', {
                         ...form.data.details,
                         site_passcode: '',
                         site_passcode_clear: '',
                         site_passcode_set: '1',
-                        site_passcode_enabled: form.data.details.site_passcode_enabled || '1',
+                        site_passcode_enabled:
+                            form.data.details.site_passcode_enabled || '1',
                     });
                 }
                 then?.();
@@ -828,7 +1063,9 @@ export default function EditWedding({
 
     function requestLeave(): void {
         if (!dirty) {
-            router.visit(guestStudio || !isAuthenticated ? '/designs' : '/events');
+            router.visit(
+                guestStudio || !isAuthenticated ? '/designs' : '/events',
+            );
             return;
         }
         setLeaveOpen(true);
@@ -860,7 +1097,8 @@ export default function EditWedding({
         }
         setLeaving(true);
         saveChanges(
-            () => router.visit('/events', { onFinish: () => setLeaving(false) }),
+            () =>
+                router.visit('/events', { onFinish: () => setLeaving(false) }),
             () => setLeaving(false),
         );
     }
@@ -925,7 +1163,8 @@ export default function EditWedding({
                 setStatus('published');
                 setListed(true);
                 setSavedAt(isLivePaused ? 'Live again' : 'Published');
-                const flash = (pageResult.props as typeof page.props).flash?.publish_growth;
+                const flash = (pageResult.props as typeof page.props).flash
+                    ?.publish_growth;
                 if (flash?.open) {
                     setGrowthOpen(true);
                 }
@@ -945,73 +1184,117 @@ export default function EditWedding({
         });
     }
 
-    const siteBilling = wedding.owner?.messaging?.billing?.site
-        ?? (wedding as { site_billing?: {
-            status: string;
-            can_schedule_publish: boolean;
-            has_paid_pack: boolean;
-            is_view_only: boolean;
-            legacy_account_pro?: boolean;
-            upgrade_url: string;
-            is_site?: boolean;
-            is_card_only?: boolean;
-            can_use_premium?: boolean;
-            features?: Record<string, boolean>;
-            trial_available?: boolean;
-            trial_used_on?: { id: number; title: string; status: string } | null;
-            owner_unlimited?: boolean;
-            is_live_paused?: boolean;
-            is_public_live?: boolean;
-        } }).site_billing;
+    const siteBilling =
+        wedding.owner?.messaging?.billing?.site ??
+        (
+            wedding as {
+                site_billing?: {
+                    status: string;
+                    can_schedule_publish: boolean;
+                    has_paid_pack: boolean;
+                    is_view_only: boolean;
+                    legacy_account_pro?: boolean;
+                    upgrade_url: string;
+                    is_site?: boolean;
+                    is_card_only?: boolean;
+                    can_use_premium?: boolean;
+                    features?: Record<string, boolean>;
+                    trial_available?: boolean;
+                    trial_used_on?: {
+                        id: number;
+                        title: string;
+                        status: string;
+                    } | null;
+                    owner_unlimited?: boolean;
+                    is_live_paused?: boolean;
+                    is_public_live?: boolean;
+                };
+            }
+        ).site_billing;
     const trialAvailable = siteBilling?.trial_available !== false;
     const trialUsedOn = siteBilling?.trial_used_on ?? null;
     const isLivePaused = Boolean(siteBilling?.is_live_paused);
 
     const premiumFeatures = siteBilling?.features ?? null;
     const canUsePremium = Boolean(siteBilling?.can_use_premium);
-    const lockedSectionIds = (Object.keys(SECTION_PREMIUM_FEATURE) as EditorSectionId[]).filter((id) =>
-        isSectionLocked(id, premiumFeatures, canUsePremium),
+    const lockedSectionIds = (
+        Object.keys(SECTION_PREMIUM_FEATURE) as EditorSectionId[]
+    ).filter((id) => isSectionLocked(id, premiumFeatures, canUsePremium));
+    const sectionLocked = isSectionLocked(
+        section,
+        premiumFeatures,
+        canUsePremium,
     );
-    const sectionLocked = isSectionLocked(section, premiumFeatures, canUsePremium);
     const lockedFeatureKey = sectionRequiresPremium(section);
-    const billingUpgradeUrl = siteBilling?.upgrade_url || `/events/${wedding.id}/billing`;
+    const billingUpgradeUrl =
+        siteBilling?.upgrade_url || `/events/${wedding.id}/billing`;
     const subdomainLocked =
-        !canUsePremium
-        && (premiumFeatures?.subdomain_custom === false
-            || (premiumFeatures == null && siteBilling?.status === 'trial'));
-    const introOptionsLocked = isStyleOptionsLocked('intro', premiumFeatures, canUsePremium);
-    const heroOptionsLocked = isStyleOptionsLocked('hero', premiumFeatures, canUsePremium);
-    const designOptionsLocked = isStyleOptionsLocked('design', premiumFeatures, canUsePremium);
-    const photosOptionsLocked = isStyleOptionsLocked('photos', premiumFeatures, canUsePremium);
-    const timerOptionsLocked = isStyleOptionsLocked('timer', premiumFeatures, canUsePremium);
-    const musicOptionsLocked = isStyleOptionsLocked('music', premiumFeatures, canUsePremium);
+        !canUsePremium &&
+        (premiumFeatures?.subdomain_custom === false ||
+            (premiumFeatures == null && siteBilling?.status === 'trial'));
+    const introOptionsLocked = isStyleOptionsLocked(
+        'intro',
+        premiumFeatures,
+        canUsePremium,
+    );
+    const heroOptionsLocked = isStyleOptionsLocked(
+        'hero',
+        premiumFeatures,
+        canUsePremium,
+    );
+    const designOptionsLocked = isStyleOptionsLocked(
+        'design',
+        premiumFeatures,
+        canUsePremium,
+    );
+    const photosOptionsLocked = isStyleOptionsLocked(
+        'photos',
+        premiumFeatures,
+        canUsePremium,
+    );
+    const timerOptionsLocked = isStyleOptionsLocked(
+        'timer',
+        premiumFeatures,
+        canUsePremium,
+    );
+    const musicOptionsLocked = isStyleOptionsLocked(
+        'music',
+        premiumFeatures,
+        canUsePremium,
+    );
 
     useEffect(() => {
-        const nextDetails = applyTrialDefaultDetails(form.data.details, premiumFeatures, canUsePremium, {
-            intro: DEFAULT_INTRO_STYLE,
-            hero: DEFAULT_HERO_STYLE,
-            header: DEFAULT_HEADER_STYLE,
-            gallery: DEFAULT_GALLERY_STYLE,
-            timer: DEFAULT_COUNTDOWN_TIMER_STYLE,
-        });
+        const nextDetails = applyTrialDefaultDetails(
+            form.data.details,
+            premiumFeatures,
+            canUsePremium,
+            {
+                intro: DEFAULT_INTRO_STYLE,
+                hero: DEFAULT_HERO_STYLE,
+                header: DEFAULT_HEADER_STYLE,
+                gallery: DEFAULT_GALLERY_STYLE,
+                timer: DEFAULT_COUNTDOWN_TIMER_STYLE,
+            },
+        );
         if (nextDetails !== form.data.details) {
             change('details', nextDetails);
         }
         const defaultMusic = MUSIC_LIBRARY[0]?.url;
         if (
-            musicOptionsLocked
-            && defaultMusic
-            && form.data.music_url
-            && form.data.music_url !== defaultMusic
+            musicOptionsLocked &&
+            defaultMusic &&
+            form.data.music_url &&
+            form.data.music_url !== defaultMusic
         ) {
             change('music_url', defaultMusic);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps -- normalize once when trial entitlements change
     }, [canUsePremium, premiumFeatures, musicOptionsLocked]);
 
-    const isSiteInvitation = wedding.invitation_mode !== 'card'
-        && (siteBilling?.is_site !== false)
-        && siteBilling?.is_card_only !== true;
+    const isSiteInvitation =
+        wedding.invitation_mode !== 'card' &&
+        siteBilling?.is_site !== false &&
+        siteBilling?.is_card_only !== true;
 
     function publish(): void {
         if (status === 'published' && !isLivePaused) {
@@ -1019,7 +1302,11 @@ export default function EditWedding({
             return;
         }
 
-        if (!requireAuthToPersist(status === 'published' && isLivePaused ? null : 'publish')) {
+        if (
+            !requireAuthToPersist(
+                status === 'published' && isLivePaused ? null : 'publish',
+            )
+        ) {
             return;
         }
 
@@ -1032,7 +1319,9 @@ export default function EditWedding({
             return;
         }
         if (siteBilling?.is_view_only) {
-            window.location.assign(siteBilling.upgrade_url || `/events/${wedding.id}/billing`);
+            window.location.assign(
+                siteBilling.upgrade_url || `/events/${wedding.id}/billing`,
+            );
             return;
         }
         const blocking = publishBlocking(readinessChecks());
@@ -1046,6 +1335,14 @@ export default function EditWedding({
                 return;
             }
             runPublish(true);
+            return;
+        }
+        if (isSiteInvitation && isBusinessAccount) {
+            if (dirty) {
+                saveChanges(() => runPublish());
+                return;
+            }
+            runPublish();
             return;
         }
         if (isSiteInvitation) {
@@ -1080,7 +1377,8 @@ export default function EditWedding({
 
     function confirmPublishPaid(): void {
         setPublishChooserOpen(false);
-        const billingUrl = siteBilling?.upgrade_url || `/events/${wedding.id}/billing`;
+        const billingUrl =
+            siteBilling?.upgrade_url || `/events/${wedding.id}/billing`;
         if (siteBilling?.has_paid_pack || siteBilling?.legacy_account_pro) {
             if (dirty) {
                 saveChanges(() => runPublish(true));
@@ -1094,7 +1392,8 @@ export default function EditWedding({
 
     function confirmSchedulePublish(): void {
         setPublishChooserOpen(false);
-        const billingUrl = siteBilling?.upgrade_url || `/events/${wedding.id}/billing`;
+        const billingUrl =
+            siteBilling?.upgrade_url || `/events/${wedding.id}/billing`;
         window.location.assign(`${billingUrl}?intent=schedule`);
     }
 
@@ -1134,7 +1433,12 @@ export default function EditWedding({
 
     useEffect(() => {
         const onPersist = (event: Event) => {
-            const detail = (event as CustomEvent<{ weddingId?: number; then?: string | null }>).detail;
+            const detail = (
+                event as CustomEvent<{
+                    weddingId?: number;
+                    then?: string | null;
+                }>
+            ).detail;
             if (detail?.weddingId !== wedding.id) {
                 return;
             }
@@ -1154,14 +1458,18 @@ export default function EditWedding({
 
         window.addEventListener('invidora:studio-persist', onPersist);
 
-        return () => window.removeEventListener('invidora:studio-persist', onPersist);
+        return () =>
+            window.removeEventListener('invidora:studio-persist', onPersist);
     }, [wedding.id]);
 
-    const primaryName = form.data.bride_display_name || form.data.bride_name || 'Host';
-    const secondaryName = form.data.groom_display_name || form.data.groom_name || '';
-    const projectName = secondaryName && secondaryName !== primaryName
-        ? `${primaryName} & ${secondaryName}`
-        : primaryName;
+    const primaryName =
+        form.data.bride_display_name || form.data.bride_name || 'Host';
+    const secondaryName =
+        form.data.groom_display_name || form.data.groom_name || '';
+    const projectName =
+        secondaryName && secondaryName !== primaryName
+            ? `${primaryName} & ${secondaryName}`
+            : primaryName;
     const meta = SECTION_COPY[section];
 
     return (
@@ -1169,9 +1477,15 @@ export default function EditWedding({
             <Head title={`Edit ${projectName}`} />
             {siteBilling?.is_view_only ? (
                 <div className="fixed inset-x-0 top-0 z-[60] flex items-center justify-center gap-3 bg-zinc-900 px-4 py-2 text-center text-sm font-medium text-zinc-50 shadow-md">
-                    <span>Site plan ended — public view stays live; editing is locked until you extend.</span>
+                    <span>
+                        Site plan ended — public view stays live; editing is
+                        locked until you extend.
+                    </span>
                     <a
-                        href={siteBilling.upgrade_url || `/events/${wedding.id}/billing`}
+                        href={
+                            siteBilling.upgrade_url ||
+                            `/events/${wedding.id}/billing`
+                        }
                         className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-zinc-900 hover:bg-zinc-100"
                     >
                         Extend plan
@@ -1211,7 +1525,11 @@ export default function EditWedding({
                                         : 'View site'
                                     : 'Publish'
                         }
-                        onStopLive={status === 'published' && !isLivePaused ? stopLive : undefined}
+                        onStopLive={
+                            status === 'published' && !isLivePaused
+                                ? stopLive
+                                : undefined
+                        }
                         onPreview={openPreview}
                         previewHref={`/events/${wedding.id}/preview?from=edit`}
                         onBack={requestLeave}
@@ -1221,7 +1539,11 @@ export default function EditWedding({
                     <EditorSectionNav
                         active={section}
                         onSelect={selectSection}
-                        sections={editorSectionsForOccasion(form.data.occasion || wedding.occasion || wedding.event_type)}
+                        sections={editorSectionsForOccasion(
+                            form.data.occasion ||
+                                wedding.occasion ||
+                                wedding.event_type,
+                        )}
                         lockedSectionIds={lockedSectionIds}
                     />
                 }
@@ -1233,13 +1555,20 @@ export default function EditWedding({
                                 design={galleryDesign}
                                 invitationCard={null}
                                 userCard={
-                                    activeUserCard?.document || ownCardImagesFromDetails(form.data.details).length
+                                    activeUserCard?.document ||
+                                    ownCardImagesFromDetails(form.data.details)
+                                        .length
                                         ? {
-                                              event_id: activeUserCard?.event_id,
-                                              document: activeUserCard?.document ?? null,
+                                              event_id:
+                                                  activeUserCard?.event_id,
+                                              document:
+                                                  activeUserCard?.document ??
+                                                  null,
                                               width: activeUserCard?.width,
                                               height: activeUserCard?.height,
-                                              images: ownCardImagesFromDetails(form.data.details),
+                                              images: ownCardImagesFromDetails(
+                                                  form.data.details,
+                                              ),
                                           }
                                         : null
                                 }
@@ -1248,23 +1577,33 @@ export default function EditWedding({
                                 focusSection={section}
                                 focusAnchor={previewFocus.anchor}
                                 focusKey={previewFocus.key}
-                                showInvitationCard={form.data.details.card_template !== 'none'}
+                                showInvitationCard={
+                                    form.data.details.card_template !== 'none'
+                                }
                                 intro
-                                introStyle={resolveIntroStyleId(form.data.details.intro_style)}
+                                introStyle={resolveIntroStyleId(
+                                    form.data.details.intro_style,
+                                )}
                                 introReplayKey={introReplayKey}
                                 introAutoOpen={section !== 'intro'}
                                 introPersistSession={section !== 'intro'}
                                 introShowPreparing={section === 'intro'}
                                 introPreparingMs={section === 'intro' ? 280 : 0}
                                 introAutoOpenMs={section === 'intro' ? 420 : 0}
-                                previewLocales={status === 'published' ? previewLocaleOptions : []}
+                                previewLocales={
+                                    status === 'published'
+                                        ? previewLocaleOptions
+                                        : []
+                                }
                                 previewLocale={
                                     status === 'published'
                                         ? previewLocale
                                         : form.data.language || 'en'
                                 }
                                 onPreviewLocaleChange={
-                                    status === 'published' ? setPreviewLocale : null
+                                    status === 'published'
+                                        ? setPreviewLocale
+                                        : null
                                 }
                             />
                         ) : (
@@ -1272,13 +1611,16 @@ export default function EditWedding({
                                 data-editor-preview
                                 className={cn(
                                     'editor-live-preview relative flex min-h-0 flex-1 flex-col overflow-hidden',
-                                    device === 'mobile' && 'mx-auto w-full max-w-[390px]',
+                                    device === 'mobile' &&
+                                        'mx-auto w-full max-w-[390px]',
                                 )}
                             >
                                 <InvitationIntroGate
                                     key={`fallback-intro:${resolveIntroStyleId(form.data.details.intro_style)}:${introReplayKey}`}
                                     content={fallbackIntroContent}
-                                    style={resolveIntroStyleId(form.data.details.intro_style)}
+                                    style={resolveIntroStyleId(
+                                        form.data.details.intro_style,
+                                    )}
                                     sessionKey={`edit-fallback:${wedding.id}:${resolveIntroStyleId(form.data.details.intro_style)}:${introReplayKey}`}
                                     autoOpen={section !== 'intro'}
                                     persistSession={section !== 'intro'}
@@ -1288,30 +1630,49 @@ export default function EditWedding({
                                     fullscreen={false}
                                     className="flex h-full min-h-0 flex-col"
                                 >
-                                    <WeddingExperience wedding={live} preview interactive={false} />
+                                    <WeddingExperience
+                                        wedding={live}
+                                        preview
+                                        interactive={false}
+                                    />
                                 </InvitationIntroGate>
                             </div>
                         )}
                     </EditorCanvas>
                 }
                 inspector={
-                    <EditorInspector title={meta.title} description={meta.description} panelKey={section}>
+                    <EditorInspector
+                        title={meta.title}
+                        description={meta.description}
+                        panelKey={section}
+                    >
                         {galleryDesign ? (
                             <EditorNotice className="mb-4">
                                 <div className="flex items-start gap-3">
-                                    {(galleryDesign.image_mobile || galleryDesign.image) && (
+                                    {(galleryDesign.image_mobile ||
+                                        galleryDesign.image) && (
                                         <img
-                                            src={galleryDesign.image_mobile || galleryDesign.image || ''}
+                                            src={
+                                                galleryDesign.image_mobile ||
+                                                galleryDesign.image ||
+                                                ''
+                                            }
                                             alt=""
                                             className="size-12 rounded-xl object-cover ring-1 ring-zinc-950/10"
                                         />
                                     )}
                                     <div className="min-w-0">
-                                        <p className="text-[11px] font-semibold tracking-[0.14em] text-zinc-400 uppercase">Selected template</p>
-                                        <p className="mt-0.5 text-[13px] font-semibold text-zinc-900">{galleryDesign.name}</p>
+                                        <p className="text-[11px] font-semibold tracking-[0.14em] text-zinc-400 uppercase">
+                                            Selected template
+                                        </p>
+                                        <p className="mt-0.5 text-[13px] font-semibold text-zinc-900">
+                                            {galleryDesign.name}
+                                        </p>
                                         <p className="mt-0.5 text-[11px] text-zinc-500">
                                             {galleryDesign.style}
-                                            {useGalleryPreview ? ' · live preview syncs with these fields' : ''}
+                                            {useGalleryPreview
+                                                ? ' · live preview syncs with these fields'
+                                                : ''}
                                         </p>
                                     </div>
                                 </div>
@@ -1324,17 +1685,21 @@ export default function EditWedding({
                                     Site plan
                                 </p>
                                 <h3 className="mt-2 font-serif text-xl tracking-tight text-zinc-950 dark:text-white">
-                                    {featureLabel(lockedFeatureKey)} is on paid plans
+                                    {featureLabel(lockedFeatureKey)} is on paid
+                                    plans
                                 </h3>
                                 <p className="mt-2 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-300">
-                                    Invitation cards, SEO, and passcode protection unlock with a site pack. Style
+                                    Invitation cards, SEO, and passcode
+                                    protection unlock with a site pack. Style
                                     pickers on trial stay on the default look.
                                 </p>
                                 <Button
                                     type="button"
                                     className="mt-4 h-11 w-full rounded-xl"
                                     onClick={() => {
-                                        window.location.assign(billingUpgradeUrl);
+                                        window.location.assign(
+                                            billingUpgradeUrl,
+                                        );
                                     }}
                                 >
                                     <Sparkles className="size-4" />
@@ -1347,38 +1712,87 @@ export default function EditWedding({
                             <div className="mt-4 grid gap-3.5">
                                 {galleryDesign?.sample?.modules?.length ? (
                                     <div className="flex flex-wrap gap-1.5">
-                                        {galleryDesign.sample.modules.slice(0, 6).map((module) => (
-                                            <span
-                                                key={module}
-                                                className="rounded-full bg-zinc-100 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-zinc-500 ring-1 ring-zinc-950/5"
-                                            >
-                                                {module}
-                                            </span>
-                                        ))}
+                                        {galleryDesign.sample.modules
+                                            .slice(0, 6)
+                                            .map((module) => (
+                                                <span
+                                                    key={module}
+                                                    className="rounded-full bg-zinc-100 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-zinc-500 ring-1 ring-zinc-950/5"
+                                                >
+                                                    {module}
+                                                </span>
+                                            ))}
                                     </div>
                                 ) : null}
                                 <EditorNotice>
-                                    Fields match this {(form.data.occasion || wedding.occasion || wedding.event_type || 'event').replaceAll('-', ' ')} invitation.
+                                    Fields match this{' '}
+                                    {(
+                                        form.data.occasion ||
+                                        wedding.occasion ||
+                                        wedding.event_type ||
+                                        'event'
+                                    ).replaceAll('-', ' ')}{' '}
+                                    invitation.
                                 </EditorNotice>
-                                {nameFieldsForEvent(form.data.occasion || wedding.occasion || wedding.event_type).map((field) => (
-                                    <EditorField key={field.key} label={field.label}>
+                                {nameFieldsForEvent(
+                                    form.data.occasion ||
+                                        wedding.occasion ||
+                                        wedding.event_type,
+                                ).map((field) => (
+                                    <EditorField
+                                        key={field.key}
+                                        label={field.label}
+                                    >
                                         <EditorTextInput
-                                            value={String(form.data[field.key] ?? '')}
+                                            value={String(
+                                                form.data[field.key] ?? '',
+                                            )}
                                             placeholder={field.placeholder}
-                                            onChange={(event) => change(field.key, event.target.value)}
+                                            onChange={(event) =>
+                                                change(
+                                                    field.key,
+                                                    event.target.value,
+                                                )
+                                            }
                                         />
                                     </EditorField>
                                 ))}
                                 <div className="grid grid-cols-2 gap-3">
                                     <EditorField label="Date">
-                                        <EditorTextInput type="date" value={form.data.wedding_date} onChange={(event) => change('wedding_date', event.target.value)} />
+                                        <EditorTextInput
+                                            type="date"
+                                            value={form.data.wedding_date}
+                                            onChange={(event) =>
+                                                change(
+                                                    'wedding_date',
+                                                    event.target.value,
+                                                )
+                                            }
+                                        />
                                     </EditorField>
                                     <EditorField label="Time">
-                                        <EditorTextInput type="time" value={form.data.wedding_time} onChange={(event) => change('wedding_time', event.target.value)} />
+                                        <EditorTextInput
+                                            type="time"
+                                            value={form.data.wedding_time}
+                                            onChange={(event) =>
+                                                change(
+                                                    'wedding_time',
+                                                    event.target.value,
+                                                )
+                                            }
+                                        />
                                     </EditorField>
                                 </div>
                                 <EditorField label="Timezone">
-                                    <EditorTextInput value={form.data.timezone} onChange={(event) => change('timezone', event.target.value)} />
+                                    <EditorTextInput
+                                        value={form.data.timezone}
+                                        onChange={(event) =>
+                                            change(
+                                                'timezone',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
                                 </EditorField>
                             </div>
                         )}
@@ -1387,20 +1801,28 @@ export default function EditWedding({
                             <ContentTemplatePanel
                                 model={templateModel}
                                 headline={form.data.headline}
-                                onHeadline={(value) => change('headline', value)}
+                                onHeadline={(value) =>
+                                    change('headline', value)
+                                }
                                 onModel={patchTemplateModel}
                                 onSelectField={focusContentField}
                                 sections={form.data.sections}
                                 details={form.data.details}
-                                onSectionsChange={(next) => change('sections', next)}
-                                onDetailsChange={(next) => change('details', next)}
+                                onSectionsChange={(next) =>
+                                    change('sections', next)
+                                }
+                                onDetailsChange={(next) =>
+                                    change('details', next)
+                                }
                             />
                         )}
 
                         {section === 'hero' && (
                             <>
                                 <HeroStylePanel
-                                    heroStyle={form.data.details.hero_style || ''}
+                                    heroStyle={
+                                        form.data.details.hero_style || ''
+                                    }
                                     optionsLocked={heroOptionsLocked}
                                     upgradeUrl={billingUpgradeUrl}
                                     onChange={(next) => {
@@ -1411,7 +1833,9 @@ export default function EditWedding({
                                     }}
                                 />
                                 <HeaderStylePanel
-                                    headerStyle={form.data.details.header_style || ''}
+                                    headerStyle={
+                                        form.data.details.header_style || ''
+                                    }
                                     optionsLocked={heroOptionsLocked}
                                     upgradeUrl={billingUpgradeUrl}
                                     onChange={(next) => {
@@ -1436,7 +1860,9 @@ export default function EditWedding({
                             <SiteBackgroundPanel
                                 siteBgId={form.data.details.site_bg_id || ''}
                                 siteBg={form.data.details.site_bg || ''}
-                                siteSurface={form.data.details.site_surface || ''}
+                                siteSurface={
+                                    form.data.details.site_surface || ''
+                                }
                                 optionsLocked={designOptionsLocked}
                                 upgradeUrl={billingUpgradeUrl}
                                 onChange={(next) =>
@@ -1453,12 +1879,23 @@ export default function EditWedding({
                                 introStyle={form.data.details.intro_style || ''}
                                 optionsLocked={introOptionsLocked}
                                 upgradeUrl={billingUpgradeUrl}
-                                hosts={[form.data.groom_name, form.data.bride_name]
+                                hosts={[
+                                    form.data.groom_name,
+                                    form.data.bride_name,
+                                ]
                                     .map((part) => (part || '').trim())
                                     .filter(Boolean)
                                     .join(' & ')}
-                                weddingDate={form.data.wedding_date || wedding.starts_on || null}
-                                occasion={form.data.occasion || wedding.occasion || wedding.event_type}
+                                weddingDate={
+                                    form.data.wedding_date ||
+                                    wedding.starts_on ||
+                                    null
+                                }
+                                occasion={
+                                    form.data.occasion ||
+                                    wedding.occasion ||
+                                    wedding.event_type
+                                }
                                 paper={
                                     form.data.details.site_bg ||
                                     wedding.theme?.backgroundColor ||
@@ -1466,7 +1903,9 @@ export default function EditWedding({
                                 }
                                 ink={wedding.theme?.textColor || '#7a514d'}
                                 seal={wedding.theme?.primaryColor || '#a67068'}
-                                onReplay={() => setIntroReplayKey((value) => value + 1)}
+                                onReplay={() =>
+                                    setIntroReplayKey((value) => value + 1)
+                                }
                                 onChange={(next) => {
                                     change('details', {
                                         ...form.data.details,
@@ -1480,7 +1919,9 @@ export default function EditWedding({
                         {section === 'invitation' && (
                             <InvitationCardPanel
                                 weddingId={wedding.id}
-                                ownCardImages={ownCardImagesFromDetails(form.data.details)}
+                                ownCardImages={ownCardImagesFromDetails(
+                                    form.data.details,
+                                )}
                                 onOwnCardImagesChange={(images) =>
                                     change('details', {
                                         ...form.data.details,
@@ -1488,12 +1929,16 @@ export default function EditWedding({
                                     })
                                 }
                                 userCards={userCards}
-                                selectedUserCardEventId={selectedUserCardEventId}
+                                selectedUserCardEventId={
+                                    selectedUserCardEventId
+                                }
                                 createCardUrl={
                                     createCardUrl ||
                                     `/designs/${wedding.occasion || wedding.event_type || 'wedding'}?tab=cards`
                                 }
-                                cardVisible={form.data.details.card_template !== 'none'}
+                                cardVisible={
+                                    form.data.details.card_template !== 'none'
+                                }
                                 onSelectUserCard={(eventId) =>
                                     change('details', {
                                         ...form.data.details,
@@ -1505,8 +1950,13 @@ export default function EditWedding({
                                     change('details', {
                                         ...form.data.details,
                                         card_template: visible ? '' : 'none',
-                                        ...(visible && !form.data.details.user_card_event_id && selectedUserCardEventId
-                                            ? { user_card_event_id: selectedUserCardEventId }
+                                        ...(visible &&
+                                        !form.data.details.user_card_event_id &&
+                                        selectedUserCardEventId
+                                            ? {
+                                                  user_card_event_id:
+                                                      selectedUserCardEventId,
+                                              }
                                             : {}),
                                     })
                                 }
@@ -1524,15 +1974,25 @@ export default function EditWedding({
                                 weddingDate={form.data.wedding_date}
                                 weddingTime={form.data.wedding_time}
                                 timezone={form.data.timezone}
-                                groom={form.data.groom_display_name || form.data.groom_name}
-                                bride={form.data.bride_display_name || form.data.bride_name}
+                                groom={
+                                    form.data.groom_display_name ||
+                                    form.data.groom_name
+                                }
+                                bride={
+                                    form.data.bride_display_name ||
+                                    form.data.bride_name
+                                }
                                 host={
                                     form.data.bride_display_name ||
                                     form.data.bride_name ||
                                     form.data.groom_display_name ||
                                     form.data.groom_name
                                 }
-                                occasion={form.data.occasion || wedding.occasion || wedding.event_type}
+                                occasion={
+                                    form.data.occasion ||
+                                    wedding.occasion ||
+                                    wedding.event_type
+                                }
                                 optionsLocked={timerOptionsLocked}
                                 upgradeUrl={billingUpgradeUrl}
                                 onChange={(next) =>
@@ -1543,18 +2003,30 @@ export default function EditWedding({
                                 }
                                 sections={form.data.sections}
                                 details={form.data.details}
-                                onSectionsChange={(next) => change('sections', next)}
-                                onDetailsChange={(next) => change('details', next)}
+                                onSectionsChange={(next) =>
+                                    change('sections', next)
+                                }
+                                onDetailsChange={(next) =>
+                                    change('details', next)
+                                }
                             />
                         )}
 
                         {section === 'guide' && (
                             <CoreExtrasPanel
-                                occasion={form.data.occasion || wedding.occasion || wedding.event_type}
+                                occasion={
+                                    form.data.occasion ||
+                                    wedding.occasion ||
+                                    wedding.event_type
+                                }
                                 sections={form.data.sections}
                                 details={form.data.details}
-                                onSectionsChange={(next) => change('sections', next)}
-                                onDetailsChange={(next) => change('details', next)}
+                                onSectionsChange={(next) =>
+                                    change('sections', next)
+                                }
+                                onDetailsChange={(next) =>
+                                    change('details', next)
+                                }
                             />
                         )}
 
@@ -1567,12 +2039,20 @@ export default function EditWedding({
                                 city={form.data.city}
                                 sections={form.data.sections}
                                 details={form.data.details}
-                                onVenueName={(value) => change('venue_name', value)}
-                                onVenueAddress={(value) => change('venue_address', value)}
+                                onVenueName={(value) =>
+                                    change('venue_name', value)
+                                }
+                                onVenueAddress={(value) =>
+                                    change('venue_address', value)
+                                }
                                 onCity={(value) => change('city', value)}
                                 onModel={patchTemplateModel}
-                                onSectionsChange={(next) => change('sections', next)}
-                                onDetailsChange={(next) => change('details', next)}
+                                onSectionsChange={(next) =>
+                                    change('sections', next)
+                                }
+                                onDetailsChange={(next) =>
+                                    change('details', next)
+                                }
                             />
                         )}
 
@@ -1583,13 +2063,22 @@ export default function EditWedding({
                                     gallery={templateModel.gallery}
                                     sections={form.data.sections}
                                     details={form.data.details}
-                                    onChange={(gallery) => patchTemplateModel({ gallery })}
-                                    onSectionsChange={(next) => change('sections', next)}
-                                    onDetailsChange={(next) => change('details', next)}
+                                    onChange={(gallery) =>
+                                        patchTemplateModel({ gallery })
+                                    }
+                                    onSectionsChange={(next) =>
+                                        change('sections', next)
+                                    }
+                                    onDetailsChange={(next) =>
+                                        change('details', next)
+                                    }
                                 />
                                 {form.data.sections.gallery !== false ? (
                                     <GalleryStylePanel
-                                        galleryStyle={form.data.details.gallery_style || ''}
+                                        galleryStyle={
+                                            form.data.details.gallery_style ||
+                                            ''
+                                        }
                                         optionsLocked={photosOptionsLocked}
                                         upgradeUrl={billingUpgradeUrl}
                                         onChange={(next) =>
@@ -1609,10 +2098,18 @@ export default function EditWedding({
                                 guestsIntro={templateModel.guests_intro}
                                 sections={form.data.sections}
                                 details={form.data.details}
-                                onChange={(guests) => patchTemplateModel({ guests })}
-                                onIntroChange={(guests_intro) => patchTemplateModel({ guests_intro })}
-                                onSectionsChange={(next) => change('sections', next)}
-                                onDetailsChange={(next) => change('details', next)}
+                                onChange={(guests) =>
+                                    patchTemplateModel({ guests })
+                                }
+                                onIntroChange={(guests_intro) =>
+                                    patchTemplateModel({ guests_intro })
+                                }
+                                onSectionsChange={(next) =>
+                                    change('sections', next)
+                                }
+                                onDetailsChange={(next) =>
+                                    change('details', next)
+                                }
                                 guestsStudioHref="/guests"
                                 manageRsvpsHref={`/events/${wedding.id}#rsvps`}
                             />
@@ -1626,14 +2123,18 @@ export default function EditWedding({
                                 optionsLocked={musicOptionsLocked}
                                 upgradeUrl={billingUpgradeUrl}
                                 onUrl={(value) => change('music_url', value)}
-                                onEnabled={(value) => change('music_enabled', value)}
+                                onEnabled={(value) =>
+                                    change('music_enabled', value)
+                                }
                             />
                         )}
 
                         {section === 'preferences' && (
                             <PreferencesPanel
                                 eventId={wedding.id}
-                                celebrateEnabled={isCelebrateEnabled(form.data.details)}
+                                celebrateEnabled={isCelebrateEnabled(
+                                    form.data.details,
+                                )}
                                 onCelebrateEnabledChange={(enabled) =>
                                     change('details', {
                                         ...form.data.details,
@@ -1641,7 +2142,8 @@ export default function EditWedding({
                                     })
                                 }
                                 inviteDeliveryModeValue={
-                                    form.data.details.invite_delivery_mode === 'automated'
+                                    form.data.details.invite_delivery_mode ===
+                                    'automated'
                                         ? 'automated'
                                         : 'manual'
                                 }
@@ -1651,28 +2153,39 @@ export default function EditWedding({
                                         invite_delivery_mode: mode,
                                     })
                                 }
-                                rsvpRemindersEnabled={isRsvpRemindersEnabled(form.data.details)}
+                                rsvpRemindersEnabled={isRsvpRemindersEnabled(
+                                    form.data.details,
+                                )}
                                 onRsvpRemindersEnabledChange={(enabled) =>
                                     change('details', {
                                         ...form.data.details,
-                                        rsvp_reminders_enabled: enabled ? '1' : '0',
+                                        rsvp_reminders_enabled: enabled
+                                            ? '1'
+                                            : '0',
                                     })
                                 }
-                                rsvpReminderCooldownDays={form.data.details.rsvp_reminder_cooldown_days || '3'}
+                                rsvpReminderCooldownDays={
+                                    form.data.details
+                                        .rsvp_reminder_cooldown_days || '3'
+                                }
                                 onRsvpReminderCooldownDaysChange={(value) =>
                                     change('details', {
                                         ...form.data.details,
                                         rsvp_reminder_cooldown_days: value,
                                     })
                                 }
-                                rsvpReminderMax={form.data.details.rsvp_reminder_max || '2'}
+                                rsvpReminderMax={
+                                    form.data.details.rsvp_reminder_max || '2'
+                                }
                                 onRsvpReminderMaxChange={(value) =>
                                     change('details', {
                                         ...form.data.details,
                                         rsvp_reminder_max: value,
                                     })
                                 }
-                                rsvpDeadline={form.data.details.rsvp_deadline || ''}
+                                rsvpDeadline={
+                                    form.data.details.rsvp_deadline || ''
+                                }
                                 onRsvpDeadlineChange={(value) =>
                                     change('details', {
                                         ...form.data.details,
@@ -1680,8 +2193,10 @@ export default function EditWedding({
                                     })
                                 }
                                 rsvpSoftClose={
-                                    (form.data.details.rsvp_soft_close ?? '1') !== '0' &&
-                                    (form.data.details.rsvp_soft_close ?? '1') !== 'false'
+                                    (form.data.details.rsvp_soft_close ??
+                                        '1') !== '0' &&
+                                    (form.data.details.rsvp_soft_close ??
+                                        '1') !== 'false'
                                 }
                                 onRsvpSoftCloseChange={(enabled) =>
                                     change('details', {
@@ -1689,17 +2204,35 @@ export default function EditWedding({
                                         rsvp_soft_close: enabled ? '1' : '0',
                                     })
                                 }
-                                rsvpThankYouEnabled={['1', 'true', 'yes', 'on'].includes(
-                                    String(form.data.details.rsvp_thank_you_enabled ?? '').toLowerCase(),
+                                rsvpThankYouEnabled={[
+                                    '1',
+                                    'true',
+                                    'yes',
+                                    'on',
+                                ].includes(
+                                    String(
+                                        form.data.details
+                                            .rsvp_thank_you_enabled ?? '',
+                                    ).toLowerCase(),
                                 )}
                                 onRsvpThankYouEnabledChange={(enabled) =>
                                     change('details', {
                                         ...form.data.details,
-                                        rsvp_thank_you_enabled: enabled ? '1' : '0',
+                                        rsvp_thank_you_enabled: enabled
+                                            ? '1'
+                                            : '0',
                                     })
                                 }
-                                photoWallEnabled={['1', 'true', 'yes', 'on'].includes(
-                                    String(form.data.details.photo_wall_enabled ?? '').toLowerCase(),
+                                photoWallEnabled={[
+                                    '1',
+                                    'true',
+                                    'yes',
+                                    'on',
+                                ].includes(
+                                    String(
+                                        form.data.details.photo_wall_enabled ??
+                                            '',
+                                    ).toLowerCase(),
                                 )}
                                 onPhotoWallEnabledChange={(enabled) =>
                                     change('details', {
@@ -1708,38 +2241,73 @@ export default function EditWedding({
                                     })
                                 }
                                 language={form.data.language || 'en'}
-                                secondaryLanguage={form.data.secondary_language || ''}
-                                culturalTemplate={form.data.cultural_template || ''}
-                                translationLocale={form.data.translation_locale || form.data.secondary_language || ''}
+                                secondaryLanguage={
+                                    form.data.secondary_language || ''
+                                }
+                                culturalTemplate={
+                                    form.data.cultural_template || ''
+                                }
+                                translationLocale={
+                                    form.data.translation_locale ||
+                                    form.data.secondary_language ||
+                                    ''
+                                }
                                 translation={form.data.translation}
                                 sourceContent={{
                                     bride_display_name:
-                                        form.data.bride_display_name || form.data.bride_name || '',
+                                        form.data.bride_display_name ||
+                                        form.data.bride_name ||
+                                        '',
                                     groom_display_name:
-                                        form.data.groom_display_name || form.data.groom_name || '',
-                                    headline: form.data.headline || templateModel.kicker || '',
+                                        form.data.groom_display_name ||
+                                        form.data.groom_name ||
+                                        '',
+                                    headline:
+                                        form.data.headline ||
+                                        templateModel.kicker ||
+                                        '',
                                     hero_message:
                                         form.data.details.hero_message ||
                                         form.data.host_message ||
                                         form.data.headline ||
                                         '',
-                                    story_eyebrow: form.data.details.story_eyebrow || '',
-                                    story_heading: form.data.details.story_heading || '',
-                                    story: form.data.story || templateModel.story_body || '',
+                                    story_eyebrow:
+                                        form.data.details.story_eyebrow || '',
+                                    story_heading:
+                                        form.data.details.story_heading || '',
+                                    story:
+                                        form.data.story ||
+                                        templateModel.story_body ||
+                                        '',
                                     host_message: form.data.host_message || '',
-                                    gallery_eyebrow: form.data.details.gallery_eyebrow || '',
-                                    gallery_title: form.data.details.gallery_title || '',
-                                    gallery_intro: form.data.details.gallery_intro || '',
-                                    guests_intro: form.data.details.guests_intro || '',
-                                    event_line: form.data.details.event_line || '',
+                                    gallery_eyebrow:
+                                        form.data.details.gallery_eyebrow || '',
+                                    gallery_title:
+                                        form.data.details.gallery_title || '',
+                                    gallery_intro:
+                                        form.data.details.gallery_intro || '',
+                                    guests_intro:
+                                        form.data.details.guests_intro || '',
+                                    event_line:
+                                        form.data.details.event_line || '',
                                 }}
                                 locales={wedding.options?.locales}
                                 cultures={wedding.options?.cultures}
-                                onLanguageChange={(value) => change('language', value)}
-                                onSecondaryLanguageChange={(value) => change('secondary_language', value)}
-                                onCulturalTemplateChange={(value) => change('cultural_template', value)}
-                                onTranslationLocaleChange={(value) => change('translation_locale', value)}
-                                onTranslationChange={(next) => change('translation', next)}
+                                onLanguageChange={(value) =>
+                                    change('language', value)
+                                }
+                                onSecondaryLanguageChange={(value) =>
+                                    change('secondary_language', value)
+                                }
+                                onCulturalTemplateChange={(value) =>
+                                    change('cultural_template', value)
+                                }
+                                onTranslationLocaleChange={(value) =>
+                                    change('translation_locale', value)
+                                }
+                                onTranslationChange={(next) =>
+                                    change('translation', next)
+                                }
                             />
                         )}
 
@@ -1748,25 +2316,44 @@ export default function EditWedding({
                                 title={form.data.seo_title || ''}
                                 description={form.data.seo_description || ''}
                                 fallbackTitle={
-                                    wedding.title
-                                    || [form.data.bride_display_name || form.data.bride_name, form.data.groom_display_name || form.data.groom_name]
+                                    wedding.title ||
+                                    [
+                                        form.data.bride_display_name ||
+                                            form.data.bride_name,
+                                        form.data.groom_display_name ||
+                                            form.data.groom_name,
+                                    ]
                                         .filter(Boolean)
                                         .join(' & ')
                                 }
-                                fallbackDescription={[form.data.headline, form.data.city].filter(Boolean).join(' · ')}
+                                fallbackDescription={[
+                                    form.data.headline,
+                                    form.data.city,
+                                ]
+                                    .filter(Boolean)
+                                    .join(' · ')}
                                 onTitle={(value) => change('seo_title', value)}
-                                onDescription={(value) => change('seo_description', value)}
+                                onDescription={(value) =>
+                                    change('seo_description', value)
+                                }
                             />
                         )}
 
                         {!sectionLocked && section === 'security' && (
                             <SecurityPanel
-                                passcodeEnabled={isSitePasscodeEnabled(form.data.details)}
-                                passcodeSet={(form.data.details.site_passcode_set || '') === '1'}
+                                passcodeEnabled={isSitePasscodeEnabled(
+                                    form.data.details,
+                                )}
+                                passcodeSet={
+                                    (form.data.details.site_passcode_set ||
+                                        '') === '1'
+                                }
                                 onPasscodeEnabledChange={(enabled) => {
                                     const next = {
                                         ...form.data.details,
-                                        site_passcode_enabled: enabled ? '1' : '0',
+                                        site_passcode_enabled: enabled
+                                            ? '1'
+                                            : '0',
                                     };
                                     if (enabled) {
                                         delete next.site_passcode_clear;
@@ -1821,9 +2408,12 @@ export default function EditWedding({
                 upgradeUrl={billingUpgradeUrl}
                 trialDays={trialDays}
                 guestLimit={page.props.growth?.guest_limit ?? 100}
-                eventLabel={
-                    (form.data.occasion || wedding.occasion || wedding.event_type || 'event').replaceAll('-', ' ')
-                }
+                eventLabel={(
+                    form.data.occasion ||
+                    wedding.occasion ||
+                    wedding.event_type ||
+                    'event'
+                ).replaceAll('-', ' ')}
             />
 
             <PostPublishGrowthDialog
@@ -1831,24 +2421,31 @@ export default function EditWedding({
                 onOpenChange={setGrowthOpen}
                 eventId={wedding.id}
                 shareUrl={
-                    page.props.flash?.publish_growth?.share_url
-                    || wedding.share_url
-                    || ''
+                    page.props.flash?.publish_growth?.share_url ||
+                    wedding.share_url ||
+                    ''
                 }
                 title={page.props.flash?.publish_growth?.title || wedding.title}
-                growth={page.props.flash?.publish_growth?.growth || wedding.growth}
+                growth={
+                    page.props.flash?.publish_growth?.growth || wedding.growth
+                }
                 billingUrl={billingUpgradeUrl}
             />
 
-            <Dialog open={countdownPlanOpen} onOpenChange={setCountdownPlanOpen}>
+            <Dialog
+                open={countdownPlanOpen}
+                onOpenChange={setCountdownPlanOpen}
+            >
                 <DialogContent className="gap-5 rounded-[1.35rem] border-zinc-200/80 p-6 shadow-2xl shadow-zinc-950/15 sm:max-w-md">
                     <DialogHeader className="gap-2 text-left">
                         <DialogTitle className="text-[17px] font-semibold tracking-tight text-zinc-900">
                             This countdown is on a paid plan
                         </DialogTitle>
                         <DialogDescription className="text-[13px] leading-relaxed text-zinc-600">
-                            You can preview every countdown, including Church Vows and Church Bells. Saving a paid design
-                            needs a site pack. Church Aisle and the default countdown stay free.
+                            You can preview every countdown, including Church
+                            Vows and Church Bells. Saving a paid design needs a
+                            site pack. Church Aisle and the default countdown
+                            stay free.
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter className="gap-2 sm:justify-end">
@@ -1900,8 +2497,10 @@ export default function EditWedding({
                 title="Use your one free trial publish?"
                 description={
                     <>
-                        Free accounts can publish only one guest site with the {trialDays}-day trial. Other events will
-                        need a paid pack. Are you sure you want to publish this invitation with your free try?
+                        Free accounts can publish only one guest site with the{' '}
+                        {trialDays}-day trial. Other events will need a paid
+                        pack. Are you sure you want to publish this invitation
+                        with your free try?
                         <button
                             type="button"
                             className="mt-3 block text-left text-[13px] font-medium text-zinc-700 underline-offset-2 hover:underline"
@@ -1918,7 +2517,10 @@ export default function EditWedding({
                 onConfirm={proceedTrialPublish}
             />
 
-            <Dialog open={publishChooserOpen} onOpenChange={setPublishChooserOpen}>
+            <Dialog
+                open={publishChooserOpen}
+                onOpenChange={setPublishChooserOpen}
+            >
                 <DialogContent className="gap-5 rounded-[1.35rem] border-zinc-200/80 p-6 shadow-2xl shadow-zinc-950/15 sm:max-w-md">
                     <DialogHeader className="gap-2 text-left">
                         <DialogTitle className="text-[17px] font-semibold tracking-tight text-zinc-900">
@@ -1939,7 +2541,8 @@ export default function EditWedding({
                             disabled={publishing}
                             onClick={confirmPublishPaid}
                         >
-                            {siteBilling?.has_paid_pack || siteBilling?.legacy_account_pro
+                            {siteBilling?.has_paid_pack ||
+                            siteBilling?.legacy_account_pro
                                 ? 'Publish with paid plan'
                                 : 'Publish with paid pack…'}
                         </Button>
@@ -1950,7 +2553,9 @@ export default function EditWedding({
                             disabled={publishing}
                             onClick={confirmSchedulePublish}
                         >
-                            {siteBilling?.has_paid_pack || siteBilling?.legacy_account_pro || siteBilling?.can_schedule_publish
+                            {siteBilling?.has_paid_pack ||
+                            siteBilling?.legacy_account_pro ||
+                            siteBilling?.can_schedule_publish
                                 ? 'Schedule publish…'
                                 : 'Schedule publish (pay first)…'}
                         </Button>
@@ -1961,7 +2566,9 @@ export default function EditWedding({
                                 className="h-10 rounded-full text-zinc-600"
                                 onClick={() => {
                                     setPublishChooserOpen(false);
-                                    window.location.assign(`/events/${trialUsedOn.id}`);
+                                    window.location.assign(
+                                        `/events/${trialUsedOn.id}`,
+                                    );
                                 }}
                             >
                                 Open “{trialUsedOn.title}”

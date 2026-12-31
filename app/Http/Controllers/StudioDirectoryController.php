@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AnalyticsEvent;
+use App\Models\EventCreditAllocation;
 use App\Models\Wedding;
 use App\Models\WeddingGuest;
 use App\Support\InviteHost;
@@ -69,6 +70,10 @@ class StudioDirectoryController extends Controller
         abort_if($user === null, 403);
 
         $weddings = Wedding::query()->accessibleBy($user)->with('hosts')->get();
+        $customerId = $user->isBusiness() ? (request()->integer('customer') ?: null) : null;
+        if ($customerId) {
+            $weddings = $weddings->where('business_customer_id', $customerId)->values();
+        }
         $allIds = $weddings->pluck('id');
         $eventId = request()->integer('event') ?: null;
         $range = (int) (request()->input('range') ?: 14);
@@ -204,6 +209,16 @@ class StudioDirectoryController extends Controller
                     : (string) $wedding->status,
             ])->values(),
             'selected_event' => $eventId,
+            'customers' => $user->isBusiness()
+                ? $user->businessCustomers()->whereNull('archived_at')->orderBy('name')->get(['id', 'name'])
+                : [],
+            'selected_customer' => $customerId,
+            'credits_allocated' => $user->isBusiness()
+                ? (int) EventCreditAllocation::query()->where('user_id', $user->id)->sum('allocated')
+                : null,
+            'credits_remaining' => $user->isBusiness()
+                ? (int) EventCreditAllocation::query()->where('user_id', $user->id)->sum('remaining')
+                : null,
             'range' => $range,
             'range_label' => "Last {$range} days",
             'generated_at' => Carbon::now()->toIso8601String(),

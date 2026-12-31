@@ -105,6 +105,9 @@ class CouponService
             ->where('user_id', $user->id)
             ->where('status', UserCoupon::STATUS_AVAILABLE)
             ->where(function ($q): void {
+                $q->whereNull('grant_type')->orWhere('grant_type', 'discount');
+            })
+            ->where(function ($q): void {
                 $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
             })
             ->oldest('id')

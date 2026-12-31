@@ -5,14 +5,17 @@ namespace App\Http\Middleware;
 use App\Models\User;
 use App\Services\Auth\SocialAuthService;
 use App\Services\Billing\BillingService;
+use App\Services\Business\BusinessEntitlementService;
 use App\Services\Growth\GrowthService;
 use App\Services\HostAlertsService;
 use App\Services\Notifications\AppNotificationService;
 use App\Services\PlatformReadinessService;
 use App\Services\SiteSettingsService;
 use App\Support\MarketingAudience;
+use App\Support\SiteIdentity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Inertia\Inertia;
 use Inertia\Middleware;
 use Laravel\Fortify\Features;
 
@@ -67,7 +70,7 @@ class HandleInertiaRequests extends Middleware
                 'event_limit' => $service->eventLimit($user),
                 'events_count' => $service->listedEventCount($user),
                 'can_create_event' => $service->canCreateEvent($user),
-                'upgrade_url' => route('billing.edit'),
+                'upgrade_url' => $user->isBusiness() ? route('business.billing') : route('billing.edit'),
             ];
         }
 
@@ -94,13 +97,17 @@ class HandleInertiaRequests extends Middleware
                 ? app(AppNotificationService::class)->snapshot($user, 8)
                 : ['unread' => 0, 'recent' => [], 'cursor' => null],
             'billing' => $billing,
+            'business' => $user && $user->isBusiness()
+                ? $this->businessProps($user)
+                : null,
             'flash' => array_merge(
                 is_array($shared['flash'] ?? null) ? $shared['flash'] : [],
-                \Inertia\Inertia::getFlashed($request),
+                Inertia::getFlashed($request),
                 [
                     'trial_welcome' => (bool) $request->session()->get('trial_welcome', false),
                     'trial_event_limit' => (bool) $request->session()->get('trial_event_limit', false),
                     'toast' => $request->session()->get('toast'),
+                    'set_password_url' => $request->session()->get('set_password_url'),
                     'publish_growth' => $request->session()->get('publish_growth'),
                     'rsvp_thank_you' => $request->session()->get('rsvp_thank_you'),
                     'support_sent' => (bool) $request->session()->get('support_sent', false),
@@ -114,7 +121,7 @@ class HandleInertiaRequests extends Middleware
             'canRegister' => Features::enabled(Features::registration()),
             'socialProviders' => app(SocialAuthService::class)->enabledProviders(),
             'footerSocial' => app(SiteSettingsService::class)->footerSocialPublic(),
-            'siteContact' => \App\Support\SiteIdentity::contact(),
+            'siteContact' => SiteIdentity::contact(),
             'marketingAudience' => $audience,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
@@ -123,6 +130,34 @@ class HandleInertiaRequests extends Middleware
     /**
      * @return list<string>
      */
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function businessProps(User $user): ?array
+    {
+        try {
+            if (! Schema::hasTable('business_accounts')) {
+                return null;
+            }
+            $user->loadMissing('businessProfile');
+            $profile = $user->businessProfile;
+            if ($profile === null) {
+                return null;
+            }
+
+            return [
+                'status' => $profile->status,
+                'plan_key' => $profile->plan_key,
+                'business_name' => $profile->business_name,
+                'approved' => $profile->isApproved(),
+                'rejection_reason' => $profile->rejection_reason,
+                'publish_slots' => app(BusinessEntitlementService::class)->remainingPublishes($user),
+            ];
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
     private function galleryFavoriteIdsFor(User $user): array
     {
         try {

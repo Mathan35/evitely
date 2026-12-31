@@ -6,6 +6,7 @@ use App\Enums\RsvpStatus;
 use App\Enums\WeddingStatus;
 use App\Models\AnalyticsEvent;
 use App\Models\Wedding;
+use App\Services\Business\BusinessEntitlementService;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -28,7 +29,31 @@ class DashboardController extends Controller
             ->sortBy(fn (Wedding $wedding) => $wedding->starts_on)
             ->first();
 
+        $business = null;
+        if ($user->isBusiness()) {
+            $user->loadMissing('businessProfile');
+            $profile = $user->businessProfile;
+            $endingSoon = $weddings->filter(function (Wedding $wedding): bool {
+                return $wedding->site_pack_ends_at !== null
+                    && $wedding->site_pack_ends_at->isFuture()
+                    && $wedding->site_pack_ends_at->lte(now()->addDays(7));
+            })->count();
+            $business = [
+                'status' => $profile?->status,
+                'plan_key' => $profile?->plan_key,
+                'business_name' => $profile?->business_name,
+                'approved' => (bool) $profile?->isApproved(),
+                'rejection_reason' => $profile?->rejection_reason,
+                'customers' => $user->businessCustomers()->whereNull('archived_at')->count(),
+                'publish_slots' => app(BusinessEntitlementService::class)->remainingPublishes($user),
+                'wallet' => (int) $user->message_credits,
+                'ending_soon' => $endingSoon,
+                'live' => $weddings->filter(fn (Wedding $wedding): bool => $wedding->isGuestAccessible())->count(),
+            ];
+        }
+
         return Inertia::render('dashboard', [
+            'business' => $business,
             'stats' => [
                 'weddings' => $weddings->count(),
                 'published' => $weddings->where('status', WeddingStatus::Published)->count(),

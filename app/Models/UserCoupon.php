@@ -48,6 +48,11 @@ class UserCoupon extends Model
         'percent_off',
         'amount_off_minor',
         'applies_to',
+        'audience',
+        'grant_type',
+        'remaining_events',
+        'plan_key',
+        'live_days',
         'status',
         'expires_at',
         'source_user_id',
@@ -63,6 +68,8 @@ class UserCoupon extends Model
             'amount_off_minor' => 'integer',
             'redeemed_at' => 'datetime',
             'expires_at' => 'datetime',
+            'remaining_events' => 'integer',
+            'live_days' => 'integer',
             'meta' => 'array',
         ];
     }

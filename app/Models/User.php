@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -28,6 +29,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $remember_token
  * @property string $plan
+ * @property string $account_type
  * @property int $message_credits
  * @property Carbon|null $plan_ends_at
  * @property Carbon|null $disabled_at
@@ -44,6 +46,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
     'password',
     'avatar',
     'plan',
+    'account_type',
     'message_credits',
     'plan_ends_at',
     'disabled_at',
@@ -90,6 +93,21 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function isDisabled(): bool
     {
         return $this->disabled_at !== null;
+    }
+
+    public function isBusiness(): bool
+    {
+        return $this->account_type === 'business';
+    }
+
+    public function businessProfile(): HasOne
+    {
+        return $this->hasOne(BusinessProfile::class);
+    }
+
+    public function businessCustomers(): HasMany
+    {
+        return $this->hasMany(BusinessCustomer::class);
     }
 
     /**

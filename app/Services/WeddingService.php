@@ -4,16 +4,20 @@ namespace App\Services;
 
 use App\Enums\InvitationDeliveryStatus;
 use App\Enums\WeddingStatus;
+use App\Models\BusinessCustomer;
 use App\Models\EventType;
 use App\Models\User;
 use App\Models\Wedding;
 use App\Models\WeddingSlugRedirect;
 use App\Services\Billing\BillingService;
+use App\Services\Billing\SiteBillingService;
 use App\Support\CardLibrary;
 use App\Support\EventCatalog;
+use App\Support\InviteHost;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class WeddingService
 {
@@ -28,6 +32,7 @@ class WeddingService
             ? (string) $attributes['invitation_mode']
             : null;
         $billing->assertCanCreateEvent($user, $mode);
+        $this->assertBusinessCustomer($user, $attributes);
         // Free-trial first site: switching templates replaces the unsaved draft.
         // Cards never consume the site slot, so do not discard drafts when creating a card.
         if ($billing->eventLimit($user) !== null && $mode !== 'card') {
@@ -63,12 +68,36 @@ class WeddingService
     /**
      * @param  array<string, mixed>  $attributes
      */
+    private function assertBusinessCustomer(User $user, array $attributes): void
+    {
+        if (! $user->isBusiness()) {
+            return;
+        }
+
+        $customerId = (int) ($attributes['business_customer_id'] ?? 0);
+        $customer = $customerId > 0
+            ? BusinessCustomer::query()->where('user_id', $user->id)->whereKey($customerId)->first()
+            : null;
+
+        if ($customer === null || $customer->isArchived()) {
+            throw ValidationException::withMessages([
+                'business_customer_id' => 'Choose a customer before creating this invitation.',
+            ]);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
     private function persistNew(?int $userId, array $attributes): Wedding
     {
         return DB::transaction(function () use ($userId, $attributes): Wedding {
             $wedding = new Wedding;
             $wedding->user_id = $userId;
             $wedding->status = WeddingStatus::Draft;
+            if (! empty($attributes['business_customer_id'])) {
+                $wedding->business_customer_id = (int) $attributes['business_customer_id'];
+            }
             $this->fill($wedding, $attributes, true);
             $wedding->save();
 
@@ -108,7 +137,7 @@ class WeddingService
             }
 
             $fresh = $wedding->refresh();
-            app(\App\Services\Billing\SiteBillingService::class)->ensureDraftReady($fresh);
+            app(SiteBillingService::class)->ensureDraftReady($fresh);
 
             return $fresh->refresh();
         });
@@ -438,7 +467,7 @@ class WeddingService
 
     private function slugTaken(string $slug, ?int $ignoreWeddingId): bool
     {
-        if (\App\Support\InviteHost::isReserved($slug)) {
+        if (InviteHost::isReserved($slug)) {
             return true;
         }
 

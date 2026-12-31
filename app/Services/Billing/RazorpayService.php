@@ -6,6 +6,7 @@ use App\Models\BillingPayment;
 use App\Models\User;
 use App\Models\Wedding;
 use App\Notifications\PaymentReceipt;
+use App\Services\Business\BusinessEntitlementService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -75,6 +76,48 @@ class RazorpayService
      *
      * @return array<string, mixed>
      */
+    public function createBusinessCreditOrder(User $user, string $packKey): array
+    {
+        $pack = $this->catalog->businessCreditPack($packKey);
+        if ($pack === null) {
+            throw ValidationException::withMessages(['pack' => 'Unknown credit pack.']);
+        }
+
+        $amount = max(100, (int) ($pack['price_inr_paise'] ?? 0));
+
+        return $this->createOrder($user, [
+            'kind' => 'credit_pack',
+            'sku' => $packKey,
+            'amount_paise' => $amount,
+            'description' => (string) ($pack['name'] ?? 'Message credits'),
+            'event_id' => null,
+            'meta' => [
+                'pack' => $packKey,
+                'credits' => (int) ($pack['credits'] ?? 0),
+            ],
+        ]);
+    }
+
+    public function createBusinessBulkOrder(User $user, string $packKey): array
+    {
+        $pack = $this->catalog->businessBulkPack($packKey);
+        if ($pack === null) {
+            throw ValidationException::withMessages(['pack' => 'Unknown bulk pack.']);
+        }
+
+        return $this->createOrder($user, [
+            'kind' => 'business_bulk',
+            'sku' => $packKey,
+            'amount_paise' => max(100, (int) ($pack['price_inr_paise'] ?? 0)),
+            'description' => (string) ($pack['name'] ?? 'Bulk publishes'),
+            'event_id' => null,
+            'meta' => [
+                'publishes' => (int) ($pack['publishes'] ?? 0),
+                'live_days' => (int) ($pack['live_days'] ?? 30),
+            ],
+        ]);
+    }
+
     public function createPackOrder(User $user, string $packKey): array
     {
         $pack = $this->catalog->pack($packKey);
@@ -148,7 +191,7 @@ class RazorpayService
         $includeCredits = array_key_exists('include_credits', $options)
             ? (bool) $options['include_credits']
             : true;
-        $quote = app(CustomSitePackPricer::class)->quote($startsOn, $endsOn, 'inr', $includeCredits);
+        $quote = app(CustomSitePackPricer::class)->quote($startsOn, $endsOn, 'inr', $includeCredits, $user->isBusiness());
         $amount = max(100, (int) ($options['amount_minor'] ?? $quote['amount_minor']));
 
         return $this->createOrder($user, [
@@ -398,6 +441,21 @@ class RazorpayService
     {
         if ($payment->kind === 'season') {
             $this->billing->activateSeason($user, $payment->sku);
+
+            return;
+        }
+
+        if ($payment->kind === 'business_bulk') {
+            $pack = $this->catalog->businessBulkPack($payment->sku);
+            if ($pack !== null) {
+                app(BusinessEntitlementService::class)->grantSlots(
+                    $user,
+                    (int) ($pack['publishes'] ?? 0),
+                    (int) ($pack['live_days'] ?? 30),
+                    'bulk',
+                    $payment->id,
+                );
+            }
 
             return;
         }

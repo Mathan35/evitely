@@ -66,6 +66,7 @@ class StoreWeddingRequest extends FormRequest
             'card_format' => ['nullable', 'string', 'max:40'],
             'publish' => ['sometimes', 'boolean'],
             'generate_card' => ['sometimes', 'boolean'],
+            'business_customer_id' => ['nullable', 'integer'],
         ];
     }
 }

@@ -96,8 +96,41 @@ class PlanCatalog
     public function sitePack(string $key): ?array
     {
         $packs = $this->sitePacks();
+        if (isset($packs[$key])) {
+            return $packs[$key];
+        }
 
-        return $packs[$key] ?? null;
+        $business = config('billing.business_site_packs', []);
+
+        return is_array($business[$key] ?? null) ? $business[$key] : null;
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public function businessSitePacks(): array
+    {
+        return config('billing.business_site_packs', []);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function businessBulkPack(string $key): ?array
+    {
+        $packs = config('billing.business_bulk_packs', []);
+
+        return is_array($packs[$key] ?? null) ? $packs[$key] : null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function businessCreditPack(string $key): ?array
+    {
+        $packs = config('billing.business_credit_packs', []);
+
+        return is_array($packs[$key] ?? null) ? $packs[$key] : null;
     }
 
     /**

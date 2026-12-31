@@ -40,6 +40,11 @@ class CouponController extends Controller
             'max_claims' => $data['max_claims'],
             'is_active' => $data['is_active'],
             'notify' => $data['notify'],
+            'audience' => $data['audience'] ?? 'individual',
+            'grant_type' => $data['grant_type'] ?? 'discount',
+            'event_count' => $data['event_count'] ?? null,
+            'plan_key' => $data['plan_key'] ?? null,
+            'live_days' => $data['live_days'] ?? null,
         ], $request->user());
 
         $audit->log($request->user(), 'coupons.create', null, [
@@ -144,10 +149,15 @@ class CouponController extends Controller
         if ($creating) {
             $rules = array_merge($rules, [
                 'code' => ['nullable', 'string', 'max:40'],
-                'discount_type' => ['required', Rule::in(['percent', 'amount'])],
+                'discount_type' => ['nullable', Rule::in(['percent', 'amount'])],
                 'percent_off' => ['nullable', 'integer', 'min:1', 'max:90'],
                 'amount_rupees' => ['nullable', 'numeric', 'min:1'],
                 'notify' => ['nullable', 'boolean'],
+                'audience' => ['nullable', Rule::in(['individual', 'business', 'both'])],
+                'grant_type' => ['nullable', Rule::in(['discount', 'event_count', 'plan'])],
+                'event_count' => ['nullable', 'integer', 'min:1', 'max:500'],
+                'plan_key' => ['nullable', 'string', 'max:40'],
+                'live_days' => ['nullable', 'integer', 'min:1', 'max:180'],
             ]);
         }
 
@@ -186,20 +196,29 @@ class CouponController extends Controller
         ];
 
         if ($creating) {
-            $type = $data['discount_type'];
-            if ($type === 'percent' && empty($data['percent_off'])) {
+            $grant = $data['grant_type'] ?? 'discount';
+            $type = $data['discount_type'] ?? 'percent';
+            if ($grant === 'discount' && $type === 'percent' && empty($data['percent_off'])) {
                 throw ValidationException::withMessages(['percent_off' => 'Enter a discount percent.']);
             }
-            if ($type === 'amount' && empty($data['amount_rupees'])) {
+            if ($grant === 'discount' && $type === 'amount' && empty($data['amount_rupees'])) {
                 throw ValidationException::withMessages(['amount_rupees' => 'Enter a discount amount in rupees.']);
+            }
+            if ($grant === 'event_count' && empty($data['event_count'])) {
+                throw ValidationException::withMessages(['event_count' => 'Enter how many free publishes this coupon grants.']);
             }
 
             $payload['code'] = $data['code'] ?? null;
-            $payload['discount_type'] = $type;
+            $payload['discount_type'] = $type ?: 'percent';
             $payload['percent_off'] = isset($data['percent_off']) ? (int) $data['percent_off'] : null;
             $payload['amount_off_minor'] = isset($data['amount_rupees'])
                 ? (int) round(((float) $data['amount_rupees']) * 100)
                 : null;
+            $payload['audience'] = $data['audience'] ?? 'individual';
+            $payload['grant_type'] = $grant;
+            $payload['event_count'] = isset($data['event_count']) ? (int) $data['event_count'] : null;
+            $payload['plan_key'] = $data['plan_key'] ?? null;
+            $payload['live_days'] = isset($data['live_days']) ? (int) $data['live_days'] : null;
         } else {
             $payload['discount_type'] = 'percent';
         }

@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import { useState } from 'react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -16,7 +17,15 @@ type Props = {
     partner_code?: string;
 };
 
-export default function Register({ passwordRules, referral_code = '', partner_code = '' }: Props) {
+export default function Register({
+    passwordRules,
+    referral_code = '',
+    partner_code = '',
+}: Props) {
+    const [accountType, setAccountType] = useState<'individual' | 'business'>(
+        'individual',
+    );
+
     return (
         <>
             <Head title="Register" />
@@ -28,8 +37,20 @@ export default function Register({ passwordRules, referral_code = '', partner_co
             >
                 {({ processing, errors }) => (
                     <>
-                        {referral_code ? <input type="hidden" name="referral_code" value={referral_code} /> : null}
-                        {partner_code ? <input type="hidden" name="partner_code" value={partner_code} /> : null}
+                        {referral_code ? (
+                            <input
+                                type="hidden"
+                                name="referral_code"
+                                value={referral_code}
+                            />
+                        ) : null}
+                        {partner_code ? (
+                            <input
+                                type="hidden"
+                                name="partner_code"
+                                value={partner_code}
+                            />
+                        ) : null}
                         {(referral_code || partner_code) && (
                             <p className="rounded-2xl bg-emerald-50 px-3 py-2 text-[12px] text-emerald-900 ring-1 ring-emerald-200/80">
                                 {partner_code
@@ -38,6 +59,63 @@ export default function Register({ passwordRules, referral_code = '', partner_co
                             </p>
                         )}
                         <div className="grid gap-6">
+                            <input
+                                type="hidden"
+                                name="account_type"
+                                value={accountType}
+                            />
+                            <div className="grid grid-cols-2 gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setAccountType('individual')}
+                                    className={`rounded-2xl border px-3 py-3 text-left text-sm ${accountType === 'individual' ? 'border-[#c6a36a] bg-[#fbf8f3]' : 'border-[#241c16]/10'}`}
+                                >
+                                    Individual
+                                    <span className="mt-1 block text-[11px] text-[#5e554c]">
+                                        Plan your own celebration
+                                    </span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setAccountType('business')}
+                                    className={`rounded-2xl border px-3 py-3 text-left text-sm ${accountType === 'business' ? 'border-[#c6a36a] bg-[#fbf8f3]' : 'border-[#241c16]/10'}`}
+                                >
+                                    Business
+                                    <span className="mt-1 block text-[11px] text-[#5e554c]">
+                                        Create invites for clients
+                                    </span>
+                                </button>
+                            </div>
+                            {accountType === 'business' ? (
+                                <>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="business_name">
+                                            Business name
+                                        </Label>
+                                        <Input
+                                            id="business_name"
+                                            name="business_name"
+                                            required
+                                            placeholder="Studio name"
+                                            className="h-11 rounded-2xl border-[#241c16]/10 bg-[#fbf8f3] px-4"
+                                        />
+                                        <InputError
+                                            message={errors.business_name}
+                                        />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="contact_phone">
+                                            Contact phone
+                                        </Label>
+                                        <Input
+                                            id="contact_phone"
+                                            name="contact_phone"
+                                            placeholder="Optional"
+                                            className="h-11 rounded-2xl border-[#241c16]/10 bg-[#fbf8f3] px-4"
+                                        />
+                                    </div>
+                                </>
+                            ) : null}
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Name</Label>
                                 <Input
@@ -134,5 +212,6 @@ export default function Register({ passwordRules, referral_code = '', partner_co
 
 Register.layout = {
     title: 'Begin your celebration',
-    description: 'Use the studio now. Confirm your email later from Profile settings.',
+    description:
+        'Use the studio now. Confirm your email later from Profile settings.',
 };

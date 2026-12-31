@@ -7,6 +7,8 @@ use App\Models\AppNotification;
 use App\Models\CouponCampaign;
 use App\Models\User;
 use App\Models\UserCoupon;
+use App\Services\Business\BusinessAccountService;
+use App\Services\Business\BusinessEntitlementService;
 use App\Services\Notifications\AppNotificationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -53,6 +55,17 @@ class CouponCampaignService
             ]);
         }
 
+        $grant = in_array(($data['grant_type'] ?? 'discount'), ['discount', 'event_count', 'plan'], true)
+            ? (string) ($data['grant_type'] ?? 'discount')
+            : 'discount';
+        $audience = in_array(($data['audience'] ?? 'individual'), ['individual', 'business', 'both'], true)
+            ? (string) ($data['audience'] ?? 'individual')
+            : 'individual';
+
+        if ($grant !== 'discount') {
+            $audience = 'business';
+        }
+
         $type = $data['discount_type'] === CouponCampaign::DISCOUNT_AMOUNT
             ? CouponCampaign::DISCOUNT_AMOUNT
             : CouponCampaign::DISCOUNT_PERCENT;
@@ -70,7 +83,30 @@ class CouponCampaignService
 
         $percent = null;
         $amount = null;
-        if ($type === CouponCampaign::DISCOUNT_PERCENT) {
+        $eventCount = null;
+        $planKey = null;
+        $liveDays = null;
+        if ($grant === 'event_count') {
+            $eventCount = max(1, (int) ($data['event_count'] ?? 0));
+            $liveDays = (int) ($data['live_days'] ?? 0);
+            if ($liveDays < 1 || $liveDays > 180) {
+                throw ValidationException::withMessages(['live_days' => 'Live days must be between 1 and 180.']);
+            }
+            $type = CouponCampaign::DISCOUNT_PERCENT;
+        } elseif ($grant === 'plan') {
+            $planKey = (string) ($data['plan_key'] ?? '');
+            if (! is_array(config('billing.business_plans.'.$planKey))) {
+                throw ValidationException::withMessages(['plan_key' => 'Choose a business plan.']);
+            }
+            $included = (int) (config('billing.business_plans.'.$planKey.'.included_publishes') ?? 0);
+            if ($included > 0) {
+                $liveDays = (int) ($data['live_days'] ?? 0);
+                if ($liveDays < 1 || $liveDays > 180) {
+                    throw ValidationException::withMessages(['live_days' => 'Plan coupons that include publishes need live days between 1 and 180.']);
+                }
+            }
+            $type = CouponCampaign::DISCOUNT_PERCENT;
+        } elseif ($type === CouponCampaign::DISCOUNT_PERCENT) {
             $percent = max(1, min(90, (int) ($data['percent_off'] ?? 0)));
             if ($percent < 1) {
                 throw ValidationException::withMessages(['percent_off' => 'Enter a percent between 1 and 90.']);
@@ -91,6 +127,11 @@ class CouponCampaignService
             'amount_off_minor' => $amount,
             'currency' => strtolower((string) ($data['currency'] ?? 'inr')) === 'usd' ? 'usd' : 'inr',
             'applies_to' => 'site_cost',
+            'audience' => $audience,
+            'grant_type' => $grant,
+            'event_count' => $eventCount,
+            'plan_key' => $planKey,
+            'live_days' => $liveDays,
             'starts_at' => $data['starts_at'] ?? now(),
             'ends_at' => $data['ends_at'] ?? null,
             'max_claims' => max(1, (int) $data['max_claims']),
@@ -192,6 +233,12 @@ class CouponCampaignService
                 return $existing;
             }
 
+            if (! $locked->matchesAudience($user)) {
+                throw ValidationException::withMessages([
+                    'coupon' => 'This coupon is not available for this account type.',
+                ]);
+            }
+
             if (! $locked->isClaimable()) {
                 throw ValidationException::withMessages([
                     'coupon' => $locked->hasClaimsRemaining()
@@ -213,6 +260,7 @@ class CouponCampaignService
             }
 
             $coupon = $this->issueUserCoupon($locked, $user, notify: false);
+            $this->applyGrant($locked, $user, $coupon);
             $locked->forceFill([
                 'claimed_count' => (int) $locked->claimed_count + 1,
             ])->save();
@@ -276,7 +324,7 @@ class CouponCampaignService
 
     public function notifyAndIssueIfPossible(?CouponCampaign $campaign, User $user): void
     {
-        if (! $campaign || ! $campaign->is_active) {
+        if (! $campaign || ! $campaign->is_active || ! $campaign->matchesAudience($user)) {
             return;
         }
 
@@ -297,6 +345,7 @@ class CouponCampaignService
             }
 
             $coupon = $this->issueUserCoupon($locked, $user, notify: true);
+            $this->applyGrant($locked, $user, $coupon);
             $locked->forceFill([
                 'claimed_count' => (int) $locked->claimed_count + 1,
                 'notified_count' => (int) $locked->notified_count + 1,
@@ -319,6 +368,11 @@ class CouponCampaignService
             'percent_off' => $campaign->percent_off,
             'amount_off_minor' => $campaign->amount_off_minor,
             'applies_to' => 'site_cost',
+            'audience' => $campaign->audience ?: 'individual',
+            'grant_type' => $campaign->grant_type ?: 'discount',
+            'remaining_events' => $campaign->grant_type === 'event_count' ? (int) $campaign->event_count : null,
+            'plan_key' => $campaign->plan_key,
+            'live_days' => $campaign->live_days,
             'status' => UserCoupon::STATUS_AVAILABLE,
             'expires_at' => $campaign->ends_at,
             'meta' => [
@@ -351,6 +405,57 @@ class CouponCampaignService
         return $coupon;
     }
 
+    private function applyGrant(CouponCampaign $campaign, User $user, UserCoupon $coupon): void
+    {
+        $grant = $campaign->grant_type ?: 'discount';
+        if ($grant === 'discount') {
+            return;
+        }
+
+        if (! $user->isBusiness()) {
+            throw ValidationException::withMessages([
+                'coupon' => 'This coupon is only for business accounts.',
+            ]);
+        }
+
+        if ($grant === 'event_count') {
+            app(BusinessEntitlementService::class)->grantSlots(
+                $user,
+                (int) $campaign->event_count,
+                (int) $campaign->live_days,
+                'coupon',
+                $coupon->id,
+                $campaign->ends_at,
+            );
+            $coupon->forceFill([
+                'status' => UserCoupon::STATUS_REDEEMED,
+                'redeemed_at' => now(),
+            ])->save();
+
+            return;
+        }
+
+        if ($grant === 'plan') {
+            $profile = $user->businessProfile;
+            if ($profile === null) {
+                throw ValidationException::withMessages(['coupon' => 'Business profile is missing.']);
+            }
+            $admin = $campaign->creator ?? $user;
+            app(BusinessAccountService::class)->approve(
+                $profile,
+                $admin,
+                (string) $campaign->plan_key,
+                null,
+                $campaign->live_days ? (int) $campaign->live_days : null,
+                $campaign->ends_at,
+            );
+            $coupon->forceFill([
+                'status' => UserCoupon::STATUS_REDEEMED,
+                'redeemed_at' => now(),
+            ])->save();
+        }
+    }
+
     /**
      * @return list<array<string, mixed>>
      */
@@ -365,7 +470,7 @@ class CouponCampaignService
             ->latest('id')
             ->limit(30)
             ->get()
-            ->filter(fn (CouponCampaign $c) => $c->isWithinValidity())
+            ->filter(fn (CouponCampaign $c) => $c->isWithinValidity() && ($user === null || $c->matchesAudience($user)))
             ->map(function (CouponCampaign $campaign) use ($user) {
                 $mine = null;
                 $hasRedeemed = false;
@@ -428,6 +533,11 @@ class CouponCampaignService
                 'percent_off' => $c->percent_off,
                 'amount_off_minor' => $c->amount_off_minor,
                 'discount_label' => $c->discountLabel(),
+                'audience' => $c->audience ?: 'individual',
+                'grant_type' => $c->grant_type ?: 'discount',
+                'event_count' => $c->event_count,
+                'plan_key' => $c->plan_key,
+                'live_days' => $c->live_days,
                 'starts_at' => $c->starts_at?->toIso8601String(),
                 'ends_at' => $c->ends_at?->toIso8601String(),
                 'max_claims' => $c->max_claims,

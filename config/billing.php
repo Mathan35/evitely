@@ -486,4 +486,69 @@ return [
 
     'legacy_seasons' => true,
 
+    /*
+    | Business catalog. Prices are about 10% below the matching individual packs.
+    | Charges stay in INR.
+    */
+    'business_plans' => [
+        'business_starter' => [
+            'name' => 'Business Starter',
+            'included_publishes' => 0,
+            'included_live_days' => 30,
+        ],
+        'business_studio' => [
+            'name' => 'Business Studio',
+            'included_publishes' => 5,
+            'included_live_days' => 30,
+        ],
+    ],
+
+    'business_site_packs' => [
+        'biz_site_15' => [
+            'name' => '15 days', 'tagline' => 'Short celebrations', 'days' => 15,
+            'price_inr_paise' => 26900, 'price_label_inr' => '₹269',
+            'price_bare_inr_paise' => 8900, 'price_label_bare_inr' => '₹89',
+            'included_credits' => 50, 'popular' => false,
+            'features' => ['Full site editor', 'All paid site features', 'Optional message credits'],
+        ],
+        'biz_site_30' => [
+            'name' => '30 days', 'tagline' => 'Most events', 'days' => 30,
+            'price_inr_paise' => 53900, 'price_label_inr' => '₹539',
+            'price_bare_inr_paise' => 17900, 'price_label_bare_inr' => '₹179',
+            'included_credits' => 150, 'popular' => true,
+            'features' => ['Full site editor', 'All paid site features', 'Optional message credits'],
+        ],
+        'biz_site_50' => [
+            'name' => '50 days', 'tagline' => 'Wedding window', 'days' => 50,
+            'price_inr_paise' => 80900, 'price_label_inr' => '₹809',
+            'price_bare_inr_paise' => 31400, 'price_label_bare_inr' => '₹314',
+            'included_credits' => 250, 'popular' => false,
+            'features' => ['Full site editor', 'All paid site features', 'Optional message credits'],
+        ],
+        'biz_site_100' => [
+            'name' => '100 days', 'tagline' => 'Long season', 'days' => 100,
+            'price_inr_paise' => 134900, 'price_label_inr' => '₹1,349',
+            'price_bare_inr_paise' => 62900, 'price_label_bare_inr' => '₹629',
+            'included_credits' => 400, 'popular' => false,
+            'features' => ['Full site editor', 'All paid site features', 'Optional message credits'],
+        ],
+    ],
+
+    'business_site_custom' => [
+        'daily_inr_paise' => 2520,
+        'daily_bare_inr_paise' => 1620,
+    ],
+
+    'business_bulk_packs' => [
+        'biz_bulk_5' => ['name' => '5 publishes', 'publishes' => 5, 'live_days' => 30, 'price_inr_paise' => 79900, 'price_label_inr' => '₹799'],
+        'biz_bulk_10' => ['name' => '10 publishes', 'publishes' => 10, 'live_days' => 30, 'price_inr_paise' => 149900, 'price_label_inr' => '₹1,499'],
+        'biz_bulk_25' => ['name' => '25 publishes', 'publishes' => 25, 'live_days' => 30, 'price_inr_paise' => 349900, 'price_label_inr' => '₹3,499'],
+    ],
+
+    'business_credit_packs' => [
+        'biz_credits_500' => ['name' => '500 credits', 'credits' => 500, 'price_inr_paise' => 129900, 'price_label_inr' => '₹1,299'],
+        'biz_credits_1500' => ['name' => '1,500 credits', 'credits' => 1500, 'price_inr_paise' => 349900, 'price_label_inr' => '₹3,499'],
+        'biz_credits_5000' => ['name' => '5,000 credits', 'credits' => 5000, 'price_inr_paise' => 999900, 'price_label_inr' => '₹9,999'],
+    ],
+
 ];

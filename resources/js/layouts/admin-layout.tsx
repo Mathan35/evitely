@@ -34,13 +34,18 @@ import { cn } from '@/lib/utils';
 const NAV = [
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
     { href: '/admin/users', label: 'Users', icon: Users },
+    { href: '/admin/businesses', label: 'Businesses', icon: Users },
     { href: '/admin/events', label: 'Events', icon: CalendarDays },
     { href: '/admin/guests', label: 'Guests', icon: Users },
     { href: '/admin/billing', label: 'Billing', icon: CreditCard },
     { href: '/admin/grants', label: 'Pack grants', icon: Gift },
     { href: '/admin/coupons', label: 'Coupons', icon: Ticket },
     { href: '/admin/support', label: 'Support', icon: LifeBuoy },
-    { href: '/admin/moderation', label: 'Moderation', icon: MessageSquareWarning },
+    {
+        href: '/admin/moderation',
+        label: 'Moderation',
+        icon: MessageSquareWarning,
+    },
     { href: '/admin/integrations', label: 'Integrations', icon: Server },
     { href: '/admin/site', label: 'Site & footer', icon: Share2 },
     { href: '/admin/queues', label: 'Queues & Logs', icon: ScrollText },
@@ -66,7 +71,10 @@ export default function AdminLayout({ children }: PropsWithChildren) {
 
     useEffect(() => {
         clearStaleDocumentScrollLocks();
-        document.documentElement.classList.remove('boot-skeleton-active', 'festive-loader-active');
+        document.documentElement.classList.remove(
+            'boot-skeleton-active',
+            'festive-loader-active',
+        );
     }, []);
 
     useEffect(() => {
@@ -81,7 +89,9 @@ export default function AdminLayout({ children }: PropsWithChildren) {
                         <p className="text-[10px] font-semibold tracking-[0.18em] text-zinc-400 uppercase">
                             Owner
                         </p>
-                        <p className="mt-1 font-serif text-xl tracking-tight">Admin</p>
+                        <p className="mt-1 font-serif text-xl tracking-tight">
+                            Admin
+                        </p>
                         <Link
                             href="/events"
                             className="mt-2 inline-block text-[12px] text-zinc-500 hover:text-zinc-900"
@@ -162,7 +172,9 @@ export default function AdminLayout({ children }: PropsWithChildren) {
                                                 <Link
                                                     key={item.href}
                                                     href={item.href}
-                                                    onClick={() => setMenuOpen(false)}
+                                                    onClick={() =>
+                                                        setMenuOpen(false)
+                                                    }
                                                     className={cn(
                                                         'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition',
                                                         active

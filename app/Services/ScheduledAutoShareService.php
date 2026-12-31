@@ -12,6 +12,7 @@ use App\Notifications\SiteBillingAlert;
 use App\Services\Billing\BillingService;
 use App\Services\Billing\SiteBillingService;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -95,7 +96,7 @@ class ScheduledAutoShareService
             }
 
             $creditsNeeded = $this->estimateCredits($guests, $channelMode);
-            if ($creditsNeeded > 0 && ! $this->billing->consumeCredits($user, $creditsNeeded)) {
+            if ($creditsNeeded > 0 && ! $this->billing->consumeCreditsForEvent($user, $wedding, $creditsNeeded)) {
                 throw ValidationException::withMessages([
                     'auto_share' => 'Not enough message credits to reserve this auto-share. Buy credits or remove phone recipients.',
                 ]);
@@ -314,7 +315,7 @@ class ScheduledAutoShareService
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, WeddingGuest>|iterable<WeddingGuest>  $guests
+     * @param  Collection<int, WeddingGuest>|iterable<WeddingGuest>  $guests
      */
     public function estimateCredits(iterable $guests, string $channelMode): int
     {
@@ -437,7 +438,12 @@ class ScheduledAutoShareService
             return;
         }
 
-        $this->billing->grantCredits($user, $unused);
+        $wedding = $share->wedding ?? Wedding::query()->find($share->event_id);
+        if ($wedding !== null) {
+            $this->billing->refundCreditsForEvent($user, $wedding, $unused);
+        } else {
+            $this->billing->grantCredits($user, $unused);
+        }
         $share->forceFill([
             'reserved_credits' => (int) $share->spent_credits,
         ])->save();

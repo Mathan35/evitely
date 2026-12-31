@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\WeddingStatus;
 use Database\Factories\WeddingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -59,7 +60,7 @@ use Illuminate\Support\Carbon;
     'site_pack_sku', 'site_pack_days', 'site_pack_paid_at', 'site_pack_starts_at', 'site_pack_ends_at',
     'site_custom_starts_on', 'site_custom_ends_on', 'site_credits_granted',
     'scheduled_publish_at', 'scheduled_publish_status', 'scheduled_publish_attempts',
-    'growth_share_count', 'first_shared_at', 'live_paused_at',
+    'growth_share_count', 'first_shared_at', 'live_paused_at', 'business_customer_id',
 ])]
 class Wedding extends Model
 {
@@ -105,6 +106,16 @@ class Wedding extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function businessCustomer(): BelongsTo
+    {
+        return $this->belongsTo(BusinessCustomer::class, 'business_customer_id');
+    }
+
+    public function creditAllocation(): HasOne
+    {
+        return $this->hasOne(EventCreditAllocation::class, 'event_id');
     }
 
     public function setting(): HasOne
@@ -272,8 +283,8 @@ class Wedding extends Model
     }
 
     /**
-     * @param  \Illuminate\Database\Eloquent\Builder<Wedding>  $query
-     * @return \Illuminate\Database\Eloquent\Builder<Wedding>
+     * @param  Builder<Wedding>  $query
+     * @return Builder<Wedding>
      */
     public function scopeAccessibleBy($query, User $user)
     {
